@@ -18,7 +18,7 @@
 # COMMAND ----------
 
 # DBTITLE 1,Create Category
-from define_name import CATALOG_NAME,VOLUME_NAME,BRONZE_DIR,SILVER_DIR,GOLD_DIR,GOLD_SCHEMA,BRONZE_SCHEMA,SILVER_SCHEMA
+from config import CATALOG_NAME,VOLUME_NAME,BRONZE_DIR,SILVER_DIR,GOLD_DIR,GOLD_SCHEMA,BRONZE_SCHEMA,SILVER_SCHEMA
 spark.sql(f"""DROP CATALOG IF EXISTS `{CATALOG_NAME}` CASCADE""")
 spark.sql(f"""CREATE CATALOG `{CATALOG_NAME}`""")
 spark.sql(f"""CREATE SCHEMA `{CATALOG_NAME}`.`{BRONZE_SCHEMA}`""")
@@ -39,7 +39,7 @@ spark.sql(f"""CREATE VOLUME `{CATALOG_NAME}`.`{GOLD_SCHEMA}`.`{VOLUME_NAME}`""")
 # DBTITLE 1,Submission Infor | Code
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, LongType
 from delta.tables import DeltaTable
-from define_name import BRONZE_DIR
+from config import BRONZE_DIR
 
 # Create Folder
 sub_infor_path=f"{BRONZE_DIR}sub_infor"
@@ -83,7 +83,7 @@ spark.sql(f"ALTER TABLE delta.`{sub_code_path}` SET TBLPROPERTIES (delta.enableC
 # DBTITLE 1,Question Infor | Topic
 from pyspark.sql.types import StructType, StructField, StringType, LongType, BooleanType, ArrayType
 from delta.tables import DeltaTable
-from define_name import BRONZE_DIR
+from config import BRONZE_DIR
 
 # Create Folder
 quest_topic_path = f"{BRONZE_DIR}quest_topic"
@@ -122,7 +122,7 @@ df_quest_infor.write.format("delta").save(quest_infor_path)
 # DBTITLE 1,Question Daily
 from pyspark.sql.types import StructType, StructField, StringType, LongType, BooleanType, ArrayType
 from delta.tables import DeltaTable
-from define_name import BRONZE_DIR
+from config import BRONZE_DIR
 
 # Create Folder
 quest_daily_path = f"{BRONZE_DIR}quest_daily"
@@ -149,7 +149,7 @@ spark.sql(f"ALTER TABLE delta.`{quest_daily_path}` SET TBLPROPERTIES (delta.enab
 # DBTITLE 1,Contest Infor | Detail
 from pyspark.sql.types import StructType, StructField, StringType, LongType, ArrayType, MapType
 from delta.tables import DeltaTable
-from define_name import BRONZE_DIR
+from config import BRONZE_DIR
 
 # Create Folder
 contest_infor_path = f"{BRONZE_DIR}contest_infor"
@@ -190,7 +190,7 @@ spark.sql(f"ALTER TABLE delta.`{contest_detail_path}` SET TBLPROPERTIES (delta.e
 # COMMAND ----------
 
 # DBTITLE 1,Question infor | topic
-from define_name import SILVER_DIR
+from config import SILVER_DIR
 from pyspark.sql.types import StructField, StructType, StringType, IntegerType,BooleanType,DateType,LongType
 
 # Create Folder
@@ -227,7 +227,7 @@ df_silver_quest_topic.write.format("delta").mode("overwrite").save(silver_quest_
 # COMMAND ----------
 
 # DBTITLE 1,Question Daily
-from define_name import SILVER_DIR
+from config import SILVER_DIR
 from pyspark.sql.types import StructField, StructType, StringType, IntegerType,BooleanType,DateType
 
 # Create Folder
@@ -251,7 +251,7 @@ spark.sql(f"ALTER TABLE delta.`{silver_quest_daily_path}` SET TBLPROPERTIES (del
 # COMMAND ----------
 
 # DBTITLE 1,Submission Code | Infor
-from define_name import SILVER_DIR
+from config import SILVER_DIR
 from pyspark.sql.types import StructField, StructType, StringType, IntegerType, LongType,BooleanType,DateType
 
 # Create Folder
@@ -289,7 +289,7 @@ spark.sql(f"ALTER TABLE delta.`{silver_sub_code_path}` SET TBLPROPERTIES (delta.
 # COMMAND ----------
 
 # DBTITLE 1,Contest
-from define_name import SILVER_DIR
+from config import SILVER_DIR
 from pyspark.sql.types import StructField, StructType, StringType, IntegerType,DateType
 
 # Create Folder
@@ -332,7 +332,7 @@ spark.sql(f"ALTER TABLE delta.`{silver_contest_detail_path}` SET TBLPROPERTIES (
 
 # DBTITLE 1,fact_submission
 from pyspark.sql.types import StructType, StructField, LongType, IntegerType, DateType, StringType
-from define_name import GOLD_DIR, CATALOG_NAME
+from config import GOLD_DIR, CATALOG_NAME
 
 fact_submission_path=f"{GOLD_DIR}fact_submission"
 
@@ -359,7 +359,7 @@ spark.sql(f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.fact_submission AS SELECT
 
 # DBTITLE 1,dim_topic
 from pyspark.sql.types import StructType, StructField, IntegerType, StringType
-from define_name import GOLD_DIR,CATALOG_NAME
+from config import GOLD_DIR,CATALOG_NAME
 
 dim_topic_path=f"{GOLD_DIR}dim_topic"
 dim_topic_schema = StructType([
@@ -378,7 +378,7 @@ spark.sql(f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_topic AS SELECT * FRO
 
 # DBTITLE 1,dim_daily
 from pyspark.sql.types import StructType, StructField, IntegerType, StringType, DateType, BooleanType
-from define_name import GOLD_DIR,CATALOG_NAME
+from config import GOLD_DIR,CATALOG_NAME
 
 dim_daily_path = f"{GOLD_DIR}dim_daily"
 
@@ -401,7 +401,7 @@ spark.sql(f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_daily AS SELECT * FRO
 
 # DBTITLE 1,dim_contest
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType
-from define_name import GOLD_DIR,CATALOG_NAME
+from config import GOLD_DIR,CATALOG_NAME
 
 dim_contest_path = f"{GOLD_DIR}dim_contest"
 dim_contest_schema = StructType([
@@ -426,7 +426,7 @@ spark.sql(f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_contest AS SELECT * F
 
 # DBTITLE 1,dim_question
 from pyspark.sql.types import StructType, StructField, IntegerType, StringType, LongType
-from define_name import GOLD_DIR,CATALOG_NAME
+from config import GOLD_DIR,CATALOG_NAME
 
 dim_question_path = f"{GOLD_DIR}dim_question"
 dim_question_schema = StructType([
