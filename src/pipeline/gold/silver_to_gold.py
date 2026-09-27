@@ -11,7 +11,7 @@
 # COMMAND ----------
 
 # DBTITLE 1,dim_question
-from define_name import SILVER_DIR, GOLD_DIR
+from config import SILVER_DIR, GOLD_DIR
 from pyspark.sql.functions import col
 from delta.tables import DeltaTable
 # Read File
@@ -114,6 +114,7 @@ fact_submission.alias("target").merge(
 from pyspark.sql.functions import col,row_number,when,lit
 from pyspark.sql import Window
 from delta.tables import DeltaTable
+from config import GOLD_DIR, SILVER_DIR
 silver_quest_daily_path=f"{SILVER_DIR}quest_daily"
 dim_daily_path=f"{GOLD_DIR}dim_daily"
 
