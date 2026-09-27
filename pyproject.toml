@@ -278,3 +278,5 @@ constraint-dependencies = [
     "zstandard~=0.23.0",
 ]
 # end managed by databricks environments setup-local
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
