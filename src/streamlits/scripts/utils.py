@@ -1,11 +1,12 @@
 import pandas as pd
-from databricks import sql
 
+from databricks import sql
+from config import SERVER_HOSTNAME,HTTP_PATH,ACCESS_TOKEN
 def init_connection():
     connection = sql.connect(
-        server_hostname="dbc-5c181c8c-6f39.cloud.databricks.com",
-        http_path="/sql/1.0/warehouses/20c23ccf7ea53695",
-        access_token="dapie8398d296846945cbf609cbd24b9b782",
+        server_hostname=SERVER_HOSTNAME,
+        http_path=HTTP_PATH,
+        access_token=ACCESS_TOKEN,
         catalog="leetdev",
         schema="gold"
     )
