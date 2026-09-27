@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from streamlits.scripts.utils import init_connection
+from scripts.utils import init_connection
 
 @st.cache_data
 def load_general_data():

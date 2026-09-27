@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from streamlits.scripts.utils import init_connection
+from scripts.utils import init_connection
 import plotly.graph_objects as go
 import calendar
 from datetime import date

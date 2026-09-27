@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from streamlits.scripts.utils import init_connection
+from scripts.utils import init_connection
 @st.cache_data
 def load_rating_data():
     try:           

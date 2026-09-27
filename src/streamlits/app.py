@@ -1,5 +1,5 @@
 import streamlit as st
-import streamlits.scripts as s
+import scripts as s
 
 st.set_page_config(
     page_title="LeetCode Analytics App", 
