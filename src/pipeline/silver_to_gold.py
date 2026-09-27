@@ -1,17 +1,16 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Constant Parameter
 # MAGIC %reload_ext autoreload
 # MAGIC %autoreload 2
-# MAGIC import sys
-# MAGIC from pathlib import Path
-# MAGIC current_dir = Path.cwd().parent
-# MAGIC if str(current_dir) not in sys.path:
-# MAGIC     sys.path.append(str(current_dir))
 
 # COMMAND ----------
 
 # DBTITLE 1,dim_question
-from config import SILVER_DIR, GOLD_DIR
+from src.config import SILVER_DIR, GOLD_DIR
 from pyspark.sql.functions import col
 from delta.tables import DeltaTable
 # Read File
@@ -36,6 +35,7 @@ dim_question_df.write.format("delta").mode("overwrite")\
 # DBTITLE 1,dim_topic
 from pyspark.sql.functions import col,lit
 from delta.tables import DeltaTable
+from src.config import SILVER_DIR, GOLD_DIR
 
 silver_quest_topic_path=f"{SILVER_DIR}quest_topic"
 gold_dim_topic_path=f"{GOLD_DIR}dim_topic"
@@ -56,6 +56,7 @@ dim_topic.write.format("delta").mode("overwrite").save(gold_dim_topic_path)
 # DBTITLE 1,fact_submission
 from pyspark.sql.functions import col,year
 from delta.tables import DeltaTable
+from src.config import SILVER_DIR, GOLD_DIR
 
 silver_infor_path=f"{SILVER_DIR}sub_infor"
 silver_code_path=f"{SILVER_DIR}sub_code"
@@ -114,7 +115,8 @@ fact_submission.alias("target").merge(
 from pyspark.sql.functions import col,row_number,when,lit
 from pyspark.sql import Window
 from delta.tables import DeltaTable
-from config import GOLD_DIR, SILVER_DIR
+from src.config import SILVER_DIR, GOLD_DIR
+
 silver_quest_daily_path=f"{SILVER_DIR}quest_daily"
 dim_daily_path=f"{GOLD_DIR}dim_daily"
 
@@ -161,6 +163,7 @@ dim_daily.alias("target").merge(
 # DBTITLE 1,dim_contest
 from pyspark.sql.functions import col,row_number,when
 from delta.tables import DeltaTable
+from src.config import SILVER_DIR, GOLD_DIR
 
 silver_contest_infor=f"{SILVER_DIR}contest_infor"
 silver_contest_detail=f"{SILVER_DIR}contest_detail"

@@ -1,27 +1,13 @@
 # Databricks notebook source
-# MAGIC %md
-# MAGIC ## Init
-# MAGIC
-
-# COMMAND ----------
-
-# DBTITLE 1,Import define file
-# MAGIC %reload_ext autoreload
-# MAGIC %autoreload 2
-# MAGIC import sys
-# MAGIC from pathlib import Path
-# MAGIC
-# MAGIC current_dir = Path.cwd().parent
-# MAGIC if str(current_dir) not in sys.path:
-# MAGIC     sys.path.append(str(current_dir))
-
-# COMMAND ----------
-
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Submission Infor | Code
 import requests
 import time
 from datetime import datetime
-from config import BRONZE_DIR,CSRFTOKEN,LEETCODE_SESSION
+from src.config import BRONZE_DIR,CSRFTOKEN,LEETCODE_SESSION
 
 REST_URL = "https://leetcode.com/api/submissions/"
 
@@ -219,7 +205,7 @@ if __name__ == "__main__":
 import requests
 import json
 from datetime import date
-from config import BRONZE_DIR
+from src.config import BRONZE_DIR
 
 path_quest_daily=f"{BRONZE_DIR}quest_daily"
 
@@ -342,13 +328,12 @@ def get_all_daily_question():
         print(e)
 def main():
     is_empty = True if len(dbutils.fs.ls(f"{BRONZE_DIR}quest_daily"))==1 else False 
-    # if is_empty:
-    #     print("# Uploading full daily data #\n")
-    #     get_all_daily_question()
-    # else:
-    #     print("# Uploading update daily data #\n")
-    #     get_update_daily_question()
-    get_all_daily_question()
+    if is_empty:
+        print("# Uploading full daily data #\n")
+        get_all_daily_question()
+    else:
+        print("# Uploading update daily data #\n")
+        get_update_daily_question()
 
 if __name__ == "__main__":
     main()
@@ -358,7 +343,7 @@ if __name__ == "__main__":
 # DBTITLE 1,Question Infor | Topic
 import requests
 from datetime import datetime,timezone
-from config import BRONZE_DIR
+from src.config import BRONZE_DIR
 
 REST_URL = "https://leetcode.com/api/problems/all/"
 GRAPHQL_URL = "https://leetcode.com/graphql"
@@ -489,7 +474,7 @@ if __name__ == "__main__":
 # DBTITLE 1,Contest Infor | Detail
 import requests
 from datetime import datetime,timezone
-from config import BRONZE_DIR
+from src.config import BRONZE_DIR
 
 WEEK_SECOND = 604800
 path_contest_infor=f"{BRONZE_DIR}contest_infor"

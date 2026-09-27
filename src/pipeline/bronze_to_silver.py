@@ -1,21 +1,8 @@
 # Databricks notebook source
-# MAGIC %md
-# MAGIC ## Initial
-
-# COMMAND ----------
-
-# DBTITLE 1,Import file define
-# MAGIC %reload_ext autoreload
-# MAGIC %autoreload 2
-# MAGIC import sys
-# MAGIC from pathlib import Path
-# MAGIC
-# MAGIC current_dir = Path.cwd().parent
-# MAGIC if str(current_dir) not in sys.path:
-# MAGIC     sys.path.append(str(current_dir))
-
-# COMMAND ----------
-
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC ## Question Process
 # MAGIC
@@ -25,7 +12,7 @@
 # DBTITLE 1,Question Information
 from pyspark.sql.functions import col,trim,when
 from delta.tables import DeltaTable
-from config import BRONZE_DIR,SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 
 quest_infor_path=f"{BRONZE_DIR}quest_infor"
 
@@ -65,7 +52,7 @@ df_update_quest_infor.write.format("delta")\
 # DBTITLE 1,Question Topic
 from pyspark.sql.functions import col,trim,explode_outer
 from delta.tables import DeltaTable
-from config import BRONZE_DIR,SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 
 # Read file 
 delta_quest_topic=DeltaTable.forPath(spark,f"{BRONZE_DIR}quest_topic")
@@ -90,7 +77,7 @@ df_update_quest_topic.write.format('delta')\
 # DBTITLE 1,Question Daily
 from pyspark.sql.functions import col, trim
 from delta.tables import DeltaTable
-from config import BRONZE_DIR, SILVER_DIR
+from src.config import BRONZE_DIR, SILVER_DIR
 
 # Read File
 delta_quest_daily = DeltaTable.forPath(spark, f"{BRONZE_DIR}quest_daily")
@@ -137,7 +124,7 @@ delta_silver_quest_daily.alias("target").merge(
 from pyspark.sql.functions import col,trim,from_unixtime,to_date,lag,unix_timestamp,when
 from pyspark.sql import Window
 from delta.tables import DeltaTable
-from config import BRONZE_DIR,SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 
 # Read File
 delta_sub_infor = DeltaTable.forPath(spark,f"{BRONZE_DIR}sub_infor")
@@ -189,7 +176,7 @@ delta_silver_sub_infor.alias("target")\
 # DBTITLE 1,Submission Code
 from pyspark.sql.functions import col,trim
 from delta.tables import DeltaTable
-from config import BRONZE_DIR,SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 
 # Read File
 delta_sub_code=DeltaTable.forPath(spark,f"{BRONZE_DIR}sub_code")
@@ -246,7 +233,7 @@ delta_silver_sub_code.alias("target")\
 from pyspark.sql.functions import col,trim,from_unixtime,to_date,row_number
 from pyspark.sql import Window
 from delta.tables import DeltaTable
-from config import BRONZE_DIR,SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 
 # Read File
 delta_contest_infor=DeltaTable.forPath(spark,f"{BRONZE_DIR}contest_infor")
@@ -284,7 +271,7 @@ delta_silver_contest_infor.alias("target")\
 # DBTITLE 1,Contest Detail
 from pyspark.sql.functions import col,trim,explode_outer
 from delta.tables import DeltaTable
-from config import BRONZE_DIR,SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 # Read File
 delta_contest_detail=DeltaTable.forPath(spark,f"{BRONZE_DIR}contest_detail")
 version_latest=delta_contest_detail.history(1).select("version").collect()[0][0]
