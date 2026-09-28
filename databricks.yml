@@ -30,7 +30,7 @@ targets:
     workspace:
       host: https://dbc-5c181c8c-6f39.cloud.databricks.com
     variables:
-      catalog: leetprod
+      catalog: leetdev
       schema: dev
   prod:
     mode: production
