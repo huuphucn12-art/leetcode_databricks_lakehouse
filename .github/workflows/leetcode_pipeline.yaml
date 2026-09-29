@@ -39,8 +39,11 @@ jobs:
       - name: Setup Databricks CLI
         uses: databricks/setup-cli@main
 
-      - name: 2. Deploy and Run Databricks Bundle (Bronze to Silver/Gold)
+      - name: 2. Deploy Databricks Bundle
         # Triển khai cấu hình mới nhất và kích hoạt Job trên Databricks
         run: |
           databricks bundle deploy -t dev
+      - name: 3. Run Databricks Bundle
+        # Triển khai cấu hình mới nhất và kích hoạt Job trên Databricks
+        run: |
           databricks bundle run -t dev
