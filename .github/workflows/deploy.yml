@@ -14,9 +14,9 @@ jobs:
 
     # Định nghĩa các biến môi trường mà Databricks CLI sẽ tự động nhận diện
     env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_HOST: "https://dbc-5c181c8c-6f39.cloud.databricks.com/browse?o=7474649487911194"
+      DATABRICKS_CLIENT_ID: "d9b7009f-77f3-4d8b-a2af-8f9bb5a1e9d0"
+      DATABRICKS_CLIENT_SECRET: "dosee7d20df5ea11d52d1b5eb0f8d5586cef"
 
     steps:
       # 1. Lấy mã nguồn mới nhất từ repository
