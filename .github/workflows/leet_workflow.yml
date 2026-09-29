@@ -35,7 +35,7 @@ jobs:
 
       - name: 1. Test access token 
         # Chạy file Python lấy dữ liệu LeetCode ngay trên runner của GitHub
-        run: uv run python tests\check_token_access.py
+        run: uv run python tests/check_token_access.py
 
       - name: Setup Databricks CLI
         uses: databricks/setup-cli@main
