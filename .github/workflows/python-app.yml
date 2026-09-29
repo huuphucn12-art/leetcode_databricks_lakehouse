@@ -1,0 +1,47 @@
+name: LeetCode Daily Data Pipeline
+
+on:
+  schedule:
+    # Chạy tự động vào lúc 00:00 UTC (07:00 sáng giờ VN) mỗi ngày
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Cho phép nút bấm "Run workflow" thủ công trên GitHub
+
+jobs:
+  extract-and-process:
+    runs-on: ubuntu-latest
+    
+    # Nạp các biến môi trường bảo mật vào máy chủ GitHub
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+      LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Tích hợp công cụ quản lý package uv để tối ưu tốc độ cài đặt
+      - name: Install uv
+        uses: astral-sh/setup-uv@v2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Dependencies
+        run: uv sync
+
+      - name: 1. Test access token 
+        # Chạy file Python lấy dữ liệu LeetCode ngay trên runner của GitHub
+        run: uv run python tests\check_token_access.py
+
+      - name: Setup Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: 2. Deploy and Run Databricks Bundle (Bronze to Silver/Gold)
+        # Triển khai cấu hình mới nhất và kích hoạt Job trên Databricks
+        run: |
+          databricks bundle deploy -t dev
+          databricks bundle run -t dev
