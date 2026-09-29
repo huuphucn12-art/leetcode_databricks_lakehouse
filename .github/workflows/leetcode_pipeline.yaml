@@ -46,4 +46,4 @@ jobs:
       - name: 3. Run Databricks Bundle
         # Triển khai cấu hình mới nhất và kích hoạt Job trên Databricks
         run: |
-          databricks bundle run -t dev
+          databricks bundle run Leetcode_Pipline
