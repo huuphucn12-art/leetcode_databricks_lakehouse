@@ -10,6 +10,7 @@ dependencies = [
     # LIMITATION: for pipelines, dependencies are cached during development;
     # add dependencies to the 'environment' section of your pipeline.yml file instead
     "databricks-sql-connector>=4.6.0",
+    "dotenv>=0.9.9",
 ]
 
 [dependency-groups]
