@@ -1,0 +1,36 @@
+name: "Databricks CI/CD Pipeline"
+
+on:
+  push:
+    branches:
+      - main  # Hoặc branch bất kỳ bạn muốn kích hoạt deploy
+
+jobs:
+  deploy-dev:
+    name: "Deploy Asset Bundle to Dev"
+    runs-on: ubuntu-latest
+
+    # Định nghĩa các biến môi trường mà Databricks CLI sẽ tự động nhận diện
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+    steps:
+      # 1. Lấy mã nguồn mới nhất từ repository
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Cài đặt Databricks CLI chính thức từ Databricks
+      - name: Setup Databricks CLI
+        uses: databricks/setup-cli@v1
+
+      # 3. Kiểm tra tính hợp lệ của tệp databricks.yml trước khi deploy
+      - name: Validate Databricks Bundle
+        run: |
+          databricks bundle validate -t dev
+
+      # 4. Thực hiện deploy bundle lên môi trường dev
+      - name: Deploy Databricks Bundle
+        run: |
+          databricks bundle deploy -t dev
