@@ -9,14 +9,7 @@ on:
 jobs:
   extract-and-process:
     runs-on: ubuntu-latest
-    
-    # Nạp các biến môi trường bảo mật vào máy chủ GitHub
-    env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-      LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
-      LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
-
+  
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
