@@ -43,4 +43,4 @@ jobs:
           uv run python tests/check_leetcode_session.py
       - name: 8. Verify Databricks Access Token
         run: 
-          uv run python test/check_databricks_access_token.py
+          uv run python tests/check_databricks_access_token.py
