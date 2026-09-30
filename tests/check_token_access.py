@@ -67,13 +67,12 @@ def check_databricks_compute_access():
     # Get key
     server_hostname = os.getenv("DATABRICKS_SERVER_HOSTNAME")
     http_path = os.getenv("DATABRICKS_HTTP_PATH")
-    access_token = os.getenv("DATABRICKS_TOKEN")
 
     connection = None
     print("====== Attempting to connect to Databricks Compute... ======")
 
     # Test
-    if not all([server_hostname, http_path, access_token]):
+    if not all([server_hostname, http_path]):
         print(
             "❌ Configuration Error: Missing or empty Databricks variables in the .env file.\n"
         )
@@ -81,11 +80,7 @@ def check_databricks_compute_access():
 
     try:
 
-        connection = sql.connect(
-            server_hostname=server_hostname,
-            http_path=http_path,
-            access_token=access_token,
-        )
+        connection = sql.connect(server_hostname=server_hostname, http_path=http_path)
 
         print("✅ Connection established successfully! Creating cursor...")
 
