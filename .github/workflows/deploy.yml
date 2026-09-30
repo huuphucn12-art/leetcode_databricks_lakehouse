@@ -12,9 +12,13 @@ jobs:
     name: "Deploy Asset Bundle to Dev"
     runs-on: ubuntu-latest
 
+    env:
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
+      
     # Định nghĩa các biến môi trường mà Databricks CLI sẽ tự động nhận diện
     steps:
       # 1. Lấy mã nguồn mới nhất từ repository
+
       - name: Checkout Code
         uses: actions/checkout@v4
       - name: Install uv
