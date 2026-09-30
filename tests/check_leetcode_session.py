@@ -4,6 +4,7 @@ from requests.exceptions import HTTPError, Timeout, RequestException
 
 REST_URL = "https://leetcode.com/api/submissions/"
 
+
 def check_leetcode_token_session():
     offset = 0
     limit = 20
@@ -56,3 +57,11 @@ def check_leetcode_token_session():
         print(f"❌ System Error: {req_err}")
     except Exception as generic_e:
         print(f"❌ Unexpected System Exception: {generic_e}")
+
+
+def main():
+    check_leetcode_token_session()
+
+
+if __name__ == "__main__":
+    main()
