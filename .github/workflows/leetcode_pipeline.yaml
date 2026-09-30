@@ -7,20 +7,13 @@ on:
   workflow_dispatch: # Cho phép nút bấm "Run workflow" thủ công trên GitHub
 
 jobs:
-  extract-and-process:
+  init-assets-code:
     runs-on: ubuntu-latest
-
-    env:
-      DATABRICKS_HOST: "https://dbc-5c181c8c-6f39.cloud.databricks.com/browse?o=7474649487911194"
-      DATABRICKS_CLIENT_ID: "d9b7009f-77f3-4d8b-a2af-8f9bb5a1e9d0"
-      DATABRICKS_CLIENT_SECRET: "dosee7d20df5ea11d52d1b5eb0f8d5586cef"
-
-
+    
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Tích hợp công cụ quản lý package uv để tối ưu tốc độ cài đặt
       - name: Install uv
         uses: astral-sh/setup-uv@v2
 
@@ -32,18 +25,28 @@ jobs:
       - name: Install Dependencies
         run: uv sync
 
-      - name: 1. Test access token 
-        # Chạy file Python lấy dữ liệu LeetCode ngay trên runner của GitHub
-        run: uv run python tests/check_token_access.py
 
-      - name: Setup Databricks CLI
+  connect-databricks:
+    runs-on: ubuntu-latest
+
+    env:
+      DATABRICKS_HOST: "https://dbc-5c181c8c-6f39.cloud.databricks.com/browse?o=7474649487911194"
+      DATABRICKS_CLIENT_ID: "d9b7009f-77f3-4d8b-a2af-8f9bb5a1e9d0"
+      DATABRICKS_CLIENT_SECRET: "dosee7d20df5ea11d52d1b5eb0f8d5586cef"
+
+    steps:
+      # - name: 1. Test access token 
+      #   run: uv run python tests/check_token_access.py
+
+      - name: 1. Setup Databricks CLI
         uses: databricks/setup-cli@main
 
+      - name: 2. Validate connecting to Databricks
+        run: databricks bundle validate -t dev
+  
       - name: 2. Deploy Databricks Bundle
-        # Triển khai cấu hình mới nhất và kích hoạt Job trên Databricks
         run: |
           databricks bundle deploy -t dev
       - name: 3. Run Databricks Bundle
-        # Triển khai cấu hình mới nhất và kích hoạt Job trên Databricks
         run: |
           databricks bundle run Leetcode_Pipline
