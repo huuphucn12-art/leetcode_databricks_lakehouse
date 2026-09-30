@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # Cho phép nút bấm "Run workflow" thủ công trên GitHub
 
 jobs:
-  connect-databricks-verify:
+  verify-connections:
     runs-on: ubuntu-latest
     env:
       DATABRICKS_SERVER_HOSTNAME: ${{ secrets.DATABRICKS_SERVER_HOSTNAME }} 

@@ -1,4 +1,5 @@
 import os
+import sys
 import requests
 from requests.exceptions import HTTPError, Timeout, RequestException
 
@@ -17,9 +18,9 @@ def check_leetcode_token_session():
     # Test
     if not all([csrf_token, leetcode_session]):
         print(
-            "❌ Configuration Error: Missing CSRFTOKEN or LEETCODE_SESSION in the .env file."
+            "❌ Configuration Error: Missing CSRFTOKEN or LEETCODE_SESSION in Repository secrets"
         )
-        return
+        return False
 
     leetcode_cookie = f"csrftoken={csrf_token}; LEETCODE_SESSION={leetcode_session}"
     header = {
@@ -32,9 +33,9 @@ def check_leetcode_token_session():
         response = requests.get(url, headers=header)
         if response.status_code in (401, 403):
             print(
-                f"❌ Authentication Error ({response.status_code}): Token expired or invalid. Please get your cookie from the browser and update in .env file"
+                f"❌ Authentication Error ({response.status_code}): Token expired or invalid. Please get your cookie from the browser and update in Repository secrets"
             )
-            return
+            return False
 
         response.raise_for_status()
 
@@ -49,18 +50,25 @@ def check_leetcode_token_session():
                 f"   - State: {submissions[0].get('status_display')} ({submissions[0].get('runtime')})"
             )
             print(f"   - Language: {submissions[0].get('lang')}\n")
+        return True
     except Timeout:
         print("❌ Network Error: Connection timed out")
+        return False
     except HTTPError as http_err:
         print(f"❌ HTTP Error occurred: {http_err}")
+        return False    
     except RequestException as req_err:
         print(f"❌ System Error: {req_err}")
+        return False    
     except Exception as generic_e:
         print(f"❌ Unexpected System Exception: {generic_e}")
+        return False    
+
 
 
 def main():
-    check_leetcode_token_session()
+    if not check_leetcode_token_session():
+        sys.exit(1)
 
 
 if __name__ == "__main__":
