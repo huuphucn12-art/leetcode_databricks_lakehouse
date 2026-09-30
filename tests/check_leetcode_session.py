@@ -1,13 +1,8 @@
 import os
 import requests
-from databricks import sql
-from dotenv import load_dotenv, find_dotenv
 from requests.exceptions import HTTPError, Timeout, RequestException
-from databricks.sql.exc import Error, OperationalError, InterfaceError
 
 REST_URL = "https://leetcode.com/api/submissions/"
-load_dotenv(find_dotenv(), override=True)
-
 
 def check_leetcode_token_session():
     offset = 0
@@ -61,62 +56,3 @@ def check_leetcode_token_session():
         print(f"❌ System Error: {req_err}")
     except Exception as generic_e:
         print(f"❌ Unexpected System Exception: {generic_e}")
-
-
-def check_databricks_compute_access():
-    # Get key
-    server_hostname = os.getenv("DATABRICKS_SERVER_HOSTNAME")
-    http_path = os.getenv("DATABRICKS_HTTP_PATH")
-
-    connection = None
-    print("====== Attempting to connect to Databricks Compute... ======")
-
-    # Test
-    if not all([server_hostname, http_path]):
-        print(
-            "❌ Configuration Error: Missing or empty Databricks variables in the .env file.\n"
-        )
-        return
-
-    try:
-
-        connection = sql.connect(server_hostname=server_hostname, http_path=http_path)
-
-        print("✅ Connection established successfully! Creating cursor...")
-
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1")
-            result = cursor.fetchall()
-            print("📊 Validation query result: \n", result)
-
-    except InterfaceError as ie:
-        print(f"❌ Connection Interface Error (InterfaceError): {ie}")
-        print(
-            "👉 Action Required: Please verify your SERVER_HOSTNAME or HTTP_PATH in the .env file."
-        )
-
-    except OperationalError as oe:
-        print(f"❌ Connection Operational Error (OperationalError): {oe}")
-        print(
-            "👉 Action Required: Check if the Databricks Cluster is running and ensure your Access Token is valid."
-        )
-
-    except Error as e:
-        print(f"❌ General Databricks SQL Error: {e}")
-
-    except Exception as generic_e:
-        print(f"❌ Unexpected System Exception: {generic_e}")
-
-    finally:
-        if connection:
-            connection.close()
-            print("🔒 Databricks connection closed safely.")
-
-
-def main():
-    check_leetcode_token_session()
-    check_databricks_compute_access()
-
-
-if __name__ == "__main__":
-    main()
