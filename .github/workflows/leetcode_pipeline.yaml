@@ -28,7 +28,7 @@ jobs:
 
   identify-verify:
     runs-on: ubuntu-latest
-
+    needs: init-assets-code
     env:
       DATABRICKS_SERVER_HOSTNAME: ${{ secrets.DATABRICKS_SERVER_HOSTNAME }} 
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
