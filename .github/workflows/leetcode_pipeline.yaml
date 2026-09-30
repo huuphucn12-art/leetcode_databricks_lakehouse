@@ -38,7 +38,9 @@ jobs:
       - name: 6. Validate connecting to Databricks
         run: databricks bundle validate -t dev
   
-      - name: 7. Verify Leetcode-Databricks access token
+      - name: 7. Verify Leetcode Session
         run: 
           uv run python tests/check_leetcode_session.py
+      - name: 8. Verify Databricks Access Token
+        run: 
           uv run python test/check_databricks_access_token.py
