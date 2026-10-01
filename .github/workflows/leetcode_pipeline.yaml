@@ -45,3 +45,34 @@ jobs:
       - name: 8. Verify Databricks Access Token
         run: 
           uv run python tests/check_databricks_access_token.py
+
+  setup-assests:
+    runs-on: ubuntu-latest
+    needs: verify-connections
+    env:
+      DATABRICKS_SERVER_HOSTNAME: ${{ secrets.DATABRICKS_SERVER_HOSTNAME }} 
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }} 
+    
+    steps:
+
+      - name: 1. Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 2. Install uv
+        uses: astral-sh/setup-uv@v2
+
+      - name: 3. Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+
+      - name: 4. Install Dependencies
+        run: uv sync
+      - name: 5. Setup Databricks CLI
+        uses: databricks/setup-cli@main
+      - name: 6. Deploy databricks bundle 
+        run: databricks bundle deploy
+      
+      - name: 7. Set up python file
+        run:  uv run python src\setup\init_setup.py
