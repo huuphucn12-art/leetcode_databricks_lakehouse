@@ -627,6 +627,7 @@ name = "leetproject"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "databricks-sdk" },
     { name = "databricks-sql-connector" },
     { name = "dotenv" },
 ]
@@ -642,6 +643,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "databricks-sdk", specifier = ">=0.140.0" },
     { name = "databricks-sql-connector", specifier = ">=4.6.0" },
     { name = "dotenv", specifier = ">=0.9.9" },
 ]
