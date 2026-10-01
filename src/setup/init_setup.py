@@ -9,12 +9,12 @@ w = WorkspaceClient(
     client_secret=os.getenv("DATABRICKS_CLIENT_SECRET"),
 )
 u = w.current_user.me()
-user_email = "huuphuc.n12@gmail.com"
+user_email = u.user_name
 
-notebook_1 = f"/Workspace/Users/{user_email}/.bundle/leetproject/prod/files/src/setup/define_catalog_schema_volume"
-notebook_2 = f"/Workspace/Users/{user_email}/.bundle/leetproject/prod/files/src/setup/define_bronze_schema"
-notebook_3 = f"/Workspace/Users/{user_email}/.bundle/leetproject/prod/files/src/setup/define_silver_schema"
-notebook_4 = f"/Workspace/Users/{user_email}/.bundle/leetproject/prod/files/src/setup/define_gold_schem"
+notebook_1 = f"/Workspace/Users/{user_email}/.bundle/leetproject/dev/files/src/setup/define_catalog_schema_volume"
+notebook_2 = f"/Workspace/Users/{user_email}/.bundle/leetproject/dev/files/src/setup/define_bronze_schema"
+notebook_3 = f"/Workspace/Users/{user_email}/.bundle/leetproject/dev/files/src/setup/define_silver_schema"
+notebook_4 = f"/Workspace/Users/{user_email}/.bundle/leetproject/dev/files/src/setup/define_gold_schem"
 
 j = w.jobs.create(
     name="Pipeline Setup Catalog-Schema-Volume",
@@ -48,6 +48,7 @@ j = w.jobs.create(
         ),
     ],
 )
+
 print("Đang kích hoạt chạy Job trên Databricks...")
 run_response = w.jobs.run_now(job_id=j.job_id)
 run_id = run_response.run_id
