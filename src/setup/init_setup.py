@@ -9,7 +9,7 @@ w = WorkspaceClient(
     client_secret=os.getenv("DATABRICKS_CLIENT_SECRET"),
 )
 u = w.current_user.me()
-user_email = u.user_name
+user_email = "huuphuc.n12@gmail.com"
 
 notebook_1 = f"/Workspace/Users/{user_email}/.bundle/leetproject/prod/files/src/setup/define_catalog_schema_volume"
 notebook_2 = f"/Workspace/Users/{user_email}/.bundle/leetproject/prod/files/src/setup/define_bronze_schema"
