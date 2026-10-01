@@ -72,7 +72,7 @@ jobs:
       - name: 5. Setup Databricks CLI
         uses: databricks/setup-cli@main
       - name: 6. Deploy databricks bundle 
-        run: databricks bundle deploy
+        run: databricks bundle deploy -t prod
       
       - name: 7. Set up python file
         run:  uv run python src/setup/init_setup.py
