@@ -75,4 +75,4 @@ jobs:
         run: databricks bundle deploy
       
       - name: 7. Set up python file
-        run:  uv run python src\setup\init_setup.py
+        run:  uv run python src/setup/init_setup.py
