@@ -12,21 +12,15 @@ resources:
         timezone_id: Asia/Saigon
         pause_status: UNPAUSED
       tasks:
-        - task_key: raw_to_bronze
-          notebook_task:
-            notebook_path: ../src/pipeline/raw_to_bronze.ipynb
-            source: WORKSPACE
         - task_key: bronze_to_silver
-          depends_on:
-            - task_key: raw_to_bronze
           notebook_task:
-            notebook_path: ../src/pipeline/bronze_to_silver.ipynb
+            notebook_path: ../src/pipeline/bronze_to_silver/bronze_to_silver.ipynb
             source: WORKSPACE
         - task_key: silver_to_gold
           depends_on:
             - task_key: bronze_to_silver
           notebook_task:
-            notebook_path: ../src/pipeline/silver_to_gold.ipynb
+            notebook_path: ../src/pipeline/silver_to_gold/silver_to_gold.ipynb
             source: WORKSPACE
       queue:
         enabled: true

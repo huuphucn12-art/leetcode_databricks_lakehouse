@@ -1,3 +1,4 @@
+USER_EMAIL = "huuphuc.n12@gmail.com"
 CATALOG_NAME = "leetcodedev"
 
 BRONZE_SCHEMA = "bronze"
