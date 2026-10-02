@@ -5,7 +5,7 @@ on:
 
 
 jobs:
-  run-pipeline:
+  run-extract_pipeline-job:
     runs-on: ubuntu-latest
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
@@ -25,4 +25,4 @@ jobs:
       - name: 4. Install Dependencies
         run: uv sync
       - name: 5. Load data
-        run: uv run python src/pipeline/test.py
+        run: uv run python src/pipeline/raw_to_bronze/main.py
