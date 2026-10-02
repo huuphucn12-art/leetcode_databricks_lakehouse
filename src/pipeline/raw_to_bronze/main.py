@@ -1,4 +1,4 @@
-from getdata import load_submission_data
+from utils import load_submission_data
 from databricks.connect import DatabricksSession
 from databricks.sdk import WorkspaceClient
 
