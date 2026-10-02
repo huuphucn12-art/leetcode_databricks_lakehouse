@@ -178,19 +178,19 @@ def download_full_user_submission():
 
 def load_submission_data(dbutils, spark):
     is_empty = True if len(dbutils.fs.ls(f"{BRONZE_DIR}sub_code/")) == 1 else False
-    # sub_code = []
-    # sub_infor = []
-    # if is_empty:
-    #     print("# Uploading full data #")
-    #     sub_code = download_full_user_submission()
-    # else:
-    #     print("# Uploading update data #")
-    #     sub_infor = download_update_user_submission()
+    sub_code = []
+    sub_infor = []
+    if is_empty:
+        print("# Uploading full data #")
+        sub_code = download_full_user_submission()
+    else:
+        print("# Uploading update data #")
+        sub_infor = download_update_user_submission()
 
-    # if sub_code:
-    #     df_sub_code = spark.createDataFrame(data=sub_code)
-    #     df_sub_code.write.format("delta").mode("append").save(path_sub_code)
-    # if sub_infor:
-    #     df_sub_infor = spark.createDataFrame(data=sub_infor)
-    #     df_sub_infor.write.format("delta").mode("append").save(path_sub_infor)
-    # print("=== Submission data writing completed ===")
+    if sub_code:
+        df_sub_code = spark.createDataFrame(data=sub_code)
+        df_sub_code.write.format("delta").mode("append").save(path_sub_code)
+    if sub_infor:
+        df_sub_infor = spark.createDataFrame(data=sub_infor)
+        df_sub_infor.write.format("delta").mode("append").save(path_sub_infor)
+    print("=== Submission data writing completed ===")
