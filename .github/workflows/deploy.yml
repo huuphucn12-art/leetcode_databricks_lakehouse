@@ -11,6 +11,9 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }} 
+
+      LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
+      LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
     steps:
       - name: 1. Checkout Code
         uses: actions/checkout@v4
