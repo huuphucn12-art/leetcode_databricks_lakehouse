@@ -5,26 +5,33 @@ path_contest_detail = f"{BRONZE_DIR}contest_detail"
 
 
 def init_bronze_contest_detail(spark):
-    # Create Folder
-    dbutils.fs.mkdirs(path_contest_detail)
+    try:
+        # Create Folder
+        dbutils.fs.mkdirs(path_contest_detail)
 
-    # Define schema
-    contest_detail_schema = StructType(
-        [
-            StructField(
-                "questions", ArrayType(MapType(StringType(), StringType(), True)), True
-            ),
-            StructField("titleSlug", StringType(), True),
-        ]
-    )
+        # Define schema
+        contest_detail_schema = StructType(
+            [
+                StructField(
+                    "questions",
+                    ArrayType(MapType(StringType(), StringType(), True)),
+                    True,
+                ),
+                StructField("titleSlug", StringType(), True),
+            ]
+        )
 
-    # Create Dataframe
-    df_contest_detail = spark.createDataFrame(data=[], schema=contest_detail_schema)
+        # Create Dataframe
+        df_contest_detail = spark.createDataFrame(data=[], schema=contest_detail_schema)
 
-    # Write Dataframe
-    df_contest_detail.write.format("delta").save(path_contest_detail)
+        # Write Dataframe
+        df_contest_detail.write.format("delta").save(path_contest_detail)
 
-    # Set CDF
-    spark.sql(
-        f"ALTER TABLE delta.`{path_contest_detail}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
-    )
+        # Set CDF
+        spark.sql(
+            f"ALTER TABLE delta.`{path_contest_detail}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+        )
+        print("   --- Create bronze contest detail successfully ---")
+    except Exception as e:
+        print("      !!! Error: Get error while create bronze contest detail")
+        print(e)
