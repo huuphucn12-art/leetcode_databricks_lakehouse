@@ -3,7 +3,7 @@ from src.config import GOLD_DIR, CATALOG_NAME
 
 path_dim_topic = f"{GOLD_DIR}dim_topic"
 
-def init_dim_topic(spark):
+def init_gold_dim_topic(spark):
     # Define schema
     dim_topic_schema = StructType([
         StructField("question_id", IntegerType(), True),

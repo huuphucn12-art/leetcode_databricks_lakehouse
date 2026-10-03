@@ -3,7 +3,7 @@ from src.config import GOLD_DIR, CATALOG_NAME
 
 path_dim_daily = f"{GOLD_DIR}dim_daily"
 
-def init_dim_daily(spark):
+def init_gold_dim_daily(spark):
     # Define schema
     dim_daily_schema = StructType([
         StructField("question_id", IntegerType(), True),

@@ -3,7 +3,7 @@ from src.config import GOLD_DIR, CATALOG_NAME
 
 path_fact_submission = f"{GOLD_DIR}fact_submission"
 
-def init_fact_submission(spark):
+def init_gold_fact_submission(spark):
     # Define schema
     fact_submission_schema = StructType([
         StructField("sub_id", LongType(), True),
