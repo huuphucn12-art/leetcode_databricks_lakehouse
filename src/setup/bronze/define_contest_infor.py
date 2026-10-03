@@ -4,7 +4,7 @@ from src.config import BRONZE_DIR
 path_contest_infor = f"{BRONZE_DIR}contest_infor"
 
 
-def init_bronze_contest_infor(spark):
+def init_bronze_contest_infor(spark,dbutils):
     try:
         # Create Folder
         dbutils.fs.mkdirs(path_contest_infor)

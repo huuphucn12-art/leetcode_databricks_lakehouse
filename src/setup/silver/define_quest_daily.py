@@ -11,7 +11,7 @@ from pyspark.sql.types import (
 path_quest_daily = f"{SILVER_DIR}quest_daily"
 
 
-def init_silver_quest_daily(spark):
+def init_silver_quest_daily(spark,dbutils):
     try:
         # Create Folder
         dbutils.fs.mkdirs(path_quest_daily)

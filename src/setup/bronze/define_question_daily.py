@@ -4,7 +4,7 @@ from src.config import BRONZE_DIR
 path_quest_daily = f"{BRONZE_DIR}quest_daily"
 
 
-def init_bronze_question_daily(spark):
+def init_bronze_question_daily(spark,dbutils):
     try:
         # Create Folder
         dbutils.fs.mkdirs(path_quest_daily)
