@@ -216,7 +216,7 @@ def fetch_contest_data(session, contest_list):
 
 
 def load_contest_data(spark, dbutils):
-    if not is_valid_weekend():
+    if is_valid_weekend():
         print("  # Weekend detected. Starting Full Question Load #")
         is_empty = True
         try:
