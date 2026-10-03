@@ -1,35 +1,31 @@
 name: "Databricks CI/CD Pipeline"
 
 on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main  # Hoặc branch bất kỳ bạn muốn kích hoạt deploy
-   
+  workflow_dispatch: # Cho phép nút bấm "Run workflow" thủ công trên GitHub
+
 
 jobs:
-  deploy-dev:
-    name: "Deploy Asset Bundle to Dev"
+  run-extract_pipeline-job:
     runs-on: ubuntu-latest
-
     env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
-      
-    # Định nghĩa các biến môi trường mà Databricks CLI sẽ tự động nhận diện
-    steps:
-      # 1. Lấy mã nguồn mới nhất từ repository
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }} 
 
-      - name: Checkout Code
+      LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
+      LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
+    steps:
+      - name: 1. Checkout Code
         uses: actions/checkout@v4
-      - name: Install uv
+
+      - name: 2. Install uv
         uses: astral-sh/setup-uv@v2
 
-      - name: Set up Python
+      - name: 3. Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.13.5'
-
-      - name: Install Dependencies
+      - name: 4. Install Dependencies
         run: uv sync
-      - name: TESTING
-        run: uv run python test.py
+      - name: 5. Load data
+        run: uv run python src/pipeline/raw_to_bronze/main.py
