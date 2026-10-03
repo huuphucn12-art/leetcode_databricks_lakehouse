@@ -7,8 +7,8 @@ path_contest_infor = f"{BRONZE_DIR}contest_infor"
 path_contest_detail = f"{BRONZE_DIR}contest_detail"
 GRAPHQL_URL = "https://leetcode.com/graphql"
 HEADERS = {
-    "Content-Type": "application/json", 
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+    "Content-Type": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
 }
 
 
@@ -47,7 +47,7 @@ def get_the_number_of_pages(session):
 def get_update_contest_list(session):
     numPage = 1
     contest_list = []
-    
+
     graphql_query = """
     query pastContests($pageNo: Int) {
         pastContests(pageNo: $pageNo) {
@@ -61,9 +61,9 @@ def get_update_contest_list(session):
     }
     """
 
-    print("=== Connecting to Leetcode contest (UPDATE MODE) ===")
-    print("--- Fetching contest pageNo, please wait... ---")
-    
+    print("  === Connecting to Leetcode contest (UPDATE MODE) ===")
+    print("  --- Fetching contest pageNo, please wait... ---")
+
     for pageNo in range(1, numPage + 1):
         payload = {"query": graphql_query, "variables": {"pageNo": pageNo}}
 
@@ -81,7 +81,7 @@ def get_update_contest_list(session):
         except Exception as e:
             print(f"!!! Error while fetching contest data page {pageNo}: {e}")
 
-    print(f"--- Fetch completed: {len(contest_list)} contest retrieved ---")
+    print(f"  --- Fetch completed: {len(contest_list)} contest retrieved ---")
     return contest_list
 
 
@@ -103,9 +103,9 @@ def get_full_contest_list(session):
     }
     """
 
-    print(f"=== Connecting to Leetcode contest (FULL MODE) ===")
-    print("--- Fetching contest pageNo, please wait... ---")
-    
+    print(f"  === Connecting to Leetcode contest (FULL MODE) ===")
+    print("  --- Fetching contest pageNo, please wait... ---")
+
     for pageNo in range(1, numPage + 1):
         payload = {"query": graphql_query, "variables": {"pageNo": pageNo}}
 
@@ -113,12 +113,12 @@ def get_full_contest_list(session):
             response = session.post(GRAPHQL_URL, json=payload)
             response.raise_for_status()
             data = response.json()
-            
+
             contests_data = data.get("data", {}).get("pastContests", {}).get("data", [])
             contest_list.extend(contests_data)
 
             if tick == 20:
-                print(f"Successfully retrieved {len(contest_list)} contests...")
+                print(f"      Successfully retrieved {len(contest_list)} contests...")
                 tick = 1
             else:
                 tick += 1
@@ -126,7 +126,7 @@ def get_full_contest_list(session):
         except Exception as e:
             print(f"!!! Error while fetching contest data page {pageNo}: {e}")
 
-    print(f"--- Fetch completed: {len(contest_list)} contest retrieved ---")
+    print(f"  --- Fetch completed: {len(contest_list)} contest retrieved ---")
     return contest_list
 
 
@@ -179,39 +179,45 @@ def fetch_contest_data(session, contest_list):
     tick = 1
     contest_infor = []
     contest_detail = []
-    
-    print("===============================================")
-    print("--- Fetching contest detail, please wait... ---")
-    
+
+    print("  ===============================================")
+    print("  --- Fetching contest detail, please wait... ---")
+
     for contest in contest_list:
         questions = get_detail_contest_data(session, contest.get("titleSlug"))
         if not questions:
             continue
 
-        contest_infor.append({
-            "title": contest.get("title"),
-            "titleSlug": contest.get("titleSlug"),
-            "startTime": contest.get("startTime"),
-        })
-        
-        contest_detail.append({
-            "titleSlug": contest.get("titleSlug"),
-            "questions": questions,
-        })
+        contest_infor.append(
+            {
+                "title": contest.get("title"),
+                "titleSlug": contest.get("titleSlug"),
+                "startTime": contest.get("startTime"),
+            }
+        )
+
+        contest_detail.append(
+            {
+                "titleSlug": contest.get("titleSlug"),
+                "questions": questions,
+            }
+        )
 
         if tick == 20:
-            print(f"Successfully retrieved detail for {len(contest_infor)} contests...")
+            print(
+                f"      Successfully retrieved detail for {len(contest_infor)} contests..."
+            )
             tick = 1
         else:
             tick += 1
-            
-    print(f"--- Fetch completed: {len(contest_infor)} contest_detail retrieved ---")
+
+    print(f"  --- Fetch completed: {len(contest_infor)} contest_detail retrieved ---")
     return contest_infor, contest_detail
 
 
 def load_contest_data(spark, dbutils):
     if not is_valid_weekend():
-        print("# Weekend detected. Starting Full Question Load #")
+        print("  # Weekend detected. Starting Full Question Load #")
         is_empty = True
         try:
             files = dbutils.fs.ls(path_contest_infor)
@@ -224,10 +230,10 @@ def load_contest_data(spark, dbutils):
         session.headers.update(HEADERS)
 
         if is_empty:
-            print("# Uploading FULL data #")
+            print("  # Uploading FULL data #")
             contest_list = get_full_contest_list(session)
         else:
-            print("# Uploading UPDATE data #")
+            print("  # Uploading UPDATE data #")
             contest_list = get_update_contest_list(session)
 
         contest_infor = []
@@ -240,10 +246,14 @@ def load_contest_data(spark, dbutils):
             df_bronze_contest_infor = spark.createDataFrame(data=contest_infor)
             df_bronze_contest_detail = spark.createDataFrame(data=contest_detail)
 
-            df_bronze_contest_infor.write.format("delta").mode("append").save(path_contest_infor)
-            df_bronze_contest_detail.write.format("delta").mode("append").save(path_contest_detail)
-            print("=== Contest data writing completed ===\n")
+            df_bronze_contest_infor.write.format("delta").mode("append").save(
+                path_contest_infor
+            )
+            df_bronze_contest_detail.write.format("delta").mode("append").save(
+                path_contest_detail
+            )
+            print("  === Contest data writing completed ===\n")
         else:
-            print("=== No valid data to write ===\n")
-    else: 
-        print("# Not a weekend. Skipped Question Load #\n")
+            print("  === No valid data to write ===\n")
+    else:
+        print("  # Not a weekend. Skipped Question Load #\n")

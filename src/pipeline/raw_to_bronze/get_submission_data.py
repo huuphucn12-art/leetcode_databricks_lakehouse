@@ -38,8 +38,8 @@ def fetch_leetcode_submissions(mode="full"):
     session = requests.Session()
     session.headers.update(HEADER)
 
-    print(f"=== Connecting to Leetcode User Submission ({mode.upper()} MODE) ===")
-    print("--- Fetching data, please wait... ---")
+    print(f"  === Connecting to Leetcode User Submission ({mode.upper()} MODE) ===")
+    print("  --- Fetching data, please wait... ---")
     
     while True:
         try:
@@ -75,10 +75,10 @@ def fetch_leetcode_submissions(mode="full"):
                         "status_display": sub.get("status_display"),
                     })
 
-                print(f"Successfully retrieved {len(sub_infor)} submissions")
+                print(f"      Successfully retrieved {len(sub_infor)} submissions")
 
                 if stop_fetching or not data.get("has_next"):
-                    print(f"--- Fetch completed: {len(sub_infor)} submissions retrieved ---")
+                    print(f"  --- Fetch completed: {len(sub_infor)} submissions retrieved ---")
                     return sub_infor, sub_code
 
                 retry_count = 0 
@@ -123,10 +123,10 @@ def load_submission_data(spark,dbutils):
     sub_code = []
     
     if is_empty:
-        print("# Uploading full data #")
+        print("  # Uploading full data #")
         sub_infor, sub_code = fetch_leetcode_submissions(mode="full")
     else:
-        print("# Uploading update data #")
+        print("  # Uploading update data #")
         sub_infor, sub_code = fetch_leetcode_submissions(mode="update")
 
     if sub_code and sub_infor:
@@ -135,6 +135,6 @@ def load_submission_data(spark,dbutils):
 
         df_sub_infor = spark.createDataFrame(data=sub_infor)
         df_sub_infor.write.format("delta").mode("append").save(path_sub_infor)
-        print("=== Submission data writing completed ===\n")
+        print("  === Submission data writing completed ===\n")
     else:
-        print("=== No data to write ===\n")
+        print("  === No data to write ===\n")
