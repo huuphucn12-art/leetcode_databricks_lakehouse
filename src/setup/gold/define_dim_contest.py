@@ -1,0 +1,25 @@
+from pyspark.sql.types import StructType, StructField, StringType, IntegerType
+from src.config import GOLD_DIR, CATALOG_NAME
+
+path_dim_contest = f"{GOLD_DIR}dim_contest"
+
+def init_dim_contest(spark):
+    # Define schema
+    dim_contest_schema = StructType([
+        StructField("contest_id", StringType(), True),
+        StructField("contest_title", StringType(), True),
+        StructField("start_time", StringType(), True),
+        StructField("question_id", IntegerType(), True),
+        StructField("question_title", StringType(), True),
+        StructField("difficulty", StringType(), True),
+        StructField("credit", IntegerType(), True)
+    ])
+
+    # Create Dataframe
+    dim_contest = spark.createDataFrame(data=[], schema=dim_contest_schema)
+    
+    # Write Dataframe
+    dim_contest.write.format("delta").mode("overwrite").save(path_dim_contest)
+
+    # Create View
+    spark.sql(f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_contest AS SELECT * FROM delta.`{path_dim_contest}`")
