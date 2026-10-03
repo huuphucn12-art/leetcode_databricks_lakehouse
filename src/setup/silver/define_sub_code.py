@@ -3,7 +3,7 @@ from pyspark.sql.types import StructField, StructType, StringType, LongType
 
 path_sub_code = f"{SILVER_DIR}sub_code"
 
-def init_sub_code(spark):
+def init_silver_sub_code(spark):
     # Create Folder
     dbutils.fs.mkdirs(path_sub_code)
 

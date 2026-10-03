@@ -4,7 +4,7 @@ from pyspark.sql.types import StructField, StructType, StringType, IntegerType
 path_contest_detail = f"{SILVER_DIR}contest_detail"
 
 
-def init_contest_detail(spark):
+def init_silver_contest_detail(spark):
     # Create Folder
     dbutils.fs.mkdirs(path_contest_detail)
 
