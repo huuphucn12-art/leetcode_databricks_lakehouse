@@ -4,11 +4,8 @@ from src.config import BRONZE_DIR
 path_quest_topic = f"{BRONZE_DIR}quest_topic"
 
 
-def init_bronze_question_topic(spark,dbutils):
+def init_bronze_question_topic(spark):
     try:
-        # Create Folder
-        dbutils.fs.mkdirs(path_quest_topic)
-
         # Define schema
         quest_topic_schema = StructType(
             [

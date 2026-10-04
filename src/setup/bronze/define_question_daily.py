@@ -4,18 +4,14 @@ from src.config import BRONZE_DIR
 path_quest_daily = f"{BRONZE_DIR}quest_daily"
 
 
-def init_bronze_question_daily(spark,dbutils):
+def init_bronze_question_daily(spark):
     try:
-        # Create Folder
-        dbutils.fs.mkdirs(path_quest_daily)
-
         # Define schema
         quest_daily_schema = StructType(
             [
                 StructField("date", StringType(), True),
                 StructField("year", LongType(), True),
                 StructField("questionId", StringType(), True),
-                StructField("title", StringType(), True),
             ]
         )
 

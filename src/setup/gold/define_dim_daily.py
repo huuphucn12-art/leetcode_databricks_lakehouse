@@ -17,10 +17,7 @@ def init_gold_dim_daily(spark):
         dim_daily_schema = StructType(
             [
                 StructField("question_id", IntegerType(), True),
-                StructField("question_title", StringType(), True),
                 StructField("date", DateType(), True),
-                StructField("difficulty", StringType(), True),
-                StructField("is_daily", BooleanType(), False),
             ]
         )
 

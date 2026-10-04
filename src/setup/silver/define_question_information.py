@@ -11,11 +11,8 @@ from pyspark.sql.types import (
 path_quest_infor = f"{SILVER_DIR}quest_infor"
 
 
-def init_silver_quest_infor(spark,dbutils):
+def init_silver_question_information(spark):
     try:
-        # Create Folder
-        dbutils.fs.mkdirs(path_quest_infor)
-
         # Define schema
         quest_infor_schema = StructType(
             [
@@ -25,11 +22,6 @@ def init_silver_quest_infor(spark,dbutils):
                 StructField("question_title_slug", StringType(), False),
                 StructField("category_title", StringType(), False),
                 StructField("difficulty", StringType(), False),
-                StructField("is_premium", BooleanType(), False),
-                StructField("likes", LongType(), True),
-                StructField("dislikes", LongType(), True),
-                StructField("total_accepted", LongType(), True),
-                StructField("total_submitted", LongType(), True),
             ]
         )
 
@@ -42,7 +34,7 @@ def init_silver_quest_infor(spark,dbutils):
         df_silver_quest_infor.write.format("delta").mode("overwrite").save(
             path_quest_infor
         )
-        print("   --- Create silver quest infor successfully ---")
+        print("   --- Create silver question information successfully ---")
     except Exception as e:
-        print("      !!! Error: Get error while create silver quest infor")
+        print("      !!! Error: Get error while create silver question information")
         print(e)

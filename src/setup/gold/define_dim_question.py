@@ -13,11 +13,7 @@ def init_gold_dim_question(spark):
                 StructField("question_frontend_id", IntegerType(), True),
                 StructField("question_title", StringType(), True),
                 StructField("category_title", StringType(), True),
-                StructField("difficulty", StringType(), True),
-                StructField("likes", LongType(), True),
-                StructField("dislikes", LongType(), True),
-                StructField("total_accepted", LongType(), True),
-                StructField("total_submitted", LongType(), True),
+                StructField("difficulty", StringType(), True)
             ]
         )
 

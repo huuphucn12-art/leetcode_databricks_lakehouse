@@ -1,14 +1,11 @@
 from src.config import SILVER_DIR
-from pyspark.sql.types import StructField, StructType, StringType, DateType
+from pyspark.sql.types import StructField, StructType, StringType, DateType, ArrayType, MapType
 
 path_contest_infor = f"{SILVER_DIR}contest_infor"
 
 
-def init_silver_contest_infor(spark,dbutils):
+def init_silver_contest_information(spark):
     try:
-        # Create Folder
-        dbutils.fs.mkdirs(path_contest_infor)
-
         # Define schema
         contest_infor_schema = StructType(
             [
@@ -16,6 +13,8 @@ def init_silver_contest_infor(spark,dbutils):
                 StructField("contest_title", StringType(), False),
                 StructField("date", DateType(), False),
                 StructField("start_time", StringType(), False),
+                StructField("questions",ArrayType(MapType(StringType(), StringType(), True)),True,),
+
             ]
         )
 
@@ -33,7 +32,7 @@ def init_silver_contest_infor(spark,dbutils):
         spark.sql(
             f"ALTER TABLE delta.`{path_contest_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
-        print("   --- Create silver contest infor successfully ---")
+        print("   --- Create silver contest information successfully ---")
     except Exception as e:
-        print("      !!! Error: Get error while create silver contest infor")
+        print("      !!! Error: Get error while create silver contest information")
         print(e)

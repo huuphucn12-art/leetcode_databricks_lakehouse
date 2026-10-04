@@ -1,4 +1,4 @@
-from pyspark.sql.types import StructType, StructField, StringType, IntegerType
+from pyspark.sql.types import StructType, StructField, StringType, ArrayType,MapType
 from src.config import GOLD_DIR, CATALOG_NAME
 
 path_dim_contest = f"{GOLD_DIR}dim_contest"
@@ -9,10 +9,7 @@ def init_gold_dim_contest(spark):
             StructField("contest_id", StringType(), True),
             StructField("contest_title", StringType(), True),
             StructField("start_time", StringType(), True),
-            StructField("question_id", IntegerType(), True),
-            StructField("question_title", StringType(), True),
-            StructField("difficulty", StringType(), True),
-            StructField("credit", IntegerType(), True)
+            StructField("questions",ArrayType(MapType(StringType(), StringType(), True)),True,),
         ])
         dim_contest = spark.createDataFrame(data=[], schema=dim_contest_schema)
         dim_contest.write.format("delta").mode("overwrite").save(path_dim_contest)

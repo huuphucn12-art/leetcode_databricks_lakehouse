@@ -11,16 +11,12 @@ from pyspark.sql.types import (
 path_quest_daily = f"{SILVER_DIR}quest_daily"
 
 
-def init_silver_quest_daily(spark,dbutils):
+def init_silver_question_daily(spark):
     try:
-        # Create Folder
-        dbutils.fs.mkdirs(path_quest_daily)
-
         # Define schema
         quest_daily_schema = StructType(
             [
                 StructField("question_id", IntegerType(), False),
-                StructField("question_title", StringType(), False),
                 StructField("date", DateType(), False),
                 StructField("year", LongType(), False),
             ]
@@ -40,7 +36,7 @@ def init_silver_quest_daily(spark,dbutils):
         spark.sql(
             f"ALTER TABLE delta.`{path_quest_daily}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
-        print("   --- Create silver quest daily successfully ---")
+        print("   --- Create silver question daily successfully ---")
     except Exception as e:
-        print("      !!! Error: Get error while create silver quest daily")
+        print("      !!! Error: Get error while create silver question daily")
         print(e)

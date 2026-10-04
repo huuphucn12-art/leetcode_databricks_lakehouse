@@ -11,19 +11,19 @@ from pyspark.sql.types import (
 path_sub_infor = f"{SILVER_DIR}sub_infor"
 
 
-def init_silver_sub_infor(spark,dbutils):
+def init_silver_submission_information(spark):
     try:
-        # Create Folder
-        dbutils.fs.mkdirs(path_sub_infor)
-
         # Define schema
         sub_infor_schema = StructType(
             [
                 StructField("sub_id", LongType(), False),
                 StructField("question_id", IntegerType(), False),
                 StructField("sub_date", DateType(), False),
+                StructField("language", StringType(), False),
                 StructField("timestamp", StringType(), True),
                 StructField("status_display", StringType(), False),
+                StructField("runtime", StringType(), False),
+                StructField("memory", StringType(), False),
             ]
         )
 
@@ -37,7 +37,7 @@ def init_silver_sub_infor(spark,dbutils):
         spark.sql(
             f"ALTER TABLE delta.`{path_sub_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
-        print("   --- Create silver sub infor successfully ---")
+        print("   --- Create silver submission information successfully ---")
     except Exception as e:
-        print("      !!! Error: Get error while create silver sub infor")
+        print("      !!! Error: Get error while create silver submission information")
         print(e)

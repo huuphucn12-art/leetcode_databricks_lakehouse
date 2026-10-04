@@ -8,13 +8,13 @@ from pyspark.sql.types import (
 )
 from src.config import GOLD_DIR, CATALOG_NAME
 
-path_fact_submission = f"{GOLD_DIR}fact_submission"
+path_dim_submission = f"{GOLD_DIR}dim_submission"
 
 
-def init_gold_fact_submission(spark):
+def init_gold_dim_submission(spark):
     try:
         # Define schema
-        fact_submission_schema = StructType(
+        dim_submission_schema = StructType(
             [
                 StructField("sub_id", LongType(), True),
                 StructField("question_id", IntegerType(), True),
@@ -24,21 +24,20 @@ def init_gold_fact_submission(spark):
                 StructField("language", StringType(), True),
                 StructField("runtime", StringType(), True),
                 StructField("memory", StringType(), True),
-                StructField("code", StringType(), True),
             ]
         )
 
         # Create Dataframe
-        fact_submission = spark.createDataFrame(data=[], schema=fact_submission_schema)
+        dim_submission = spark.createDataFrame(data=[], schema=dim_submission_schema)
 
         # Write Dataframe
-        fact_submission.write.format("delta").save(path_fact_submission)
+        dim_submission.write.format("delta").save(path_dim_submission)
 
         # Create View
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.fact_submission AS SELECT * FROM delta.`{path_fact_submission}`"
+            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_submission AS SELECT * FROM delta.`{path_dim_submission}`"
         )
-        print("   --- Create fact submission successfully ---")
+        print("   --- Create dim submission successfully ---")
     except Exception as e:
-        print("      !!! Error: Get error while create fact submission")
+        print("      !!! Error: Get error while create dim submission")
         print(e)

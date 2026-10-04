@@ -1,4 +1,4 @@
-from pyspark.sql.types import StructType, StructField, IntegerType, StringType
+from pyspark.sql.types import StructType, StructField, IntegerType, StringType, ArrayType
 from src.config import GOLD_DIR, CATALOG_NAME
 
 path_dim_topic = f"{GOLD_DIR}dim_topic"
@@ -10,7 +10,7 @@ def init_gold_dim_topic(spark):
         dim_topic_schema = StructType(
             [
                 StructField("question_id", IntegerType(), True),
-                StructField("topic_tag", StringType(), True),
+                StructField("topic_tag", ArrayType(StringType()), True),
             ]
         )
 
