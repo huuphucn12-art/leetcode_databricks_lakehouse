@@ -1,14 +1,7 @@
 from src.config import SILVER_DIR
-from pyspark.sql.types import (
-    StructField,
-    StructType,
-    StringType,
-    IntegerType,
-    LongType,
-    DateType,
-)
+from pyspark.sql.types import StructField,StructType,StringType,IntegerType,LongType,DateType,DoubleType
 
-path_sub_infor = f"{SILVER_DIR}sub_infor"
+path_sub_infor = f"{SILVER_DIR}submission"
 
 
 def init_silver_submission_information(spark):
@@ -22,8 +15,8 @@ def init_silver_submission_information(spark):
                 StructField("language", StringType(), False),
                 StructField("timestamp", StringType(), True),
                 StructField("status_display", StringType(), False),
-                StructField("runtime", StringType(), False),
-                StructField("memory", StringType(), False),
+                StructField("runtime_ms", IntegerType(), False),
+                StructField("memory_mb", DoubleType(), False),
             ]
         )
 

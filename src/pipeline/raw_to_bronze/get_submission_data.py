@@ -15,8 +15,7 @@ HEADER = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
 }
 
-path_sub_infor = f"{BRONZE_DIR}sub_infor"
-path_sub_code = f"{BRONZE_DIR}sub_code"
+path_submission = f"{BRONZE_DIR}submission"
 
 
 def is_valid_hour(timestamp):
@@ -31,9 +30,7 @@ def fetch_leetcode_submissions(mode="full"):
     current_wait = WAIT_TIME
     max_retries = 3 
     retry_count = 0
-    
-    sub_infor = []
-    sub_code = []
+    sub_data = []
 
     session = requests.Session()
     session.headers.update(HEADER)
@@ -61,25 +58,21 @@ def fetch_leetcode_submissions(mode="full"):
                         stop_fetching = True
                         break
 
-                    sub_code.append({
-                        "id": sub.get("id"),
-                        "lang": sub.get("lang"),
-                        "runtime": sub.get("runtime"),
-                        "memory": sub.get("memory"),
-                        "code": sub.get("code"),
-                    })
-                    sub_infor.append({
+                    sub_data.append({
                         "id": sub.get("id"),
                         "question_id": sub.get("question_id"),
                         "timestamp": sub.get("timestamp"),
                         "status_display": sub.get("status_display"),
+                        "lang": sub.get("lang"),
+                        "runtime": sub.get("runtime"),
+                        "memory": sub.get("memory"),
                     })
 
-                print(f"      Successfully retrieved {len(sub_infor)} submissions")
+                print(f"      Successfully retrieved {len(sub_data)} submissions")
 
                 if stop_fetching or not data.get("has_next"):
-                    print(f"  --- Fetch completed: {len(sub_infor)} submissions retrieved ---")
-                    return sub_infor, sub_code
+                    print(f"  --- Fetch completed: {len(sub_data)} submissions retrieved ---")
+                    return sub_data
 
                 retry_count = 0 
                 offset += LIMIT
@@ -112,29 +105,25 @@ def fetch_leetcode_submissions(mode="full"):
 def load_submission_data(spark,dbutils):
     is_empty = True
     try:
-        files = dbutils.fs.ls(f"{BRONZE_DIR}sub_code/")
+        files = dbutils.fs.ls(path_submission)
         if len(files) > 1:
             is_empty = False
     except Exception as e:
         print(f"Error: {e}")
         is_empty = False
 
-    sub_infor = []
-    sub_code = []
-    
+    sub_data=[]
     if is_empty:
         print("  # Uploading full data #")
-        sub_infor, sub_code = fetch_leetcode_submissions(mode="full")
+        sub_data = fetch_leetcode_submissions(mode="full")
     else:
         print("  # Uploading update data #")
-        sub_infor, sub_code = fetch_leetcode_submissions(mode="update")
+        sub_data = fetch_leetcode_submissions(mode="update")
 
-    if sub_code and sub_infor:
-        df_sub_code = spark.createDataFrame(data=sub_code)
-        df_sub_code.write.format("delta").mode("append").save(path_sub_code)
+    if sub_data:
+        df_submission = spark.createDataFrame(data=sub_data)
+        df_submission.write.format("delta").mode("append").save(path_submission)
 
-        df_sub_infor = spark.createDataFrame(data=sub_infor)
-        df_sub_infor.write.format("delta").mode("append").save(path_sub_infor)
         print("  === Submission data writing completed ===\n")
     else:
         print("  === No data to write ===\n")
