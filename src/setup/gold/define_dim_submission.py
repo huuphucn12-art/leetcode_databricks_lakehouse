@@ -6,7 +6,7 @@ from pyspark.sql.types import (
     DateType,
     StringType,
 )
-from src.config import GOLD_DIR, CATALOG_NAME
+from src.config import GOLD_DIR, CATALOG_NAME, GOLD_SCHEMA
 
 path_dim_submission = f"{GOLD_DIR}dim_submission"
 
@@ -35,7 +35,7 @@ def init_gold_dim_submission(spark):
 
         # Create View
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_submission AS SELECT * FROM delta.`{path_dim_submission}`"
+            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_submission AS SELECT * FROM delta.`{path_dim_submission}`"
         )
         print("   --- Create dim submission successfully ---")
     except Exception as e:
