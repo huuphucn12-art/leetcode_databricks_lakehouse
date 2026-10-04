@@ -1,6 +1,12 @@
 from databricks.connect import DatabricksSession
 from databricks.sdk import WorkspaceClient
 
+from src.setup.setup import (
+    init_unity_catalog_objects,
+    init_bronze_layer,
+    init_silver_layer,
+    init_gold_layer,
+)
 from pipeline.raw_to_bronze import (
     load_submission_data,
     load_question_daily,
@@ -31,7 +37,22 @@ print("---------------------------------------------------------\n")
 
 # Step 2
 print("---------------------------------------------------------")
-print("====== STEP 2: Raw to Bronze ======\n")
+print("====== STEP 2: Setup Objects ======\n")
+print(" ===== Init Unity Catalog Objects =====")
+init_unity_catalog_objects(spark)
+print(" ===== Init Bronze Layer =====")
+init_bronze_layer(spark)
+print(" ===== Init Silver Layer =====")
+init_silver_layer(spark)
+print(" ===== Init Gold Layer =====")
+init_gold_layer(spark)
+print("====== STEP 2 completed successfully ======")
+print("---------------------------------------------------------\n")
+
+
+# Step 3
+print("---------------------------------------------------------")
+print("====== STEP 3: Raw to Bronze ======\n")
 print(" ===== Load Submission Data =====")
 load_submission_data(spark, dbutils)
 print(" ===== Load Question Information | Topic Data =====")
@@ -40,12 +61,12 @@ print(" ===== Load Daily Question Data =====")
 load_question_daily(spark, dbutils)
 print(" ===== Load Contest Data =====")
 load_contest_data(spark, dbutils)
-print("===== STEP 2 completed successfully =====")
+print("===== STEP 3 completed successfully =====")
 print("---------------------------------------------------------\n")
 
-# Step 3
+# Step 4
 print("---------------------------------------------------------")
-print("====== STEP 3: Bronze to Silver ======\n")
+print("====== STEP 4: Bronze to Silver ======\n")
 print(" ===== Processing Question Information Data ===== ")
 process_bts_question_infor(spark)
 print(" ===== Processing Question Topic Data ===== ")
@@ -60,5 +81,5 @@ print(" ===== Processing Contest Information Data ===== ")
 process_bts_contest_infor(spark)
 print(" ===== Processing Contest Detail Data ===== ")
 process_bts_contest_detail(spark)
-print("====== STEP 3 completed successfully =====")
+print("====== STEP 4 completed successfully =====")
 print("---------------------------------------------------------\n")
