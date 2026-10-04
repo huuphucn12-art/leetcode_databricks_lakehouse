@@ -40,4 +40,4 @@ def init_gold_dim_submission(spark):
         print("   --- Create dim submission successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create dim submission")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

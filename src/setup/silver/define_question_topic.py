@@ -1,5 +1,11 @@
 from src.config import SILVER_DIR
-from pyspark.sql.types import StructField, StructType, StringType, IntegerType, ArrayType
+from pyspark.sql.types import (
+    StructField,
+    StructType,
+    StringType,
+    IntegerType,
+    ArrayType,
+)
 
 path_quest_topic = f"{SILVER_DIR}quest_topic"
 
@@ -10,7 +16,7 @@ def init_silver_question_topic(spark):
         quest_topic_schema = StructType(
             [
                 StructField("question_id", IntegerType(), False),
-                StructField("topic_tag",  ArrayType(StringType()), False),
+                StructField("topic_tag", ArrayType(StringType()), False),
             ]
         )
 
@@ -26,4 +32,4 @@ def init_silver_question_topic(spark):
         print("   --- Create silver question topic successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create silver question topic")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

@@ -34,4 +34,4 @@ def init_gold_dim_daily(spark):
         print("   --- Create dim daily successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create dim daily")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

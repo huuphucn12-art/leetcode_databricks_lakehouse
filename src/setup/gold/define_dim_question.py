@@ -30,4 +30,4 @@ def init_gold_dim_question(spark):
         print("   --- Create dim question successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create dim question")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

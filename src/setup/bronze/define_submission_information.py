@@ -32,4 +32,4 @@ def init_bronze_submission_information(spark):
         print("   --- Create bronze submission information successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create bronze submission information")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

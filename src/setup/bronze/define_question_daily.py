@@ -28,4 +28,4 @@ def init_bronze_question_daily(spark):
         print("   --- Create bronze question daily successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create bronze question daily")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

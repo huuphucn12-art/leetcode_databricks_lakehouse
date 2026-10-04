@@ -1,4 +1,10 @@
-from pyspark.sql.types import StructType, StructField, IntegerType, StringType, ArrayType
+from pyspark.sql.types import (
+    StructType,
+    StructField,
+    IntegerType,
+    StringType,
+    ArrayType,
+)
 from src.config import GOLD_DIR, CATALOG_NAME
 
 path_dim_topic = f"{GOLD_DIR}dim_topic"
@@ -27,4 +33,4 @@ def init_gold_dim_topic(spark):
         print("   --- Create dim topic successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create dim topic")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

@@ -22,4 +22,4 @@ def init_bronze_question_topic(spark):
         print("   --- Create bronze question topic successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create bronze question topic")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

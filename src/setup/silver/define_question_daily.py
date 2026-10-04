@@ -39,4 +39,4 @@ def init_silver_question_daily(spark):
         print("   --- Create silver question daily successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create silver question daily")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

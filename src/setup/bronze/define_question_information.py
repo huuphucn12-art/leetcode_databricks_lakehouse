@@ -14,7 +14,7 @@ def init_bronze_question_information(spark):
                 StructField("questionFrontendId", StringType(), True),
                 StructField("questionId", StringType(), True),
                 StructField("title", StringType(), True),
-                StructField("titleSlug", StringType(), True)
+                StructField("titleSlug", StringType(), True),
             ]
         )
 
@@ -26,4 +26,4 @@ def init_bronze_question_information(spark):
         print("   --- Create bronze question information successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create bronze question information")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

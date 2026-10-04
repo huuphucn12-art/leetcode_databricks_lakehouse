@@ -40,4 +40,4 @@ def init_silver_submission_information(spark):
         print("   --- Create silver submission information successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create silver submission information")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

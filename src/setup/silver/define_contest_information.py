@@ -1,5 +1,12 @@
 from src.config import SILVER_DIR
-from pyspark.sql.types import StructField, StructType, StringType, DateType, ArrayType, MapType
+from pyspark.sql.types import (
+    StructField,
+    StructType,
+    StringType,
+    DateType,
+    ArrayType,
+    MapType,
+)
 
 path_contest_infor = f"{SILVER_DIR}contest_infor"
 
@@ -13,8 +20,11 @@ def init_silver_contest_information(spark):
                 StructField("contest_title", StringType(), False),
                 StructField("date", DateType(), False),
                 StructField("start_time", StringType(), False),
-                StructField("questions",ArrayType(MapType(StringType(), StringType(), True)),True,),
-
+                StructField(
+                    "questions",
+                    ArrayType(MapType(StringType(), StringType(), True)),
+                    True,
+                ),
             ]
         )
 
@@ -35,4 +45,4 @@ def init_silver_contest_information(spark):
         print("   --- Create silver contest information successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create silver contest information")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])
