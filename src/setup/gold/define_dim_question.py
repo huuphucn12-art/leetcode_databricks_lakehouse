@@ -1,5 +1,5 @@
 from pyspark.sql.types import StructType, StructField, IntegerType, StringType, LongType
-from src.config import GOLD_DIR, CATALOG_NAME
+from src.config import GOLD_DIR, CATALOG_NAME,GOLD_SCHEMA
 
 path_dim_question = f"{GOLD_DIR}dim_question"
 
@@ -25,9 +25,9 @@ def init_gold_dim_question(spark):
 
         # Create View
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_question AS SELECT * FROM delta.`{path_dim_question}`"
+            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_question AS SELECT * FROM delta.`{path_dim_question}`"
         )
         print("   --- Create dim question successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create dim question")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

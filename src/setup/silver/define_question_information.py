@@ -37,4 +37,4 @@ def init_silver_question_information(spark):
         print("   --- Create silver question information successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create silver question information")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

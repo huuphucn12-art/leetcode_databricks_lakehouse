@@ -6,7 +6,7 @@ from pyspark.sql.types import (
     DateType,
     BooleanType,
 )
-from src.config import GOLD_DIR, CATALOG_NAME
+from src.config import GOLD_DIR, CATALOG_NAME,GOLD_SCHEMA
 
 path_dim_daily = f"{GOLD_DIR}dim_daily"
 
@@ -29,9 +29,9 @@ def init_gold_dim_daily(spark):
 
         # Create View
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_daily AS SELECT * FROM delta.`{path_dim_daily}`"
+            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_daily AS SELECT * FROM delta.`{path_dim_daily}`"
         )
         print("   --- Create dim daily successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create dim daily")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

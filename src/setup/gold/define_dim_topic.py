@@ -1,5 +1,11 @@
-from pyspark.sql.types import StructType, StructField, IntegerType, StringType, ArrayType
-from src.config import GOLD_DIR, CATALOG_NAME
+from pyspark.sql.types import (
+    StructType,
+    StructField,
+    IntegerType,
+    StringType,
+    ArrayType,
+)
+from src.config import GOLD_DIR, CATALOG_NAME, GOLD_SCHEMA
 
 path_dim_topic = f"{GOLD_DIR}dim_topic"
 
@@ -22,9 +28,9 @@ def init_gold_dim_topic(spark):
 
         # Create View
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.gold.dim_topic AS SELECT * FROM delta.`{path_dim_topic}`"
+            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_topic AS SELECT * FROM delta.`{path_dim_topic}`"
         )
         print("   --- Create dim topic successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create dim topic")
-        print(e)
+        print(str(e).split("JVM stacktrace:")[0])

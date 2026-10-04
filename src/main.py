@@ -17,8 +17,7 @@ from pipeline.bronze_to_silver import (
     process_bts_question_infor,
     process_bts_question_topic,
     process_bts_question_daily,
-    process_bts_sub_infor,
-    process_bts_sub_code,
+    process_bts_submission_information,
     process_bts_contest_infor,
     process_bts_contest_detail,
 )
@@ -74,9 +73,7 @@ process_bts_question_topic(spark)
 print(" ===== Processing Question Daily Data ===== ")
 process_bts_question_daily(spark)
 print(" ===== Processing Submission Information Data ===== ")
-process_bts_sub_infor(spark)
-print(" ===== Processing Submission Code Data ===== ")
-process_bts_sub_code(spark)
+process_bts_submission_information(spark)
 print(" ===== Processing Contest Information Data ===== ")
 process_bts_contest_infor(spark)
 print(" ===== Processing Contest Detail Data ===== ")
