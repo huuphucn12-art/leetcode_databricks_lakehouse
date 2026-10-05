@@ -1,3 +1,4 @@
+from dotenv import load_dotenv,find_dotenv
 from databricks.connect import DatabricksSession
 from databricks.sdk import WorkspaceClient
 
@@ -5,7 +6,7 @@ from src.setup.setup import *
 from pipeline.raw_to_bronze import *
 from pipeline.bronze_to_silver import *
 from pipeline.silver_to_gold import *
-
+load_dotenv(find_dotenv())
 # Step 1
 print("---------------------------------------------------------")
 print("====== STEP 1: Verify Authentication to Databricks ======")
@@ -67,9 +68,11 @@ print("---------------------------------------------------------\n")
 
 # Step 5
 print("---------------------------------------------------------")
-print("====== STEP 5: Silver to Bronze ======\n")
+print("====== STEP 5: Silver to Gold ======\n")
 
 print(" ===== Processing Submission Information Data ===== ")
 stg_submission_information(spark)
 
+print(" ===== Processing Question Information Data ===== ")
+stg_question_information(spark)
 print("---------------------------------------------------------")
