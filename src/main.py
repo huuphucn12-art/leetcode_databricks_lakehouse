@@ -1,26 +1,10 @@
 from databricks.connect import DatabricksSession
 from databricks.sdk import WorkspaceClient
 
-from src.setup.setup import (
-    init_unity_catalog_objects,
-    init_bronze_layer,
-    init_silver_layer,
-    init_gold_layer,
-)
-from pipeline.raw_to_bronze import (
-    load_submission_data,
-    load_question_daily,
-    load_contest_data,
-    load_question_information_topic,
-)
-from pipeline.bronze_to_silver import (
-    process_bts_question_infor,
-    process_bts_question_topic,
-    process_bts_question_daily,
-    process_bts_submission_information,
-    process_bts_contest_infor,
-    process_bts_contest_detail,
-)
+from src.setup.setup import *
+from pipeline.raw_to_bronze import *
+from pipeline.bronze_to_silver import *
+from pipeline.silver_to_gold import *
 
 # Step 1
 print("---------------------------------------------------------")
@@ -80,3 +64,12 @@ print(" ===== Processing Contest Detail Data ===== ")
 process_bts_contest_detail(spark)
 print("====== STEP 4 completed successfully =====")
 print("---------------------------------------------------------\n")
+
+# Step 5
+print("---------------------------------------------------------")
+print("====== STEP 5: Silver to Bronze ======\n")
+
+print(" ===== Processing Submission Information Data ===== ")
+stg_submission_information(spark)
+
+print("---------------------------------------------------------")
