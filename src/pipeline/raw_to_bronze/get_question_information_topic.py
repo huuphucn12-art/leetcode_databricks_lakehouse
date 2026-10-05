@@ -28,10 +28,7 @@ def get_problem_graphql_api(session, title_slug):
             questionFrontendId
             title
             titleSlug
-            isPaidOnly
             difficulty
-            likes
-            dislikes
             categoryTitle
             topicTags {
                 name
@@ -76,9 +73,6 @@ def get_problem_graphql_api(session, title_slug):
                 "titleSlug": quest.get("titleSlug"),
                 "categoryTile": quest.get("categoryTitle"),
                 "difficulty": quest.get("difficulty"),
-                "isPaidOnly": quest.get("isPaidOnly"),
-                "likes": quest.get("likes"),
-                "dislikes": quest.get("dislikes"),
             }
 
             return quest_infor_data, quest_topic_data
