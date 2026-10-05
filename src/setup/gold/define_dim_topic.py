@@ -1,10 +1,4 @@
-from pyspark.sql.types import (
-    StructType,
-    StructField,
-    IntegerType,
-    StringType,
-    ArrayType,
-)
+from pyspark.sql.types import StructType,StructField,IntegerType,StringType,ArrayType
 from src.config import GOLD_DIR, CATALOG_NAME, GOLD_SCHEMA
 
 path_dim_topic = f"{GOLD_DIR}dim_topic"
