@@ -75,4 +75,8 @@ stg_submission_information(spark)
 
 print(" ===== Processing Question Information Data ===== ")
 stg_question_information(spark)
+
+print(" ===== Processing Question Topic Data ===== ")
+stg_question_topic(spark)
+
 print("---------------------------------------------------------")
