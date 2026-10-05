@@ -5,7 +5,7 @@ path_gold = f"{GOLD_DIR}dim_question"
 
 def extract_data_from_silver(spark):
     df_silver_quest_infor=spark.read.format("delta")\
-                                .load(f"{SILVER_DIR}quest_infor")
+                                .load(path_silver)
     return df_silver_quest_infor
 
 def aggregate_data(df_silver_quest_infor):
@@ -29,10 +29,10 @@ def stg_question_information(spark):
     df_silver_quest_infor = extract_data_from_silver(spark)
 
     print("   --- Aggregate Question Information data ---")
-    df_update_quest_info = aggregate_data(df_silver_quest_infor)
+    df_update_quest_infor = aggregate_data(df_silver_quest_infor)
 
     print("   --- Full load Question Information data into Gold layer ---")
-    is_write = load_data_to_gold(df_update_quest_info)
+    is_write = load_data_to_gold(df_update_quest_infor)
 
     if is_write:
         print(

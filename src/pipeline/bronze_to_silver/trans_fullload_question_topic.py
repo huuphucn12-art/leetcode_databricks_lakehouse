@@ -14,7 +14,7 @@ def transform_data_bronze(df):
                     .withColumn("topicTags", transform(col("topicTags"), lambda x : trim(x)))\
                     .withColumnRenamed("questionId", "question_id")\
                     .withColumnRenamed("topicTags", "topic_tag")\
-                    .select("question_id", "topic_tag").display()
+                    .select("question_id", "topic_tag")
     return df_cleaned
 
 
