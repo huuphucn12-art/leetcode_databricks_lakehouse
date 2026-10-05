@@ -18,25 +18,16 @@ def transform_data_bronze(df):
                 col("difficulty").isin(["Easy", "Hard", "Medium"]), col("difficulty")
             ).otherwise("Unknown"),
         )
-        .withColumn("dislikes", when(col("dislikes") < 0, 0).otherwise(col("dislikes")))
-        .withColumn("likes", when(col("likes") < 0, 0).otherwise(col("likes")))
         .withColumn(
             "questionFrontendId", trim(col("questionFrontendId")).cast("integer")
         )
         .withColumn("questionId", trim(col("questionId")).cast("integer"))
         .withColumn("title", trim(col("title")))
         .withColumn("titleSlug", trim(col("titleSlug")))
-        .withColumn("total_ac", when(col("total_ac") < 0, 0).otherwise(col("total_ac")))
-        .withColumn(
-            "total_submitted",
-            when(col("total_submitted") < 0, 0).otherwise(col("total_submitted")),
-        )
         .withColumn("categoryTile", trim(col("categoryTile")))
         .withColumnRenamed("questionFrontendId", "question_frontend_id")
         .withColumnRenamed("questionId", "question_id")
         .withColumnRenamed("titleSlug", "question_title_slug")
-        .withColumnRenamed("total_ac", "total_accepted")
-        .withColumnRenamed("isPaidOnly", "is_premium")
         .withColumnRenamed("categoryTile", "category_title")
         .withColumnRenamed("title", "question_title")
     )
@@ -65,13 +56,13 @@ def process_bts_question_infor(spark):
     print("  --- Transforma Question information data ---")
     df_update_quest_infor = transform_data_bronze(df_bronze_quest_infor)
 
-    print("  --- Full load question infor data into Silver layer ---")
+    print("  --- Full load Question infor data into Silver layer ---")
     is_write = load_data_bronze_to_silver(df_update_quest_infor)
     if is_write:
         print(
-            " ===== Successfully wrote Question Information data to the silver layer =====\n"
+            " ===== Successfully load Question Information data to the Silver layer =====\n"
         )
     else:
         print(
-            "      !!! Get error while writing Question Information data to the silver layer"
+            "      !!! Get error while writing Question Information data to the Silver layer"
         )

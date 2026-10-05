@@ -28,10 +28,7 @@ def get_problem_graphql_api(session, title_slug):
             questionFrontendId
             title
             titleSlug
-            isPaidOnly
             difficulty
-            likes
-            dislikes
             categoryTitle
             topicTags {
                 name
@@ -76,9 +73,6 @@ def get_problem_graphql_api(session, title_slug):
                 "titleSlug": quest.get("titleSlug"),
                 "categoryTile": quest.get("categoryTitle"),
                 "difficulty": quest.get("difficulty"),
-                "isPaidOnly": quest.get("isPaidOnly"),
-                "likes": quest.get("likes"),
-                "dislikes": quest.get("dislikes"),
             }
 
             return quest_infor_data, quest_topic_data
@@ -121,9 +115,6 @@ def get_problem_rest_api():
             if not quest_infor_data or not quest_topic_data:
                 print(f"Skipping {title_slug} due to missing data.")
                 continue
-
-            quest_infor_data["total_ac"] = question_info.get("total_acs")
-            quest_infor_data["total_submitted"] = question_info.get("total_submitted")
 
             quest_infor.append(quest_infor_data)
             quest_topic.append(quest_topic_data)
