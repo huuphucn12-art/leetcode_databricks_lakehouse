@@ -116,9 +116,6 @@ def get_problem_rest_api():
                 print(f"Skipping {title_slug} due to missing data.")
                 continue
 
-            quest_infor_data["total_ac"] = question_info.get("total_acs")
-            quest_infor_data["total_submitted"] = question_info.get("total_submitted")
-
             quest_infor.append(quest_infor_data)
             quest_topic.append(quest_topic_data)
 
