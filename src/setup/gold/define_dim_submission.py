@@ -1,11 +1,4 @@
-from pyspark.sql.types import (
-    StructType,
-    StructField,
-    LongType,
-    IntegerType,
-    DateType,
-    StringType,
-)
+from pyspark.sql.types import StructType,StructField,LongType,IntegerType,DateType,StringType,DoubleType
 from src.config import GOLD_DIR, CATALOG_NAME, GOLD_SCHEMA
 
 path_dim_submission = f"{GOLD_DIR}dim_submission"
@@ -22,8 +15,8 @@ def init_gold_dim_submission(spark):
                 StructField("timestamp", StringType(), True),
                 StructField("status_display", StringType(), True),
                 StructField("language", StringType(), True),
-                StructField("runtime", StringType(), True),
-                StructField("memory", StringType(), True),
+                StructField("runtime_ms", IntegerType(), True),
+                StructField("memory_mb", DoubleType(), True),
             ]
         )
 
