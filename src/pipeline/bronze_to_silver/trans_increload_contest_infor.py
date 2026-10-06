@@ -1,6 +1,6 @@
-from pyspark.sql.functions import col, trim, from_unixtime, to_date
+from pyspark.sql.functions import col, trim, from_unixtime, to_date, transform, transform_values
 from delta.tables import DeltaTable
-from src.config import BRONZE_DIR, SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 
 path_bronze_contest_infor = f"{BRONZE_DIR}contest_infor"
 path_silver_contest_infor = f"{SILVER_DIR}contest_infor"
@@ -24,10 +24,13 @@ def transform_data_bronze(df):
         .withColumn("startTime", from_unixtime(col("startTime")))
         .withColumn("date", to_date(col("startTime")))
         .withColumn("titleSlug", trim(col("titleSlug")))
+        .withColumn("questions",transform(col("questions"), 
+                                          lambda x: transform_values(x,lambda k,v: trim(v).cast("integer"))))
         .withColumnRenamed("titleSlug", "contest_id")
         .withColumnRenamed("startTime", "start_time")
         .withColumnRenamed("title", "contest_title")
     )
+    df_cleaned.select("contest_id","contest_title","date","start_time","questions")
     return df_cleaned
 
 
@@ -48,6 +51,7 @@ def load_data_bronze_to_silver(spark, df_update_contest_infor):
                     "contest_title": "source.contest_title",
                     "date": "source.date",
                     "start_time": "source.start_time",
+                    "questions": "source.questions"
                 }
             ).execute()
             return True
@@ -69,9 +73,9 @@ def process_bts_contest_infor(spark):
 
     if is_write:
         print(
-            " ===== Successfully load Contest Information data to the silver layer =====\n"
+            " ===== Successfully load Contest Information data to the Silver layer =====\n"
         )
     else:
         print(
-            "       !!! Get error while merging Contest Information data to the silver layer"
+            "       !!! Get error while merging Contest Information data to the Silver layer"
         )
