@@ -4,7 +4,7 @@ from src.config import BRONZE_DIR
 
 WEEK_SECOND = 604800
 path_contest_infor = f"{BRONZE_DIR}contest_infor"
-path_contest_detail = f"{BRONZE_DIR}contest_detail"
+
 GRAPHQL_URL = "https://leetcode.com/graphql"
 HEADERS = {
     "Content-Type": "application/json",
@@ -55,7 +55,6 @@ def get_update_contest_list(session):
                 title
                 titleSlug
                 startTime
-                duration
             }
         }
     }
@@ -97,7 +96,6 @@ def get_full_contest_list(session):
                 title
                 titleSlug
                 startTime
-                duration
             }
         }
     }
@@ -134,12 +132,8 @@ def get_detail_contest_data(session, contest_slug):
     graphql_query = """
     query getContestInfo($contestSlug: String!) {
         contest(titleSlug: $contestSlug) {
-            title
-            titleSlug
             questions {
                 questionId
-                title
-                titleSlug
                 credit
             }
         }
@@ -165,7 +159,6 @@ def get_detail_contest_data(session, contest_slug):
             quest_contest_data = {
                 "question_id": quest.get("questionId"),
                 "credit": quest.get("credit"),
-                "titleSlug": quest.get("titleSlug"),
             }
             quest_contest.append(quest_contest_data)
         return quest_contest
@@ -178,8 +171,7 @@ def get_detail_contest_data(session, contest_slug):
 def fetch_contest_data(session, contest_list):
     tick = 1
     contest_infor = []
-    contest_detail = []
-
+    
     print("  ===============================================")
     print("  --- Fetching contest detail, please wait... ---")
 
@@ -193,12 +185,6 @@ def fetch_contest_data(session, contest_list):
                 "title": contest.get("title"),
                 "titleSlug": contest.get("titleSlug"),
                 "startTime": contest.get("startTime"),
-            }
-        )
-
-        contest_detail.append(
-            {
-                "titleSlug": contest.get("titleSlug"),
                 "questions": questions,
             }
         )
@@ -212,12 +198,12 @@ def fetch_contest_data(session, contest_list):
             tick += 1
 
     print(f"  --- Fetch completed: {len(contest_infor)} contest_detail retrieved ---")
-    return contest_infor, contest_detail
+    return contest_infor
 
 
 def load_contest_data(spark, dbutils):
     if is_valid_weekend():
-        print("  # Weekend detected. Starting Full Question Load #")
+        print("  # Weekend detected. Starting Leetcode Contest Information Load #")
         is_empty = True
         try:
             files = dbutils.fs.ls(path_contest_infor)
@@ -237,23 +223,17 @@ def load_contest_data(spark, dbutils):
             contest_list = get_update_contest_list(session)
 
         contest_infor = []
-        contest_detail = []
 
         if contest_list:
-            contest_infor, contest_detail = fetch_contest_data(session, contest_list)
+            contest_infor = fetch_contest_data(session, contest_list)
 
-        if contest_infor and contest_detail:
+        if contest_infor:
             df_bronze_contest_infor = spark.createDataFrame(data=contest_infor)
-            df_bronze_contest_detail = spark.createDataFrame(data=contest_detail)
-
             df_bronze_contest_infor.write.format("delta").mode("append").save(
                 path_contest_infor
-            )
-            df_bronze_contest_detail.write.format("delta").mode("append").save(
-                path_contest_detail
             )
             print("  === Contest data writing completed ===\n")
         else:
             print("  === No valid data to write ===\n")
     else:
-        print("  # Not a weekend. Skipped Question Load #\n")
+        print("  # Not a weekend. Skipped Contest Information Load #\n")
