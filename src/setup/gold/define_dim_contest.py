@@ -1,4 +1,4 @@
-from pyspark.sql.types import StructType, StructField, StringType, ArrayType, MapType
+from pyspark.sql.types import StructType, StructField, StringType, ArrayType, MapType,IntegerType
 from src.config import GOLD_DIR, CATALOG_NAME, GOLD_SCHEMA
 
 path_dim_contest = f"{GOLD_DIR}dim_contest"
@@ -13,7 +13,7 @@ def init_gold_dim_contest(spark):
                 StructField("start_time", StringType(), True),
                 StructField(
                     "questions",
-                    ArrayType(MapType(StringType(), StringType(), True)),
+                    ArrayType(MapType(StringType(), IntegerType(), True)),
                     True,
                 ),
             ]
