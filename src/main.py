@@ -61,8 +61,6 @@ print(" ===== Processing Submission Information Data ===== ")
 process_bts_submission_information(spark)
 print(" ===== Processing Contest Information Data ===== ")
 process_bts_contest_infor(spark)
-print(" ===== Processing Contest Detail Data ===== ")
-process_bts_contest_detail(spark)
 print("====== STEP 4 completed successfully =====")
 print("---------------------------------------------------------\n")
 
@@ -79,4 +77,7 @@ stg_question_information(spark)
 print(" ===== Processing Question Topic Data ===== ")
 stg_question_topic(spark)
 
-print("---------------------------------------------------------")
+print(" ===== Processing Contest Information Data ===== ")
+stg_contest_information(spark)
+
+# print("---------------------------------------------------------")
