@@ -6,6 +6,7 @@ from pyspark.sql.types import (
     DateType,
     ArrayType,
     MapType,
+    IntegerType
 )
 
 path_contest_infor = f"{SILVER_DIR}contest_infor"
@@ -22,7 +23,7 @@ def init_silver_contest_information(spark):
                 StructField("start_time", StringType(), False),
                 StructField(
                     "questions",
-                    ArrayType(MapType(StringType(), StringType(), True)),
+                    ArrayType(MapType(StringType(), IntegerType(), True)),
                     True,
                 ),
             ]
