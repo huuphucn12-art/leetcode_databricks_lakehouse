@@ -2,9 +2,7 @@ from pyspark.sql.types import (
     StructType,
     StructField,
     IntegerType,
-    StringType,
     DateType,
-    BooleanType,
 )
 from src.config import GOLD_DIR, CATALOG_NAME,GOLD_SCHEMA
 
