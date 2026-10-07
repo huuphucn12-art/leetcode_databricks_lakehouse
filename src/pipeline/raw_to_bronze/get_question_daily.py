@@ -83,7 +83,7 @@ def get_update_daily_question():
             }
             print("      Daily data received successfully")
             print(f"      - questionId: {quest_daily['questionId']}")
-            print(f"      - title: {quest_daily['title']}")
+            print(f"      - title: {daily_info.get("date")}")
             print(f"      - date: {quest_daily['date']}")
             return [quest_daily]
 
