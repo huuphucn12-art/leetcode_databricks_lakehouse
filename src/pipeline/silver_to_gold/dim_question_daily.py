@@ -35,6 +35,7 @@ def load_data_to_gold(spark, update_dim_daily):
                     "date": "source.date",
             })\
             .execute()
+            return True
         except Exception as e:
             print(f"Error: {str(e).split("JVM stacktrace:")[0]}")
             print(f"Retry Merge data {i}/{max_retries}")
