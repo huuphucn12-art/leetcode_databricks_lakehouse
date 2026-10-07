@@ -5,8 +5,6 @@ from src.setup.gold import *
 
 
 def init_unity_catalog_objects(spark):
-    
-    spark.sql(f"""DROP CATALOG IF EXISTS `{CATALOG_NAME}` CASCADE""")
     spark.sql(f"""CREATE CATALOG IF NOT EXISTS `{CATALOG_NAME}`""")
     spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{BRONZE_SCHEMA}`""")
     spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{SILVER_SCHEMA}`""")
