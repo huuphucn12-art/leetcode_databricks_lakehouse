@@ -25,7 +25,7 @@ def init_bronze_question_daily(spark):
         spark.sql(
             f"ALTER TABLE delta.`{path_quest_daily}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
-        print("   --- Create bronze question daily successfully ---")
+        print("   --- Create Bronze Question Daily successfully ---")
     except Exception as e:
-        print("      !!! Error: Get error while create bronze question daily")
+        print("      !!! Error: Get error while create Bronze Question Daily")
         print(str(e).split("JVM stacktrace:")[0])

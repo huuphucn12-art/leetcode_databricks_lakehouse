@@ -1,5 +1,4 @@
 import requests
-import sys
 from datetime import date
 from src.config import BRONZE_DIR
 
@@ -19,7 +18,6 @@ def get_daily_question_yr_mo(session, year, month):
                     date
                     question {
                         questionId
-                        title
                     }
                 }
             }
@@ -41,7 +39,6 @@ def get_daily_question_yr_mo(session, year, month):
         for chal in challenges:
             quest_daily_data = {
                 "questionId": chal["question"]["questionId"],
-                "title": chal["question"]["title"],
                 "date": chal["date"],
                 "year": int(chal["date"][:4]),
             }
@@ -62,8 +59,6 @@ def get_update_daily_question():
             question {
                 questionId
                 title
-                titleSlug
-                difficulty
             }
         }
     }
@@ -83,7 +78,6 @@ def get_update_daily_question():
             question = daily_info.get("question", {})
             quest_daily = {
                 "questionId": question.get("questionId"),
-                "title": question.get("title"),
                 "date": daily_info.get("date"),
                 "year": int(daily_info.get("date")[:4]),
             }
@@ -134,7 +128,7 @@ def get_all_daily_question():
 def load_question_daily(spark, dbutils):
     is_empty = True
     try:
-        files = dbutils.fs.ls(f"{BRONZE_DIR}quest_daily/")
+        files = dbutils.fs.ls(path_quest_daily)
         if len(files) > 1:
             is_empty = False
     except Exception as e:
