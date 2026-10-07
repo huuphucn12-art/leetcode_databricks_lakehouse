@@ -3,7 +3,9 @@ import requests
 import time
 from datetime import datetime
 from src.config import BRONZE_DIR
+from dotenv import load_dotenv,find_dotenv
 
+load_dotenv(find_dotenv(),override=True)
 CSRFTOKEN = os.getenv("LEETCODE_CSRF_TOKEN")
 LEETCODE_SESSION = os.getenv("LEETCODE_SESSION")
 REST_URL = "https://leetcode.com/api/submissions/"

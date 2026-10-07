@@ -1,12 +1,12 @@
 USER_EMAIL = "huuphuc.n12@gmail.com"
-CATALOG_NAME = "workspace"
+CATALOG_NAME = "leetdev"
 
-BRONZE_SCHEMA = "default"
-SILVER_SCHEMA = "default"
-GOLD_SCHEMA = "default"
+BRONZE_SCHEMA = "bronze"
+SILVER_SCHEMA = "silver"
+GOLD_SCHEMA = "gold"
 
 VOLUME_NAME = "storage"
 
-BRONZE_DIR = f"/Volumes/{CATALOG_NAME}/{BRONZE_SCHEMA}/pj-leetcode/"
-SILVER_DIR = f"/Volumes/{CATALOG_NAME}/{SILVER_SCHEMA}/practise/"
-GOLD_DIR = f"/Volumes/{CATALOG_NAME}/{GOLD_SCHEMA}/storage/"
+BRONZE_DIR = f"/Volumes/{CATALOG_NAME}/{BRONZE_SCHEMA}/{VOLUME_NAME}/"
+SILVER_DIR = f"/Volumes/{CATALOG_NAME}/{SILVER_SCHEMA}/{VOLUME_NAME}/"
+GOLD_DIR = f"/Volumes/{CATALOG_NAME}/{GOLD_SCHEMA}/{VOLUME_NAME}/"

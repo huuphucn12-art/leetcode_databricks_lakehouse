@@ -1,6 +1,6 @@
 from pyspark.sql.functions import col, trim
 from delta.tables import DeltaTable
-from src.config import BRONZE_DIR, SILVER_DIR
+from src.config import BRONZE_DIR,SILVER_DIR
 
 # Định nghĩa các biến cấu hình đường dẫn
 path_bronze_quest_daily = f"{BRONZE_DIR}quest_daily"
@@ -23,10 +23,8 @@ def extract_data_bronze(spark):
 def transform_data_bronze(df):
     df_cleaned = (
         df.withColumn("questionId", trim(col("questionId")).cast("integer"))
-        .withColumn("title", trim(col("title")))
         .withColumn("date", trim(col("date")).cast("date"))
         .withColumnRenamed("questionId", "question_id")
-        .withColumnRenamed("title", "question_title")
     )
     return df_cleaned
 
@@ -45,7 +43,6 @@ def load_data_bronze_to_silver(spark, df_update_quest_daily):
                 .whenNotMatchedInsert(
                     values={
                         "question_id": "source.question_id",
-                        "question_title": "source.question_title",
                         "date": "source.date",
                         "year": "source.year"
                     }
@@ -71,9 +68,9 @@ def process_bts_question_daily(spark):
     
     if is_write:
         print(
-            " ===== Successfully Load Question Daily data to the silver layer =====\n"
+            " ===== Successfully Load Question Daily data to the Silver layer =====\n"
         )
     else:
         print(
-            "       !!! Get error while merging Question Daily data to the silver layer"
+            "       !!! Get error while merging Question Daily data to the Silver layer"
         )

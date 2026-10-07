@@ -80,4 +80,7 @@ stg_question_topic(spark)
 print(" ===== Processing Contest Information Data ===== ")
 stg_contest_information(spark)
 
-# print("---------------------------------------------------------")
+print(" ===== Processing Question Daily Data ===== ")
+stg_question_daily(spark)
+
+print("---------------------------------------------------------")

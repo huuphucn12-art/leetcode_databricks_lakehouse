@@ -2,7 +2,6 @@ from src.config import SILVER_DIR
 from pyspark.sql.types import (
     StructField,
     StructType,
-    StringType,
     IntegerType,
     DateType,
     LongType,
