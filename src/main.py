@@ -1,19 +1,44 @@
+import os
 from dotenv import load_dotenv,find_dotenv
-from databricks.connect import DatabricksSession
+from databricks import sql
 from databricks.sdk import WorkspaceClient
+from databricks.connect import DatabricksSession
+from databricks.sdk.core import Config, oauth_service_principal
 
 from src.setup.setup import *
 from pipeline.raw_to_bronze import *
 from pipeline.bronze_to_silver import *
 from pipeline.silver_to_gold import *
-load_dotenv(find_dotenv())
+
+load_dotenv(find_dotenv(), override=True)
+
+server_hostname = os.getenv("DATABRICKS_HOST")
+
+def credential_provider():
+  config = Config(
+    host          = f"https://{server_hostname}",
+    client_id     = os.getenv("DATABRICKS_CLIENT_ID"),
+    client_secret = os.getenv("DATABRICKS_CLIENT_SECRET"))
+  return oauth_service_principal(config)
+
+
 # Step 1
 print("---------------------------------------------------------")
 print("====== STEP 1: Verify Authentication to Databricks ======")
 w = WorkspaceClient()
+
 dbutils = w.dbutils
 spark = DatabricksSession.builder.serverless().getOrCreate()
 user = w.current_user.me()
+
+connection = sql.connect(
+  server_hostname=os.getenv("DATABRICKS_HOST"),
+  http_path= os.getenv("DATABRICKS_HTTP_PATH"),
+  credentials_provider = credential_provider,
+  catalog = CATALOG_NAME,
+  schema = GOLD_SCHEMA,
+)
+
 print(f"      Service Pricipal name: {user.display_name}")
 print(f"      Service Pricipal id: {user.user_name}")
 print("====== STEP 1 completed successfully ======")
@@ -83,4 +108,13 @@ stg_contest_information(spark)
 print(" ===== Processing Question Daily Data ===== ")
 stg_question_daily(spark)
 
-print("---------------------------------------------------------")
+print(" ===== Process Mart Submission Daily Difficulty =====")
+stg_mart_sub_daily_diff(connection)
+
+print(" ===== Process Mart Submission Topic =====")
+stg_mart_sub_topic(connection)
+
+print(" ===== Process Mart Submission Contest ===== ")
+stg_mart_sub_contest(connection)
+
+# print("---------------------------------------------------------")
