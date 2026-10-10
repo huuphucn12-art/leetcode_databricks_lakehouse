@@ -108,13 +108,17 @@ stg_contest_information(spark)
 print(" ===== Processing Question Daily Data ===== ")
 stg_question_daily(spark)
 
-print(" ===== Process Mart Submission Daily Difficulty =====")
-stg_mart_sub_daily_diff(connection)
+print(" ===== Process Mart Submission Difficulty =====")
+stg_mart_sub_diff(connection)
 
 print(" ===== Process Mart Submission Topic =====")
 stg_mart_sub_topic(connection)
 
+print(" ===== Process Mart Submission Daily =====")
+stg_mart_sub_daily(connection)
+
 print(" ===== Process Mart Submission Contest ===== ")
 stg_mart_sub_contest(connection)
 
-# print("---------------------------------------------------------")
+connection.close()
+print("---------------------------------------------------------")
