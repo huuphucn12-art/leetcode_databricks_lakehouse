@@ -1,5 +1,5 @@
 from .overview import render_overview
-from .monthly_performance import render_monthly_performance_dashboard
-from .topic_analysis import render_topic_analysis_dashboard
-from .submission_behavior import render_submission_behavior_dashboard
-from .contest_analysis import render_contest_analysis_dashboard
+
+__all__ = [
+    "render_overview"
+]

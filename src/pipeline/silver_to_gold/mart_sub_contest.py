@@ -17,6 +17,7 @@ def stg_mart_sub_contest(connection):
                 c.contest_id,
                 c.contest_title,
                 c.question_id,
+                c.credit,
                 c.start_time,
                 s.status_display
             FROM cte_flat_contest as c
