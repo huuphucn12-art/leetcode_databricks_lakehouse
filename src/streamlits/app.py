@@ -1,5 +1,5 @@
 import streamlit as st
-import scripts as s
+from src.streamlits.scripts import *
 
 st.set_page_config(
     page_title="LeetCode Analytics App", 
@@ -18,15 +18,20 @@ def main():
         "Contest analysis"
     ])
     with tabs[0]:
-        s.render_overview()
+        render_overview()
     with tabs[1]:
-        s.render_monthly_performance_dashboard()
+        # s.render_monthly_performance_dashboard()
+        ...
     with tabs[2]:
-        s.render_topic_analysis_dashboard()
+        # s.render_topic_analysis_dashboard()
+        ...
     with tabs[3]:
-        s.render_submission_behavior_dashboard()
+        # s.render_submission_behavior_dashboard()
+        ...
     with tabs[4]:
-        s.render_contest_analysis_dashboard()
+        # s.render_contest_analysis_dashboard()
+        ...
+    # connection.close()
         
 if __name__=="__main__":
     main()
