@@ -9,7 +9,8 @@ def stg_mart_sub_daily(connection):
                 s.sub_id,
                 s.sub_date,
                 s.status_display,
-                q.question_title
+                q.question_title,
+                q.question_frontend_id
             FROM dim_daily as d
             LEFT JOIN dim_submission as s
             ON d.question_id = s.question_id
