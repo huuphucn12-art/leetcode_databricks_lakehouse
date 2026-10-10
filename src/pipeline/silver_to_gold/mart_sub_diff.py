@@ -11,7 +11,7 @@ def stg_mart_sub_diff(connection):
                 s.memory_mb,
                 q.difficulty
             FROM dim_submission as s
-            LEFT JOIN dim_quest as q
+            LEFT JOIN dim_question as q
             ON s.question_id = q.question_id
         """
         cursor.execute(query)

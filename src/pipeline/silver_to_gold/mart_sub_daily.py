@@ -14,7 +14,7 @@ def stg_mart_sub_daily(connection):
             FROM dim_daily as d
             LEFT JOIN dim_submission as s
             ON d.question_id = s.question_id
-            LEFT JOIN dim_quest as q
+            LEFT JOIN dim_question as q
             ON d.question_id = q.question_id
         """
         cursor.execute(query)
