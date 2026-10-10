@@ -7,10 +7,13 @@ def stg_mart_sub_topic(connection):
                 s.question_id,
                 s.sub_date,
                 s.status_display,
-                t2.topic_tag
+                t2.topic_tag,
+                q.difficulty
             FROM dim_submission as s
             LEFT JOIN dim_topic as t1
             ON s.question_id = t1.question_id
+            LEFT JOIN dim_quest as q
+            ON s.question_id = q.question_id
             CROSS JOIN LATERAL EXPLODE_OUTER(t1.topic_tag) AS t2(topic_tag)
         """
         cursor.execute(query)   
