@@ -1,8 +1,8 @@
 
-def stg_mart_sub_daily_diff(connection):
+def stg_mart_sub_diff(connection):
     with connection.cursor() as cursor:
         query = f"""
-            CREATE OR REPLACE TABLE mart_submission_daily_difficulty AS
+            CREATE OR REPLACE TABLE mart_submission_difficulty AS
             SELECT 
                 s.question_id,
                 s.sub_date,
