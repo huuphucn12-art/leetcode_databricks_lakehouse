@@ -28,4 +28,4 @@ jobs:
       - name: 4. Install Dependencies
         run: uv sync
       - name: 5. Load data
-        run: streamlit run src\streamlits\app.py
+        run: uv run python src\streamlits\app.py
