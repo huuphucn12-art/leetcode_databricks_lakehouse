@@ -24,7 +24,7 @@ jobs:
       - name: 3. Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12.10'
+          python-version: '3.13.5'
       - name: 4. Install Dependencies
         run: uv sync
       - name: 5. Load data
