@@ -1,0 +1,35 @@
+resources:
+  jobs:
+    Leetcode_Pipline:
+      name: Leetcode Pipline
+      email_notifications:
+        on_success:
+          - huuphuc.n12@gmail.com
+        on_failure:
+          - huuphuc.n12@gmail.com
+      schedule:
+        quartz_cron_expression: 31 0 12 * * ?
+        timezone_id: Asia/Saigon
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: raw_to_bronze
+          notebook_task:
+            notebook_path: ../src/notebook/pipeline/raw_to_bronze/raw_to_bronze.ipynb
+            source: WORKSPACE
+
+        - task_key: bronze_to_silver
+          depends_on:
+            - task_key: raw_to_bronze
+          notebook_task:
+            notebook_path: ../src/notebook/pipeline/bronze_to_silver/bronze_to_silver.ipynb
+            source: WORKSPACE
+
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/notebook/pipeline/silver_to_gold/silver_to_gold.ipynb
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
