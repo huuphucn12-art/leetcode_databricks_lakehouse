@@ -18,11 +18,9 @@ def main():
         "Contest analysis"
     ])
     with tabs[0]:
-        # render_overview()
-        ...
+        render_overview()
     with tabs[1]:
-        # render_monthly_performance_dashboard()
-        ...
+        render_monthly_performance_dashboard()
     with tabs[2]:
         render_topic_analysis_dashboard()
     with tabs[3]:
