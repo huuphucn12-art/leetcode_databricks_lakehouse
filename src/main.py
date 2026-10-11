@@ -5,10 +5,10 @@ from databricks.sdk import WorkspaceClient
 from databricks.connect import DatabricksSession
 from databricks.sdk.core import Config, oauth_service_principal
 
-from src.setup.setup import *
-from pipeline.raw_to_bronze import *
-from pipeline.bronze_to_silver import *
-from pipeline.silver_to_gold import *
+from scripts.setup.setup import *
+from scripts.pipeline.raw_to_bronze import *
+from scripts.pipeline.bronze_to_silver import *
+from scripts.pipeline.silver_to_gold import *
 
 load_dotenv(find_dotenv(), override=True)
 

@@ -1,7 +1,7 @@
 from src.config import *
-from src.setup.bronze import *
-from src.setup.silver import *
-from src.setup.gold import *
+from scripts.setup.bronze import *
+from scripts.setup.silver import *
+from scripts.setup.gold import *
 
 
 def init_unity_catalog_objects(spark):
