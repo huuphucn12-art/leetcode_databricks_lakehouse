@@ -159,8 +159,8 @@ def load_submission_data():
             cursor.execute(query)
             df_submission=pd.DataFrame(cursor.fetchall(), columns=[desc[0] for desc in cursor.description])
 
+        # Generate full month in available_years then left join submission 
         df_submission['activity_date'] = pd.to_datetime(df_submission['activity_date'])  
-
         available_years = sorted(df_submission["activity_year"].unique().tolist(),reverse=True)
         date_range = pd.date_range(start=f"{available_years[-1]}-01-01", end = f"{available_years[0]}-12-31")
         df_date = pd.DataFrame({
@@ -176,7 +176,6 @@ def load_submission_data():
 
 @st.cache_data
 def load_difficulty_data():
-
     df = pd.DataFrame({'activity_year': pd.Series(dtype='int16')})
 
     try:
@@ -365,6 +364,7 @@ def render_submission_heatmap(df_submission):
             st.plotly_chart(fig_heatmap, width='stretch', config={'displayModeBar': False})
         else:
             st.warning(title="No data",body="")
+            
 def render_overall_metric(df_overall):
     st.divider()
     if not df_overall.empty:
@@ -495,7 +495,8 @@ def render_overview():
     with col_filter:
         available_years = sorted(df_submision["activity_year"].unique().tolist(),reverse=True)
         selected_year = st.selectbox("Year", options=available_years, index=0, key="selectbox_year_overview")
-
+        if not available_years:
+            st.warning("No data available")
         df_submision_yr = df_submision[df_submision["activity_year"]== selected_year]
         df_diff_yr = df_diff[df_diff['activity_year'] == selected_year]
         df_attempt_yr = df_attempt[df_attempt['activity_year'] == selected_year]
