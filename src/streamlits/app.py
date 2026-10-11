@@ -20,8 +20,7 @@ def main():
     with tabs[0]:
         render_overview()
     with tabs[1]:
-        # s.render_monthly_performance_dashboard()
-        ...
+        render_monthly_performance_dashboard()
     with tabs[2]:
         # s.render_topic_analysis_dashboard()
         ...
