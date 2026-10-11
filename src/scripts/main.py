@@ -5,10 +5,10 @@ from databricks.sdk import WorkspaceClient
 from databricks.connect import DatabricksSession
 from databricks.sdk.core import Config, oauth_service_principal
 
-from scripts.setup.setup import *
-from scripts.pipeline.raw_to_bronze import *
-from scripts.pipeline.bronze_to_silver import *
-from scripts.pipeline.silver_to_gold import *
+from src.scripts.setup.setup import *
+from src.scripts.pipeline.raw_to_bronze import *
+from src.scripts.pipeline.bronze_to_silver import *
+from src.scripts.pipeline.silver_to_gold import *
 
 load_dotenv(find_dotenv(), override=True)
 
@@ -48,13 +48,7 @@ print("---------------------------------------------------------\n")
 print("---------------------------------------------------------")
 print("====== STEP 2: Setup Objects ======\n")
 print(" ===== Init Unity Catalog Objects =====")
-init_unity_catalog_objects(spark)
-print(" ===== Init Bronze Layer =====")
-init_bronze_layer(spark)
-print(" ===== Init Silver Layer =====")
-init_silver_layer(spark)
-print(" ===== Init Gold Layer =====")
-init_gold_layer(spark)
+init_unity_catalog_objects(spark,w)
 print("====== STEP 2 completed successfully ======")
 print("---------------------------------------------------------\n")
 
