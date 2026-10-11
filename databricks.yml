@@ -5,7 +5,7 @@ bundle:
   uuid: 7a16854d-fff1-47d9-b4bf-8ed761009917
 
 include:
-  - resources/*.yml
+  - src/notebook/main.job.yml
 
 artifacts:
   python_artifact:
@@ -39,7 +39,7 @@ targets:
       # We explicitly deploy to /Workspace/Users/huuphuc.n12@gmail.com to make sure we only have a single copy.
       root_path: /Workspace/Users/huuphuc.n12@gmail.com/.bundle/${bundle.name}/${bundle.target}
     variables:
-      catalog: leetprod
+      catalog: leetprod2
       schema: prod
     permissions:
       - user_name: huuphuc.n12@gmail.com
