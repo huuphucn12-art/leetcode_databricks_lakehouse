@@ -1,0 +1,40 @@
+name: "Databricks CI/CD Pipeline"
+
+on:
+  workflow_dispatch: # Cho phép nút bấm "Run workflow" thủ công trên GitHub
+
+
+jobs:
+  run-pipeline-job:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }} 
+
+      LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
+      LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
+    steps:
+      - name: 1. Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 2. Install uv
+        uses: astral-sh/setup-uv@v2
+
+      - name: 3. Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: 4. Install Dependencies
+        run: uv sync
+
+      - name: 5. Setup Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: 6. Validate connecting to Databricks
+        run: databricks bundle validate -t dev
+        
+      - name: 7. Deploy databricks bundle 
+        run: databricks bundle deploy 
+      - name: 8. Run Pipeline
+        run: databricks bundle run
