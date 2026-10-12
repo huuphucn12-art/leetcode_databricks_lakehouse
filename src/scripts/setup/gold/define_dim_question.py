@@ -1,4 +1,4 @@
-from pyspark.sql.types import StructType, StructField, IntegerType, StringType, LongType
+from pyspark.sql.types import StructType, StructField, IntegerType, StringType
 from src.config import GOLD_DIR, CATALOG_NAME,GOLD_SCHEMA
 
 path_dim_question = f"{GOLD_DIR}dim_question"

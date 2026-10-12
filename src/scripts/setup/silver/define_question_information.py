@@ -3,9 +3,7 @@ from pyspark.sql.types import (
     StructField,
     StructType,
     StringType,
-    IntegerType,
-    BooleanType,
-    LongType,
+    IntegerType
 )
 
 path_quest_infor = f"{SILVER_DIR}quest_infor"
