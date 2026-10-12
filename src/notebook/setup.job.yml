@@ -1,0 +1,35 @@
+resources:
+  jobs:  
+    Setup_Assets:
+      name: Setup Assets
+      email_notifications:
+        on_success:
+          - huuphuc.n12@gmail.com
+        on_failure:
+          - huuphuc.n12@gmail.com
+      tasks:
+        - task_key: define_catalog_schema_volume
+          notebook_task:
+            notebook_path: ../notebook/setup/define_catalog_schema_volume.ipynb
+            source: WORKSPACE
+        - task_key: define_bronze_schema
+          depends_on:
+            - task_key: define_catalog_schema_volume
+          notebook_task:
+            notebook_path: ../notebook/setup/define_bronze_schema.ipynb
+            source: WORKSPACE
+        - task_key: define_silver_schema
+          depends_on:
+            - task_key: define_bronze_schema
+          notebook_task:
+            notebook_path: ../notebook/setup/define_silver_schema.ipynb
+            source: WORKSPACE
+        - task_key: define_gold_schema
+          depends_on:
+            - task_key: define_silver_schema
+          notebook_task:
+            notebook_path: ../notebook/setup/define_gold_schema.ipynb
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
