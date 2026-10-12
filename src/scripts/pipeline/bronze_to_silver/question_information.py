@@ -5,11 +5,11 @@ path_bronze_quest_infor = f"{BRONZE_DIR}quest_infor"
 path_silver_quest_infor = f"{SILVER_DIR}quest_infor"
 
 
-def extract_data_bronze(spark):
+def extract_quest_infor_data_from_bronze(spark):
     df = spark.read.format("delta").load(path_bronze_quest_infor)
     return df
 
-def transform_data_bronze(df):
+def transform_quest_infor_data_bronze(df):
     df_cleaned = (
         df.withColumn("difficulty", trim(col("difficulty")))
         .withColumn(
@@ -34,7 +34,7 @@ def transform_data_bronze(df):
     return df_cleaned
 
 
-def load_data_bronze_to_silver(df_update_quest_infor):
+def load_quest_infor_data_into_silver(df_update_quest_infor):
     # Full load Data
     max_retries = 2
     for i in range(1, max_retries + 1):
@@ -50,19 +50,19 @@ def load_data_bronze_to_silver(df_update_quest_infor):
 
 
 def process_bts_question_infor(spark):
-    print("  --- Extract Question information data from Bronze layer ---")
-    df_bronze_quest_infor = extract_data_bronze(spark)
+    print("  --- Extract Question Information data from Bronze layer ---")
+    df_bronze_quest_infor = extract_quest_infor_data_from_bronze(spark)
 
-    print("  --- Transforma Question information data ---")
-    df_update_quest_infor = transform_data_bronze(df_bronze_quest_infor)
+    print("  --- Transform Question Information data ---")
+    df_update_quest_infor = transform_quest_infor_data_bronze(df_bronze_quest_infor)
 
-    print("  --- Full load Question infor data into Silver layer ---")
-    is_write = load_data_bronze_to_silver(df_update_quest_infor)
+    print("  --- Full load Question Information data into Silver layer ---")
+    is_write = load_quest_infor_data_into_silver(df_update_quest_infor)
     if is_write:
         print(
-            " ===== Successfully load Question Information data to the Silver layer =====\n"
+            " ===== Successfully load Question Information data into Silver layer =====\n"
         )
     else:
         print(
-            "      !!! Get error while writing Question Information data to the Silver layer"
+            "      !!! Get error while writing Question Information data into Silver layer"
         )

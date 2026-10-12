@@ -5,11 +5,11 @@ path_bronze_quest_topic = f"{BRONZE_DIR}quest_topic"
 path_silver_quest_topic = f"{SILVER_DIR}quest_topic"
 
 
-def extract_data_bronze(spark):
+def extract_quest_topic_data_from_bronze(spark):
     df = spark.read.format("delta").load(path_bronze_quest_topic)
     return df
 
-def transform_data_bronze(df):
+def transform_quest_topic_data_bronze(df):
     df_cleaned = df.withColumn("questionId", col("questionId").cast("integer"))\
                     .withColumn("topicTags", transform(col("topicTags"), lambda x : trim(x)))\
                     .withColumnRenamed("questionId", "question_id")\
@@ -18,7 +18,7 @@ def transform_data_bronze(df):
     return df_cleaned
 
 
-def load_data_bronze_to_silver(df_update_quest_topic):
+def load_quest_topic_data_into_silver(df_update_quest_topic):
     max_retries = 2
     for i in range(1, max_retries + 1):
         try:
@@ -31,20 +31,20 @@ def load_data_bronze_to_silver(df_update_quest_topic):
 
 
 def process_bts_question_topic(spark):
-    print("   --- Extract Question topic data from Bronze layer ---")
-    df_bronze_quest_topic = extract_data_bronze(spark)
+    print("   --- Extract Question Topic data from Bronze layer ---")
+    df_bronze_quest_topic = extract_quest_topic_data_from_bronze(spark)
 
-    print("   --- Transform Question topic data ---")
-    df_update_quest_topic = transform_data_bronze(df_bronze_quest_topic)
+    print("   --- Transform Question Topic data ---")
+    df_update_quest_topic = transform_quest_topic_data_bronze(df_bronze_quest_topic)
 
-    print("   --- Full load Question topic data into Silver layer ---")
-    is_write = load_data_bronze_to_silver(df_update_quest_topic)
+    print("   --- Full load Question Topic data into Silver layer ---")
+    is_write = load_quest_topic_data_into_silver(df_update_quest_topic)
     
     if is_write:
         print(
-            " ===== Successfully wrote Question Topic data to the Silver layer =====\n"
+            " ===== Successfully load Question Topic data into Silver layer =====\n"
         )
     else:
         print(
-            "       !!! Get error while writing Question Topic data to the Silver layer"
+            "       !!! Get error while writing Question Topic data into Silver layer"
         )
