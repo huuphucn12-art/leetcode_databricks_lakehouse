@@ -1,5 +1,4 @@
-
-def stg_mart_sub_topic(connection):
+def process_stg_mart_sub_topic(connection):
     with connection.cursor() as cursor:
         query = f"""
             CREATE OR REPLACE TABLE mart_submission_topic AS

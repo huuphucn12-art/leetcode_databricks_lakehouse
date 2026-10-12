@@ -1,5 +1,4 @@
-
-def stg_mart_sub_diff(connection):
+def process_stg_mart_sub_diff(connection):
     with connection.cursor() as cursor:
         query = f"""
             CREATE OR REPLACE TABLE mart_submission_difficulty AS

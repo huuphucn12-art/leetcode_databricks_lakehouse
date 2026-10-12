@@ -1,4 +1,4 @@
-def stg_mart_sub_contest(connection):
+def process_stg_mart_sub_contest(connection):
     with connection.cursor() as cursor:
         query = f"""
             CREATE OR REPLACE TABLE mart_submission_contest AS
