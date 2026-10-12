@@ -34,7 +34,7 @@ user = w.current_user.me()
 connection = sql.connect(
   server_hostname=os.getenv("DATABRICKS_HOST"),
   http_path= os.getenv("DATABRICKS_HTTP_PATH"),
-  credentials_provider = credential_provider,
+  credentials_provider = credential_provider(),
   catalog = CATALOG_NAME,
   schema = GOLD_SCHEMA,
 )
