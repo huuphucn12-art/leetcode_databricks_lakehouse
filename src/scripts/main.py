@@ -88,31 +88,31 @@ print("---------------------------------------------------------")
 print("====== STEP 5: Silver to Gold ======\n")
 
 print(" ===== Processing Submission Information Data ===== ")
-stg_submission_information(spark)
+process_stg_submission_information(spark)
 
 print(" ===== Processing Question Information Data ===== ")
-stg_question_information(spark)
+process_stg_question_information(spark)
 
 print(" ===== Processing Question Topic Data ===== ")
-stg_question_topic(spark)
+process_stg_question_topic(spark)
 
 print(" ===== Processing Contest Information Data ===== ")
-stg_contest_information(spark)
+process_stg_contest_information(spark)
 
 print(" ===== Processing Question Daily Data ===== ")
-stg_question_daily(spark)
+process_stg_question_daily(spark)
 
 print(" ===== Process Mart Submission Difficulty =====")
-stg_mart_sub_diff(connection)
+process_stg_mart_sub_diff(connection)
 
 print(" ===== Process Mart Submission Topic =====")
-stg_mart_sub_topic(connection)
+process_stg_mart_sub_topic(connection)
 
 print(" ===== Process Mart Submission Daily =====")
-stg_mart_sub_daily(connection)
+process_stg_mart_sub_daily(connection)
 
 print(" ===== Process Mart Submission Contest ===== ")
-stg_mart_sub_contest(connection)
+process_stg_mart_sub_contest(connection)
 
 connection.close()
 print("---------------------------------------------------------")
