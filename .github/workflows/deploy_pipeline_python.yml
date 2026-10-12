@@ -28,4 +28,4 @@ jobs:
       - name: 4. Install Dependencies
         run: uv sync
       - name: 5. Load data
-        run: uv run python src/main.py
+        run: uv run python src/scripts/main.py
