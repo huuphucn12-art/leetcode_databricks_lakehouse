@@ -24,17 +24,17 @@ targets:
     mode: development
     default: true
     workspace:
-      host: ${env.DATABRICKS_HOST}
+      host: ${workspace.host}
     variables:
       catalog: leetdev
       schema: dev
   prod:
     mode: production
     workspace:
-      host: ${env.DATABRICKS_HOST}
-      root_path: /Workspace/Users/${env.DATABRICKS_CLIENT_ID}/.bundle/${bundle.name}/${bundle.target}
+      host: ${workspace.host}
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
-      catalog: leetprod2
+      catalog: leetprod
       schema: prod
     permissions:
       - user_name: huuphuc.n12@gmail.com
