@@ -23,8 +23,6 @@ def main():
     with tabs[2]:
         render_topic_analysis_dashboard()
     with tabs[3]:
-        ...
-    with tabs[4]:
         # s.render_contest_analysis_dashboard()
         ...
     # connection.close()

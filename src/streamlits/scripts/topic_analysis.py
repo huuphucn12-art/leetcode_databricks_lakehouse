@@ -49,7 +49,32 @@ def load_topic_mastery_data():
     except Exception as e:
         st.error(title="Get error while execute load_topic_mastery_data", icon="🚨", body="")
     return df
-    
+
+@st.cache_data
+def load_runtime_memory_topic_data():
+    df = pd.DataFrame({
+        "topic_name": pd.Series(dtype = "string")
+    })
+    try:
+        cursor=connection.cursor()
+        query="""
+            SELECT 
+                sub_id as submission_id,
+                topic_tag as topic_name, 
+                runtime_ms,
+                memory_mb,
+                COUNT(*) OVER(PARTITION BY topic_tag) as count
+            FROM mart_submission_topic
+            WHERE topic_tag is not NULL AND status_display = "Accepted"            
+        """
+
+        cursor.execute(query)
+        df = pd.DataFrame(cursor.fetchall(), columns=[desc[0] for desc in cursor.description])
+
+    except Exception as e:
+        st.error(title="Get error while execute load_runtime_memory_topic_data", icon="🚨", body="")
+    return df
+
 def render_topic_radar_ac_rate_bubble(df):
     st.divider()
     col_radar, col_scatter = st.columns(2)
@@ -151,23 +176,39 @@ def render_topic_distribution_treemap_error_rate_stacked(df):
                 st.plotly_chart(fig_error, width='stretch')
             else:
                 st.warning("No data")
+
+def render_runtime_memory_topic_scatter(df_topic):
+    st.divider()
+    with st.container(border=True):
+        st.markdown("#### ⚖️ Runtime vs Memory by Topic")
+        st.caption("Runtime vs Memory Consumption across Paradigms & Data Structures")
+        if not df_topic.empty:
+            fig_scatter = px.scatter(
+                df_topic, x='memory_mb', y='runtime_ms', color='topic_name',
+                opacity=0.7, labels={'memory_mb': 'Memory (MB)', 'runtime_ms': 'Runtime (ms)'}
+            )
+            fig_scatter.update_layout(height=350, margin=dict(t=20, b=20), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+            st.plotly_chart(fig_scatter, width='stretch')
+        else:
+            st.warning("No data")
+
 def render_topic_analysis_dashboard():
     # Load data
-    df_topic = load_topic_mastery_data()
-
+    df_gr_topic = load_topic_mastery_data()
+    df_rm_topic = load_runtime_memory_topic_data()
     # Filter
     st.markdown("### 🧩 Topic Analysis Dashboard")
     st.caption("In-depth algorithmic proficiency diagnosis and error analysis by knowledge area")
 
     col_yr,col_mo=st.columns([1,4])
     with col_yr:
-        available_years = sorted(df_topic['activity_year'].unique().tolist(), reverse=True)
+        available_years = sorted(df_gr_topic['activity_year'].unique().tolist(), reverse=True)
         selected_year = st.selectbox("📅 Year:", options=available_years, key="selectbox_year_topic_analysis")
         
-        df_topic_yr = df_topic[df_topic['activity_year'] == selected_year]
+        df_gr_topic_yr = df_gr_topic[df_gr_topic['activity_year'] == selected_year]
 
     with col_mo:
-        available_topics = df_topic_yr['topic_name'].unique().tolist()
+        available_topics = df_gr_topic_yr['topic_name'].unique().tolist()
         default_topics = available_topics[:5] if len(available_topics) >= 5 else available_topics
         
         selected_topics = st.multiselect(
@@ -176,7 +217,8 @@ def render_topic_analysis_dashboard():
             default=default_topics,
             max_selections=6
         )
-        df_topic_yr_sl = df_topic_yr[df_topic_yr['topic_name'].isin(selected_topics)]
+        df_topic_yr_sl = df_gr_topic_yr[df_gr_topic_yr['topic_name'].isin(selected_topics)]
+        df_rm_topic_sl = df_rm_topic[df_rm_topic["topic_name"].isin(selected_topics)]
 
     if not available_years or not available_topics:
         st.info("No data available")
@@ -188,4 +230,4 @@ def render_topic_analysis_dashboard():
     # Display
     render_topic_radar_ac_rate_bubble(df_topic_yr_sl)
     render_topic_distribution_treemap_error_rate_stacked(df_topic_yr_sl)
-
+    render_runtime_memory_topic_scatter(df_rm_topic_sl)
