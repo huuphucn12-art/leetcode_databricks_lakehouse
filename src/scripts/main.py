@@ -37,7 +37,7 @@ print("---------------------------------------------------------\n")
 print("---------------------------------------------------------")
 print("====== STEP 2: Setup Objects ======\n")
 print(" ===== Init Unity Catalog Objects =====")
-init_unity_catalog_objects(spark,w)
+init_unity_catalog_objects(spark)
 print("====== STEP 2 completed successfully ======")
 print("---------------------------------------------------------\n")
 

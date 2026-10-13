@@ -3,9 +3,9 @@ from src.scripts.setup.bronze import *
 from src.scripts.setup.silver import *
 from src.scripts.setup.gold import *
 
-def init_unity_catalog_objects(spark,w):
+def init_unity_catalog_objects(spark):
     try:
-        w.catalogs.get(name={CATALOG_NAME})
+        spark.sql(f"USE CATALOG {CATALOG_NAME}")
         print(f"   --- Catalog {CATALOG_NAME} is available ---")
         return 
     except:

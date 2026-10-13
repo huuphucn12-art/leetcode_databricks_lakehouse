@@ -1,4 +1,4 @@
-CATALOG_NAME = "leetpy"
+CATALOG_NAME = "leetdtb"
 
 BRONZE_SCHEMA = "bronze"
 SILVER_SCHEMA = "silver"
