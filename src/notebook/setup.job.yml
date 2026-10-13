@@ -12,7 +12,7 @@ resources:
             - task_key: define_catalog_schema_volume
           condition_task:
             op: EQUAL_TO
-            left: "{{tasks.define_catalog_schema_volume.result_state}}"
+            left: "{{tasks.define_catalog_schema_volume.values.status}}"
             right: RUN_NEXT
         - task_key: define_bronze_schema
           depends_on:
