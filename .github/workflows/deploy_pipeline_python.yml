@@ -5,10 +5,11 @@ on:
 
 
 jobs:
-  run-pipeline-job:
+  run-pipeline-jobs:
     runs-on: ubuntu-latest
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }} 
       DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }} 
 
@@ -27,5 +28,5 @@ jobs:
           python-version: '3.13.5'
       - name: 4. Install Dependencies
         run: uv sync
-      - name: 5. Load data
-        run: uv run python src/main.py
+      - name: 5. Python run pipeline
+        run: uv run python src/scripts/main.py

@@ -44,13 +44,13 @@ print(f"      Service Pricipal id: {user.user_name}")
 print("====== STEP 1 completed successfully ======")
 print("---------------------------------------------------------\n")
 
-# Step 2
-print("---------------------------------------------------------")
-print("====== STEP 2: Setup Objects ======\n")
-print(" ===== Init Unity Catalog Objects =====")
-init_unity_catalog_objects(spark,w)
-print("====== STEP 2 completed successfully ======")
-print("---------------------------------------------------------\n")
+# # Step 2
+# print("---------------------------------------------------------")
+# print("====== STEP 2: Setup Objects ======\n")
+# print(" ===== Init Unity Catalog Objects =====")
+# init_unity_catalog_objects(spark,w)
+# print("====== STEP 2 completed successfully ======")
+# print("---------------------------------------------------------\n")
 
 
 # Step 3
