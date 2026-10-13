@@ -12,9 +12,6 @@ resources:
           notebook_task:
             notebook_path: ../notebook/pipeline/raw_to_bronze.ipynb
             source: WORKSPACE
-            base_parameters:
-              LEETCODE_CSRF_TOKEN: ${var.leetcode_csrftoken}
-              LEETCODE_SESSION: ${var.leetcode_session}
 
       #   - task_key: bronze_to_silver
       #     depends_on:

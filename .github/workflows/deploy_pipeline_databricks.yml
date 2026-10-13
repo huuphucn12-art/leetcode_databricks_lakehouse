@@ -11,9 +11,6 @@ jobs:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
       DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }} 
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }} 
-
-      BUNDLE_VAR_LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
-      BUNDLE_VAR_LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
     steps:
       - name: 1. Checkout Code
         uses: actions/checkout@v4
@@ -41,4 +38,7 @@ jobs:
         run: databricks bundle run -t dev Setup_Assets
       
       - name: 9. Run pipeline
+        env: 
+          LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
+          LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
         run: databricks bundle run -t dev Leetcode_Pipline
