@@ -1,20 +1,23 @@
 resources:
-  jobs:  
+  jobs:
     Setup_Assets:
       name: Setup Assets
-      email_notifications:
-        on_success:
-          - huuphuc.n12@gmail.com
-        on_failure:
-          - huuphuc.n12@gmail.com
       tasks:
         - task_key: define_catalog_schema_volume
           notebook_task:
             notebook_path: ../notebook/setup/define_catalog_schema_volume.ipynb
             source: WORKSPACE
-        - task_key: define_bronze_schema
+        - task_key: Condition
           depends_on:
             - task_key: define_catalog_schema_volume
+          condition_task:
+            op: EQUAL_TO
+            left: "{{tasks.define_catalog_schema_volume.values.status}}"
+            right: RUN_NEXT
+        - task_key: define_bronze_schema
+          depends_on:
+            - task_key: Condition
+              outcome: "true"
           notebook_task:
             notebook_path: ../notebook/setup/define_bronze_schema.ipynb
             source: WORKSPACE

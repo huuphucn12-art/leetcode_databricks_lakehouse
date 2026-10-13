@@ -10,8 +10,7 @@ jobs:
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
       DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }} 
-      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }} 
-      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }} 
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }} 
 
       LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
       LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
@@ -37,5 +36,9 @@ jobs:
         
       - name: 7. Deploy databricks bundle 
         run: databricks bundle deploy 
-      - name: 8. Run Pipeline
-        run: databricks bundle run
+
+      - name: 8. Set up Assests 
+        run: databricks bundle run -t dev Setup_Assets
+      
+      - name: 9. Run pipeline
+        run: databricks bundle run -t dev Leetcode_Pipline

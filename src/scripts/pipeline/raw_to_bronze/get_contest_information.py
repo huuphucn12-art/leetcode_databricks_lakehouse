@@ -202,38 +202,39 @@ def fetch_contest_data(session, contest_list):
 
 
 def load_contest_data(spark, dbutils):
-    if is_valid_weekend():
-        print("  # Weekend detected. Starting Leetcode Contest Information Load #")
-        is_empty = True
-        try:
-            files = dbutils.fs.ls(path_contest_infor)
-            if len(files) > 1:
-                is_empty = False
-        except Exception as e:
-            print(f"Error: {e}")
-            return
-        session = requests.Session()
-        session.headers.update(HEADERS)
+    is_empty = True
+    try:
+        files = dbutils.fs.ls(path_contest_infor)
+        if len(files) > 1:
+            is_empty = False
+    except Exception as e:
+        print(f"Error: {e}")
+        is_empty = False
 
-        if is_empty:
-            print("  # Uploading FULL data #")
-            contest_list = get_full_contest_list(session)
-        else:
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    contest_infor = []
+    contest_list = []
+
+    if is_empty:
+        print("  # Uploading FULL data #")
+        contest_list = get_full_contest_list(session)
+    else:
+        if is_valid_weekend():
             print("  # Uploading UPDATE data #")
             contest_list = get_update_contest_list(session)
-
-        contest_infor = []
-
-        if contest_list:
-            contest_infor = fetch_contest_data(session, contest_list)
-
-        if contest_infor:
-            df_bronze_contest_infor = spark.createDataFrame(data=contest_infor)
-            df_bronze_contest_infor.write.format("delta").mode("append").save(
-                path_contest_infor
-            )
-            print("  === Contest data writing completed ===\n")
         else:
-            print("  === No valid data to write ===\n")
+            print("  # Not a weekend or empty folder. Skipped Contest Information Load #\n")
+            return
+        
+    if contest_list:
+        contest_infor = fetch_contest_data(session, contest_list)
+
+    if contest_infor:
+        df_bronze_contest_infor = spark.createDataFrame(data=contest_infor)
+        df_bronze_contest_infor.write.format("delta").mode("append").save(
+            path_contest_infor
+        )
+        print("  === Contest data writing completed ===\n")
     else:
-        print("  # Not a weekend. Skipped Contest Information Load #\n")
+        print("  === No valid data to write ===\n")
