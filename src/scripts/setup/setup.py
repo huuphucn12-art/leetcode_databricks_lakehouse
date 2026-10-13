@@ -13,8 +13,6 @@ def init_unity_catalog_objects(spark,w):
         print(f"   --- Process init unity catalog objects ---")
 
         spark.sql(f"""CREATE CATALOG IF NOT EXISTS `{CATALOG_NAME}`""")
-        spark.sql(f"GRANT ALL PRIVILEGES ON CATALOG {CATALOG_NAME} TO `{USER_EMAIL}`;")
-
         spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{BRONZE_SCHEMA}`""")
         spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{SILVER_SCHEMA}`""")
         spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{GOLD_SCHEMA}`""")
