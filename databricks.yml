@@ -1,8 +1,5 @@
-# This is a Declarative Automation Bundle definition for leetproject.
-# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
 bundle:
   name: leetproject
-  uuid: 7a16854d-fff1-47d9-b4bf-8ed761009917
 
 include:
   - src/notebook/*.job.yml
@@ -14,28 +11,17 @@ artifacts:
 
 variables:
   catalog:
-    description: The catalog to use
-  schema:
-    description: The schema to use
+    description: add catalog
 
 targets:
   dev:
-    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
     mode: development
     default: true
-    workspace:
-      host: ${workspace.host}
     variables:
       catalog: leetdev
-      schema: dev
   prod:
     mode: production
-    workspace:
-      host: ${workspace.host}
-      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    workspace: 
+      root_path: /Workspace/Users/${workspace.current_user.user_name}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: leetprod
-      schema: prod
-    permissions:
-      - user_name: huuphuc.n12@gmail.com
-        level: CAN_MANAGE
