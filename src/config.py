@@ -1,5 +1,4 @@
-USER_EMAIL = "huuphuc.n12@gmail.com"
-CATALOG_NAME = "leetdev"
+CATALOG_NAME = "leetpy"
 
 BRONZE_SCHEMA = "bronze"
 SILVER_SCHEMA = "silver"
