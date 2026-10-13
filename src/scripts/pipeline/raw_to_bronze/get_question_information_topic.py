@@ -130,9 +130,18 @@ def get_problem_rest_api():
         return [], []
 
 
-def load_question_information_topic(spark):
-    if is_valid_weekend():
-        print("  # Weekend detected. Starting Full Question Load #")
+def load_question_information_topic(spark,dbutils):
+    is_empty = True
+    try:
+        files = dbutils.fs.ls(path_quest_infor)
+        if len(files) > 1:
+            is_empty = False
+    except Exception as e:
+        print(f"Error: {e}")
+        is_empty = False
+
+    if is_empty or is_valid_weekend():
+        print("  # Uploading FULL data #")
         quest_infor, quest_topic = get_problem_rest_api()
 
         if quest_infor and quest_topic:
@@ -150,4 +159,4 @@ def load_question_information_topic(spark):
         else:
             print("  === No question data fetched. Skipped writing ===\n")
     else:
-        print("  # Not a weekend. Skipped Question Load #\n")
+        print("  # Not a weekend or empty folder. Skipped Question Load #\n")
