@@ -12,8 +12,8 @@ jobs:
       DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }} 
       DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }} 
 
-      LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
-      LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
+      BUNDLE_VAR_LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
+      BUNDLE_VAR_LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }} 
     steps:
       - name: 1. Checkout Code
         uses: actions/checkout@v4

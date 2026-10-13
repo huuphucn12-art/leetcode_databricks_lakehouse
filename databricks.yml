@@ -10,9 +10,14 @@ artifacts:
     build: uv build --wheel
 
 variables:
+  leetcode_csrftoken:
+    description: Add your leetcode_csrftoken in Repository github actions
+    default: "ngnnf"
+  leetcode_session: 
+    description: Add your leetcode_session in Repository github actions
+    default: "16122007"
   catalog:
-    description: add catalog
-
+    description: Add a catalog
 targets:
   dev:
     mode: development
