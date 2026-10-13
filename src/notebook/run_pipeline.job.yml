@@ -15,19 +15,19 @@ resources:
             base_parameters: 
               LEETCODE_CSRF_TOKEN: ${var.leetcode_csrf_token}
               LEETCODE_SESSION: ${var.leetcode_session}
-      #   - task_key: bronze_to_silver
-      #     depends_on:
-      #       - task_key: raw_to_bronze
-      #     notebook_task:
-      #       notebook_path: ../notebook/pipeline/bronze_to_silver.ipynb
-      #       source: WORKSPACE
+        - task_key: bronze_to_silver
+          depends_on:
+            - task_key: raw_to_bronze
+          notebook_task:
+            notebook_path: ../notebook/pipeline/bronze_to_silver.ipynb
+            source: WORKSPACE
 
-      #   - task_key: silver_to_gold
-      #     depends_on:
-      #       - task_key: bronze_to_silver
-      #     notebook_task:
-      #       notebook_path: ../notebook/pipeline/silver_to_gold.ipynb
-      #       source: WORKSPACE
-      # queue:
-      #   enabled: true
-      # performance_target: PERFORMANCE_OPTIMIZED
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../notebook/pipeline/silver_to_gold.ipynb
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
