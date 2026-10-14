@@ -4,9 +4,9 @@ resources:
       name: Leetcode Pipline
       email_notifications:
         on_success:
-          - huuphuc.n12@gmail.com
+          - ${workspace.current_user.user_name}
         on_failure:
-          - huuphuc.n12@gmail.com
+          - ${workspace.current_user.user_name}
       tasks:
         - task_key: raw_to_bronze
           notebook_task:
