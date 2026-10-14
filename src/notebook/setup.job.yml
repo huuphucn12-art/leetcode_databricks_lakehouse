@@ -2,6 +2,11 @@ resources:
   jobs:
     Setup_Assets:
       name: Setup Assets
+      email_notifications:
+        on_success:
+          - ${workspace.current_user.user_name}
+        on_failure:
+          - ${workspace.current_user.user_name}
       tasks:
         - task_key: define_catalog_schema_volume
           notebook_task:
