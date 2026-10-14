@@ -161,7 +161,7 @@ def render_topic_distribution_treemap_error_rate_stacked(df):
                     values="total_solved",
                     color="avg_difficulty_score",
                     color_continuous_scale="Blues",
-                    labels={"avg_difficulty_score": "Độ khó TB"},
+                    labels={"avg_difficulty_score": "Average Difficulty Score"},
                 )
                 fig_tree.update_layout(margin=dict(t=20, b=20, l=10, r=10), height=350)
                 st.plotly_chart(fig_tree, width="stretch")
@@ -257,7 +257,9 @@ def render_topic_analysis_dashboard():
     df_rm_topic = load_runtime_memory_topic_data()
     # Filter
     st.markdown("### 🧩 Topic Analysis Dashboard")
-    st.caption("In-depth algorithmic proficiency diagnosis and error analysis by knowledge area")
+    st.caption(
+        "In-depth algorithmic proficiency diagnosis and error analysis by knowledge area"
+    )
 
     col_yr, col_mo = st.columns([1, 4])
     with col_yr:
@@ -282,7 +284,9 @@ def render_topic_analysis_dashboard():
             default=default_topics,
             max_selections=6,
         )
-        df_topic_yr_sl = df_gr_topic_yr[df_gr_topic_yr["topic_name"].isin(selected_topics)]
+        df_topic_yr_sl = df_gr_topic_yr[
+            df_gr_topic_yr["topic_name"].isin(selected_topics)
+        ]
         df_rm_topic_sl = df_rm_topic[df_rm_topic["topic_name"].isin(selected_topics)]
 
     if not available_years or not available_topics:
