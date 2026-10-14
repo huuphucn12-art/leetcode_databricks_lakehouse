@@ -4,9 +4,9 @@ resources:
       name: Setup Assets
       email_notifications:
         on_success:
-          - ${workspace.current_user.user_name}
+          - ${workspace.current_user.userName}
         on_failure:
-          - ${workspace.current_user.user_name}
+          - ${workspace.current_user.userName}
       tasks:
         - task_key: define_catalog_schema_volume
           notebook_task:
