@@ -14,7 +14,6 @@ def main():
         "Overview",
         "Monthly performance",
         "Topic analysis",
-        "Submission behavior",
         "Contest analysis"
     ])
     with tabs[0]:
@@ -24,9 +23,6 @@ def main():
     with tabs[2]:
         render_topic_analysis_dashboard()
     with tabs[3]:
-        # s.render_submission_behavior_dashboard()
-        ...
-    with tabs[4]:
         # s.render_contest_analysis_dashboard()
         ...
     # connection.close()

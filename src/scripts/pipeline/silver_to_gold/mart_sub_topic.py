@@ -5,6 +5,7 @@ def process_stg_mart_sub_topic(connection):
             SELECT 
                 s.sub_id,
                 s.question_id,
+                q.question_title,
                 s.sub_date,
                 s.status_display,
                 t2.topic_tag,
