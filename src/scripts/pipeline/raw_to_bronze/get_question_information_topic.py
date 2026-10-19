@@ -13,7 +13,7 @@ path_quest_infor = f"{BRONZE_DIR}quest_infor/"
 path_quest_topic = f"{BRONZE_DIR}quest_topic/"
 
 
-def get_problem_graphql_api(session, title_slug):
+def fetch_problem_graphql_api(session, title_slug):
     query = """
     query getProblemTags($titleSlug: String!) {
         question(titleSlug: $titleSlug) {
@@ -77,7 +77,7 @@ def get_problem_graphql_api(session, title_slug):
             time.sleep(delay)
 
 
-def get_problem_rest_api():
+def fetch_problem_rest_api():
     url = f"{REST_URL}"
     quest_infor = []
     quest_topic = []
@@ -101,7 +101,7 @@ def get_problem_rest_api():
             if not title_slug:
                 continue
 
-            quest_infor_data, quest_topic_data = get_problem_graphql_api(
+            quest_infor_data, quest_topic_data = fetch_problem_graphql_api(
                 session, title_slug
             )
 
@@ -128,7 +128,7 @@ def load_question_information_topic(spark, dbutils):
 
     if is_empty or is_valid_weekend():
         print("  # Uploading FULL data #")
-        quest_infor, quest_topic = get_problem_rest_api()
+        quest_infor, quest_topic = fetch_problem_rest_api()
 
         if quest_infor and quest_topic:
             df_bronze_quest_infor = spark.createDataFrame(data=quest_infor)
