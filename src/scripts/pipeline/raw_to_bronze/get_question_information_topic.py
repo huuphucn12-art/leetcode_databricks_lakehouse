@@ -1,7 +1,7 @@
 import requests
 import time
 from src.config import BRONZE_DIR
-from src.scripts.pipeline.raw_to_bronze.utils import is_empty_data, is_valid_weekend
+from src.scripts.pipeline.raw_to_bronze.utils import *
 
 REST_URL = "https://leetcode.com/api/problems/all/"
 GRAPHQL_URL = "https://leetcode.com/graphql"
