@@ -1,13 +1,15 @@
 import requests
 from datetime import date
 from src.config import BRONZE_DIR
+from src.scripts.pipeline.raw_to_bronze.utils import *
 
-path_quest_daily = f"{BRONZE_DIR}quest_daily"
 GRAPHQL_URL = "https://leetcode.com/graphql"
 HEADERS = {
     "Content-Type": "application/json",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
 }
+
+path_quest_daily = f"{BRONZE_DIR}quest_daily"
 
 
 def get_daily_question_yr_mo(session, year, month):
@@ -47,11 +49,11 @@ def get_daily_question_yr_mo(session, year, month):
         return quest_daily
 
     except Exception as e:
-        print(f"Lỗi khi lấy dữ liệu tháng {month}/{year}: {e}")
+        print(f"Error while fetching data {month}/{year}: {e}")
         return []
 
 
-def get_update_daily_question():
+def fetch_update_daily_question():
     graphql_query = """
     query questionOfToday {
         activeDailyCodingChallengeQuestion {
@@ -96,7 +98,7 @@ def get_update_daily_question():
         return []
 
 
-def get_all_daily_question():
+def fetch_all_daily_question():
     try:
         print("  === Connecting to Leetcode Daily Challenge Question ===")
         print("  --- Fetching data, please wait... ---")
@@ -126,26 +128,20 @@ def get_all_daily_question():
 
 
 def load_question_daily(spark, dbutils):
-    is_empty = True
-    try:
-        files = dbutils.fs.ls(path_quest_daily)
-        if len(files) > 1:
-            is_empty = False
-    except Exception as e:
-        print(f"Error: {e}")
-        return
-
     quest_daily = []
+    is_empty = is_empty_data(dbutils, path_quest_daily)
+
     if is_empty:
         print("  # Uploading full daily data #")
-        quest_daily = get_all_daily_question()
+        quest_daily = fetch_all_daily_question()
     else:
         print("  # Uploading update daily data #")
-        quest_daily = get_update_daily_question()
+        quest_daily = fetch_update_daily_question()
 
     if quest_daily:
-        df = spark.createDataFrame(data=quest_daily)
-        df.write.format("delta").mode("append").save(path_quest_daily)
+        df_quest_daily = spark.createDataFrame(data=quest_daily)
+        merge_data_into_bronze(spark, df_quest_daily, path_quest_daily, key="questionId")
+        
         print("  === Daily challenge data writing completed ===\n")
     else:
         print("  === No data to write ===\n")

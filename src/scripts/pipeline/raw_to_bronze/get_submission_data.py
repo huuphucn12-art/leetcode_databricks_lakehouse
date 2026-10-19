@@ -3,15 +3,18 @@ import requests
 import time
 from datetime import datetime
 from src.config import BRONZE_DIR
-from dotenv import load_dotenv,find_dotenv
+from dotenv import load_dotenv, find_dotenv
+from src.scripts.pipeline.raw_to_bronze.utils import *
 
-load_dotenv(find_dotenv(),override=True)
-CSRFTOKEN = os.getenv("LEETCODE_CSRF_TOKEN")
-LEETCODE_SESSION = os.getenv("LEETCODE_SESSION")
-REST_URL = "https://leetcode.com/api/submissions/"
 LIMIT = 20
 WAIT_TIME = 3.5
+
+load_dotenv(find_dotenv(), override=True)
+CSRFTOKEN = os.getenv("LEETCODE_CSRF_TOKEN")
+LEETCODE_SESSION = os.getenv("LEETCODE_SESSION")
 LEETCODE_COOKIE = f"csrftoken={CSRFTOKEN}; LEETCODE_SESSION={LEETCODE_SESSION}"
+
+REST_URL = "https://leetcode.com/api/submissions/"
 HEADER = {
     "Cookie": LEETCODE_COOKIE,
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -20,17 +23,10 @@ HEADER = {
 path_submission = f"{BRONZE_DIR}submission"
 
 
-def is_valid_hour(timestamp):
-    past = datetime.fromtimestamp(timestamp)
-    now = datetime.now()
-    gap = (now - past).total_seconds()
-    return gap <= 86400
-
-
 def fetch_leetcode_submissions(mode="full"):
     offset = 0
     current_wait = WAIT_TIME
-    max_retries = 3 
+    max_retries = 3
     retry_count = 0
     sub_data = []
 
@@ -39,7 +35,7 @@ def fetch_leetcode_submissions(mode="full"):
 
     print(f"  === Connecting to Leetcode User Submission ({mode.upper()} MODE) ===")
     print("  --- Fetching data, please wait... ---")
-    
+
     while True:
         try:
             url = f"{REST_URL}?offset={offset}&limit={LIMIT}"
@@ -48,7 +44,7 @@ def fetch_leetcode_submissions(mode="full"):
             if response.status_code == 200:
                 data = response.json()
                 submissions = data.get("submissions_dump", [])
-                
+
                 if not submissions:
                     break
 
@@ -56,19 +52,21 @@ def fetch_leetcode_submissions(mode="full"):
 
                 for sub in submissions:
                     timestamp = sub.get("timestamp")
-                    if mode == "update" and not is_valid_hour(timestamp):
+                    if mode == "update" and not is_valid_second_timestamp(timestamp,mode = "DAY"):
                         stop_fetching = True
                         break
 
-                    sub_data.append({
-                        "id": sub.get("id"),
-                        "question_id": sub.get("question_id"),
-                        "timestamp": sub.get("timestamp"),
-                        "status_display": sub.get("status_display"),
-                        "lang": sub.get("lang"),
-                        "runtime": sub.get("runtime"),
-                        "memory": sub.get("memory"),
-                    })
+                    sub_data.append(
+                        {
+                            "id": sub.get("id"),
+                            "question_id": sub.get("question_id"),
+                            "timestamp": sub.get("timestamp"),
+                            "status_display": sub.get("status_display"),
+                            "lang": sub.get("lang"),
+                            "runtime": sub.get("runtime"),
+                            "memory": sub.get("memory"),
+                        }
+                    )
 
                 print(f"      Successfully retrieved {len(sub_data)} submissions")
 
@@ -76,7 +74,7 @@ def fetch_leetcode_submissions(mode="full"):
                     print(f"  --- Fetch completed: {len(sub_data)} submissions retrieved ---")
                     return sub_data
 
-                retry_count = 0 
+                retry_count = 0
                 offset += LIMIT
                 time.sleep(current_wait)
 
@@ -84,7 +82,7 @@ def fetch_leetcode_submissions(mode="full"):
                 print("Your Leetcode_Cookie is expired or unauthorized !!!")
                 print("Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets....")
                 break
-                
+
             elif response.status_code == 429:
                 current_wait += 0.5
                 print(f"Too many requests. Automatically increasing delay to {current_wait}s...")
@@ -104,17 +102,11 @@ def fetch_leetcode_submissions(mode="full"):
             time.sleep(current_wait)
             continue
 
-def load_submission_data(spark,dbutils):
-    is_empty = True
-    try:
-        files = dbutils.fs.ls(path_submission)
-        if len(files) > 1:
-            is_empty = False
-    except Exception as e:
-        print(f"Error: {e}")
-        is_empty = False
 
-    sub_data=[]
+def load_submission_data(spark, dbutils):
+    sub_data = []
+    is_empty = is_empty_data(dbutils, path_submission)
+
     if is_empty:
         print("  # Uploading full data #")
         sub_data = fetch_leetcode_submissions(mode="full")
@@ -124,7 +116,7 @@ def load_submission_data(spark,dbutils):
 
     if sub_data:
         df_submission = spark.createDataFrame(data=sub_data)
-        df_submission.write.format("delta").mode("append").save(path_submission)
+        merge_data_into_bronze(spark, df_submission, path_submission, key="id")
 
         print("  === Submission data writing completed ===\n")
     else:
