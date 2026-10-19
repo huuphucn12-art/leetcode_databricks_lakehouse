@@ -9,7 +9,7 @@ from pyspark.sql.types import (
     IntegerType
 )
 
-path_contest_infor = f"{SILVER_DIR}contest_infor"
+path_contest_infor = f"{SILVER_DIR}contest"
 
 
 def init_silver_contest_information(spark):
