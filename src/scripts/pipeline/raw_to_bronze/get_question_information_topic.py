@@ -1,23 +1,16 @@
 import requests
 import time
-from datetime import datetime, timezone
 from src.config import BRONZE_DIR
+from src.scripts.pipeline.raw_to_bronze.utils import is_empty_data, is_valid_weekend
 
 REST_URL = "https://leetcode.com/api/problems/all/"
 GRAPHQL_URL = "https://leetcode.com/graphql"
-
-path_quest_infor = f"{BRONZE_DIR}quest_infor/"
-path_quest_topic = f"{BRONZE_DIR}quest_topic/"
-
 HEADERS = {
     "Content-Type": "application/json",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
 }
-
-
-def is_valid_weekend():
-    now = datetime.now(timezone.utc)
-    return now.isoweekday() == 7
+path_quest_infor = f"{BRONZE_DIR}quest_infor/"
+path_quest_topic = f"{BRONZE_DIR}quest_topic/"
 
 
 def get_problem_graphql_api(session, title_slug):
@@ -130,15 +123,8 @@ def get_problem_rest_api():
         return [], []
 
 
-def load_question_information_topic(spark,dbutils):
-    is_empty = True
-    try:
-        files = dbutils.fs.ls(path_quest_infor)
-        if len(files) > 1:
-            is_empty = False
-    except Exception as e:
-        print(f"Error: {e}")
-        is_empty = False
+def load_question_information_topic(spark, dbutils):
+    is_empty = is_empty_data(dbutils, path_quest_infor)
 
     if is_empty or is_valid_weekend():
         print("  # Uploading FULL data #")
