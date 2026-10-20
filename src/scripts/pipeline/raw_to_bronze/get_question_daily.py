@@ -139,8 +139,7 @@ def load_question_daily(spark, dbutils):
         quest_daily = fetch_update_daily_question()
 
     if quest_daily:
-        df_quest_daily = spark.createDataFrame(data=quest_daily)
-        merge_data_into_bronze(spark, df_quest_daily, path_quest_daily, key="questionId")
+        merge_data_into_bronze(spark, quest_daily, path_quest_daily, key="questionId")
         
         print("  === Daily challenge data writing completed ===\n")
     else:

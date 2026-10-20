@@ -196,8 +196,7 @@ def load_contest_data(spark, dbutils):
 
     contest_infor = fetch_contest_data(session, contest_list)
     if contest_infor:
-        df_contest = spark.createDataFrame(data=contest_infor)
-        merge_data_into_bronze(spark, df_contest, path_contest, key="titleSlug")
+        merge_data_into_bronze(spark, contest_infor, path_contest, key="titleSlug")
 
         print("  === Contest data writing completed ===\n")
     else:

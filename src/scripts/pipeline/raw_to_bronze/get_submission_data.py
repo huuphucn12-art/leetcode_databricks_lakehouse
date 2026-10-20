@@ -115,8 +115,7 @@ def load_submission_data(spark, dbutils):
         sub_data = fetch_leetcode_submissions(mode="update")
 
     if sub_data:
-        df_submission = spark.createDataFrame(data=sub_data)
-        merge_data_into_bronze(spark, df_submission, path_submission, key="id")
+        merge_data_into_bronze(spark, sub_data, path_submission, key="id")
 
         print("  === Submission data writing completed ===\n")
     else:

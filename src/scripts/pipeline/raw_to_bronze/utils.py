@@ -28,7 +28,8 @@ def is_valid_second_timestamp(timestamp, mode):
         return gap <= WEEK_SECOND
 
 
-def merge_data_into_bronze(spark, df, path, key):
+def merge_data_into_bronze(spark, data :list, path:str, key:str):
+    df = spark.createDataFrame(data=data)
     delta_bronze_submission = DeltaTable.forPath(spark, path)
     delta_bronze_submission.alias("target").merge(
         source=df.alias("source"),
