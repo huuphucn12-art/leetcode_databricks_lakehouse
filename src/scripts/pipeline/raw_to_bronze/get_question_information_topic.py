@@ -1,26 +1,19 @@
 import requests
 import time
-from datetime import datetime, timezone
 from src.config import BRONZE_DIR
+from src.scripts.pipeline.raw_to_bronze.utils import *
 
 REST_URL = "https://leetcode.com/api/problems/all/"
 GRAPHQL_URL = "https://leetcode.com/graphql"
-
-path_quest_infor = f"{BRONZE_DIR}quest_infor/"
-path_quest_topic = f"{BRONZE_DIR}quest_topic/"
-
 HEADERS = {
     "Content-Type": "application/json",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
 }
+path_quest_infor = f"{BRONZE_DIR}quest_infor/"
+path_quest_topic = f"{BRONZE_DIR}quest_topic/"
 
 
-def is_valid_weekend():
-    now = datetime.now(timezone.utc)
-    return now.isoweekday() == 7
-
-
-def get_problem_graphql_api(session, title_slug):
+def fetch_problem_graphql_api(session, title_slug):
     query = """
     query getProblemTags($titleSlug: String!) {
         question(titleSlug: $titleSlug) {
@@ -84,7 +77,7 @@ def get_problem_graphql_api(session, title_slug):
             time.sleep(delay)
 
 
-def get_problem_rest_api():
+def fetch_problem_rest_api():
     url = f"{REST_URL}"
     quest_infor = []
     quest_topic = []
@@ -108,7 +101,7 @@ def get_problem_rest_api():
             if not title_slug:
                 continue
 
-            quest_infor_data, quest_topic_data = get_problem_graphql_api(
+            quest_infor_data, quest_topic_data = fetch_problem_graphql_api(
                 session, title_slug
             )
 
@@ -130,19 +123,12 @@ def get_problem_rest_api():
         return [], []
 
 
-def load_question_information_topic(spark,dbutils):
-    is_empty = True
-    try:
-        files = dbutils.fs.ls(path_quest_infor)
-        if len(files) > 1:
-            is_empty = False
-    except Exception as e:
-        print(f"Error: {e}")
-        is_empty = False
+def load_question_information_topic(spark, dbutils):
+    is_empty = is_empty_data(dbutils, path_quest_infor)
 
     if is_empty or is_valid_weekend():
         print("  # Uploading FULL data #")
-        quest_infor, quest_topic = get_problem_rest_api()
+        quest_infor, quest_topic = fetch_problem_rest_api()
 
         if quest_infor and quest_topic:
             df_bronze_quest_infor = spark.createDataFrame(data=quest_infor)

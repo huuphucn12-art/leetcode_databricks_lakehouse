@@ -8,7 +8,7 @@ from pyspark.sql.types import (
 )
 from src.config import BRONZE_DIR
 
-path_contest = f"{BRONZE_DIR}contest_infor"
+path_contest = f"{BRONZE_DIR}contest"
 
 
 def init_bronze_contest_information(spark):

@@ -2,8 +2,8 @@ from pyspark.sql.functions import col, trim, from_unixtime, to_date, transform, 
 from delta.tables import DeltaTable
 from src.config import BRONZE_DIR,SILVER_DIR
 
-path_bronze_contest_infor = f"{BRONZE_DIR}contest_infor"
-path_silver_contest_infor = f"{SILVER_DIR}contest_infor"
+path_bronze_contest_infor = f"{BRONZE_DIR}contest"
+path_silver_contest_infor = f"{SILVER_DIR}contest"
 
 
 def extract_contest_infor_data_from_bronze(spark):

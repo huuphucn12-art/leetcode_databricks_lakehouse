@@ -1,7 +1,7 @@
 from delta.tables import DeltaTable
 from src.config import SILVER_DIR, GOLD_DIR
 
-path_silver_contest_infor = f"{SILVER_DIR}contest_infor"
+path_silver_contest_infor = f"{SILVER_DIR}contest"
 path_gold_dim_contest = f"{GOLD_DIR}dim_contest"
 
 def extract_contest_infor_data_from_silver(spark):

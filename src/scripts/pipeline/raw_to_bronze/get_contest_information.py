@@ -1,27 +1,14 @@
 import requests
-from datetime import datetime, timezone
 from src.config import BRONZE_DIR
+from src.scripts.pipeline.raw_to_bronze.utils import *
 
-WEEK_SECOND = 604800
-path_contest_infor = f"{BRONZE_DIR}contest_infor"
+path_contest = f"{BRONZE_DIR}contest"
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 HEADERS = {
     "Content-Type": "application/json",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
 }
-
-
-def is_valid_weekend():
-    now = datetime.now(timezone.utc)
-    return now.isoweekday() == 7
-
-
-def is_valid_week(timestamp):
-    past = datetime.fromtimestamp(timestamp)
-    now = datetime.now()
-    gap = (now - past).total_seconds()
-    return gap <= WEEK_SECOND
 
 
 def get_the_number_of_pages(session):
@@ -73,7 +60,7 @@ def get_update_contest_list(session):
 
             contests_data = data.get("data", {}).get("pastContests", {}).get("data", [])
             for contest in contests_data:
-                if not is_valid_week(contest.get("startTime")):
+                if not is_valid_second_timestamp(timestamp=contest.get("startTime"), mode="WEEK"):
                     break
                 contest_list.append(contest)
 
@@ -85,10 +72,8 @@ def get_update_contest_list(session):
 
 
 def get_full_contest_list(session):
-    numPage = get_the_number_of_pages(session)
     contest_list = []
-    tick = 1
-
+    numPage = get_the_number_of_pages(session)
     graphql_query = """
     query pastContests($pageNo: Int) {
         pastContests(pageNo: $pageNo) {
@@ -115,12 +100,8 @@ def get_full_contest_list(session):
             contests_data = data.get("data", {}).get("pastContests", {}).get("data", [])
             contest_list.extend(contests_data)
 
-            if tick == 20:
+            if pageNo % 20 == 0:
                 print(f"      Successfully retrieved {len(contest_list)} contests...")
-                tick = 1
-            else:
-                tick += 1
-
         except Exception as e:
             print(f"!!! Error while fetching contest data page {pageNo}: {e}")
 
@@ -169,13 +150,12 @@ def get_detail_contest_data(session, contest_slug):
 
 
 def fetch_contest_data(session, contest_list):
-    tick = 1
     contest_infor = []
-    
+
     print("  ===============================================")
     print("  --- Fetching contest detail, please wait... ---")
 
-    for contest in contest_list:
+    for idx, contest in enumerate(contest_list, start=1):
         questions = get_detail_contest_data(session, contest.get("titleSlug"))
         if not questions:
             continue
@@ -189,32 +169,19 @@ def fetch_contest_data(session, contest_list):
             }
         )
 
-        if tick == 20:
-            print(
-                f"      Successfully retrieved detail for {len(contest_infor)} contests..."
-            )
-            tick = 1
-        else:
-            tick += 1
+        if idx % 20 == 0:
+            print(f"      Successfully retrieved detail for {len(contest_infor)} contests...")
 
     print(f"  --- Fetch completed: {len(contest_infor)} contest_detail retrieved ---")
     return contest_infor
 
 
 def load_contest_data(spark, dbutils):
-    is_empty = True
-    try:
-        files = dbutils.fs.ls(path_contest_infor)
-        if len(files) > 1:
-            is_empty = False
-    except Exception as e:
-        print(f"Error: {e}")
-        is_empty = False
-
-    session = requests.Session()
-    session.headers.update(HEADERS)
     contest_infor = []
     contest_list = []
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    is_empty = is_empty_data(dbutils, path_contest)
 
     if is_empty:
         print("  # Uploading FULL data #")
@@ -226,15 +193,11 @@ def load_contest_data(spark, dbutils):
         else:
             print("  # Not a weekend or empty folder. Skipped Contest Information Load #\n")
             return
-        
-    if contest_list:
-        contest_infor = fetch_contest_data(session, contest_list)
 
+    contest_infor = fetch_contest_data(session, contest_list)
     if contest_infor:
-        df_bronze_contest_infor = spark.createDataFrame(data=contest_infor)
-        df_bronze_contest_infor.write.format("delta").mode("append").save(
-            path_contest_infor
-        )
+        merge_data_into_bronze(spark, contest_infor, path_contest, key="titleSlug")
+
         print("  === Contest data writing completed ===\n")
     else:
         print("  === No valid data to write ===\n")
