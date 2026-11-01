@@ -3,13 +3,11 @@ from src.config import BRONZE_DIR
 
 path_quest_infor = f"{BRONZE_DIR}quest_infor"
 
-
 def init_bronze_question_information(spark):
     try:
-        # Define schema
         quest_infor_schema = StructType(
             [
-                StructField("categoryTile", StringType(), True),
+                StructField("categoryTitle", StringType(), True),
                 StructField("difficulty", StringType(), True),
                 StructField("questionFrontendId", StringType(), True),
                 StructField("questionId", StringType(), True),
@@ -17,12 +15,13 @@ def init_bronze_question_information(spark):
                 StructField("titleSlug", StringType(), True),
             ]
         )
-
-        # Create Dataframe
         df_quest_infor = spark.createDataFrame(data=[], schema=quest_infor_schema)
-
-        # Write Dataframe
-        df_quest_infor.write.format("delta").save(path_quest_infor)
+        df_quest_infor.write.format("delta").option("mergeSchema", "true").save(
+            path_quest_infor
+        )
+        spark.sql(
+            f"ALTER TABLE delta.`{path_quest_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+        )
         print("   --- Create bronze question information successfully ---")
     except Exception as e:
         print("      !!! Error: Get error while create bronze question information")
