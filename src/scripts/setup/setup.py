@@ -3,11 +3,12 @@ from src.scripts.setup.bronze import *
 from src.scripts.setup.silver import *
 from src.scripts.setup.gold import *
 
+
 def init_unity_catalog_objects(spark):
     try:
         spark.sql(f"USE CATALOG {CATALOG_NAME}")
         print(f"   --- Catalog {CATALOG_NAME} is available ---")
-        return 
+        return
     except:
         print(f"   --- Catalog {CATALOG_NAME} is not available ---")
         print(f"   --- Process init unity catalog objects ---")
@@ -16,9 +17,15 @@ def init_unity_catalog_objects(spark):
         spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{BRONZE_SCHEMA}`""")
         spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{SILVER_SCHEMA}`""")
         spark.sql(f"""CREATE SCHEMA IF NOT EXISTS `{CATALOG_NAME}`.`{GOLD_SCHEMA}`""")
-        spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{CATALOG_NAME}`.`{BRONZE_SCHEMA}`.`{VOLUME_NAME}`""")
-        spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{CATALOG_NAME}`.`{SILVER_SCHEMA}`.`{VOLUME_NAME}`""")
-        spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{CATALOG_NAME}`.`{GOLD_SCHEMA}`.`{VOLUME_NAME}`""")
+        spark.sql(
+            f"""CREATE VOLUME IF NOT EXISTS `{CATALOG_NAME}`.`{BRONZE_SCHEMA}`.`{VOLUME_NAME}`"""
+        )
+        spark.sql(
+            f"""CREATE VOLUME IF NOT EXISTS `{CATALOG_NAME}`.`{SILVER_SCHEMA}`.`{VOLUME_NAME}`"""
+        )
+        spark.sql(
+            f"""CREATE VOLUME IF NOT EXISTS `{CATALOG_NAME}`.`{GOLD_SCHEMA}`.`{VOLUME_NAME}`"""
+        )
 
         print(" ===== Init Bronze Layer =====")
         init_bronze_question_information(spark)
