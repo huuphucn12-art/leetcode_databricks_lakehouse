@@ -1,4 +1,5 @@
 from pyspark.sql.functions import col, trim, when
+from delta.tables import DeltaTable
 from src.config import BRONZE_DIR, SILVER_DIR
 
 path_bronze_quest_infor = f"{BRONZE_DIR}quest_infor"
@@ -6,7 +7,15 @@ path_silver_quest_infor = f"{SILVER_DIR}quest_infor"
 
 
 def extract_quest_infor_data_from_bronze(spark):
-    df = spark.read.format("delta").load(path_bronze_quest_infor)
+    delta_quest_infor = DeltaTable.forPath(spark, path_bronze_quest_infor)
+    version_latest = delta_quest_infor.history(1).select("version").collect()[0][0]
+    
+    df = (
+        spark.read.format("delta")
+        .option("readChangeFeed", "true")
+        .option("startingVersion", version_latest)
+        .load(path_bronze_quest_infor)
+    )
     return df
 
 def transform_quest_infor_data_bronze(df):
@@ -24,29 +33,40 @@ def transform_quest_infor_data_bronze(df):
         .withColumn("questionId", trim(col("questionId")).cast("integer"))
         .withColumn("title", trim(col("title")))
         .withColumn("titleSlug", trim(col("titleSlug")))
-        .withColumn("categoryTile", trim(col("categoryTile")))
+        .withColumn("categoryTitle", trim(col("categoryTitle")))
         .withColumnRenamed("questionFrontendId", "question_frontend_id")
         .withColumnRenamed("questionId", "question_id")
         .withColumnRenamed("titleSlug", "question_title_slug")
-        .withColumnRenamed("categoryTile", "category_title")
+        .withColumnRenamed("categoryTitle", "category_title")
         .withColumnRenamed("title", "question_title")
     )
     return df_cleaned
 
 
-def load_quest_infor_data_into_silver(df_update_quest_infor):
-    # Full load Data
-    max_retries = 2
-    for i in range(1, max_retries + 1):
-        try:
-            df_update_quest_infor.write.format("delta").mode("overwrite").save(
-                path_silver_quest_infor
+def load_quest_infor_data_into_silver(spark,df_update_quest_infor):
+    try:
+        delta_silver_quest_infor = DeltaTable.forPath(spark, path_silver_quest_infor)
+        (
+            delta_silver_quest_infor.alias("target").merge(
+                source=df_update_quest_infor.alias("source"), 
+                condition="target.question_id = source.question_id"
             )
-            return True
-        except Exception as e:
-            print(f"Error: {e}")
-            print(f"Retry Load data {i}/{max_retries}")
-    return False
+            .whenNotMatchedInsert(
+                values={
+                    "question_id": "source.question_id",
+                    "question_frontend_id": "source.question_frontend_id",
+                    "question_title": "source.question_title",
+                    "question_title_slug": "source.question_title_slug",
+                    "category_title":"source.category_title",
+                    "difficulty": "source.difficulty"
+                }
+            )
+            .execute()
+        )
+        return True
+    except Exception as e:
+        print(f"Error: {e}")
+        return False
 
 
 def process_bts_question_infor(spark):
@@ -56,8 +76,8 @@ def process_bts_question_infor(spark):
     print("  --- Transform Question Information data ---")
     df_update_quest_infor = transform_quest_infor_data_bronze(df_bronze_quest_infor)
 
-    print("  --- Full load Question Information data into Silver layer ---")
-    is_write = load_quest_infor_data_into_silver(df_update_quest_infor)
+    print("  --- Incremental load Question Information data into Silver layer ---")
+    is_write = load_quest_infor_data_into_silver(spark,df_update_quest_infor)
     if is_write:
         print(
             " ===== Successfully load Question Information data into Silver layer =====\n"
