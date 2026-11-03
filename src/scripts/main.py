@@ -1,5 +1,5 @@
 import os
-from dotenv import load_dotenv,find_dotenv
+from dotenv import load_dotenv, find_dotenv
 from databricks import sql
 from databricks.sdk import WorkspaceClient
 from databricks.connect import DatabricksSession
@@ -21,11 +21,11 @@ spark = DatabricksSession.builder.serverless().getOrCreate()
 user = w.current_user.me()
 
 connection = sql.connect(
-  server_hostname =os.getenv("DATABRICKS_HOST"),
-  http_path = os.getenv("DATABRICKS_HTTP_PATH"),
-  access_token = os.getenv("DATABRICKS_TOKEN"),
-  catalog = CATALOG_NAME,
-  schema = GOLD_SCHEMA,
+    server_hostname=os.getenv("DATABRICKS_HOST"),
+    http_path=os.getenv("DATABRICKS_HTTP_PATH"),
+    access_token=os.getenv("DATABRICKS_TOKEN"),
+    catalog=CATALOG_NAME,
+    schema=GOLD_SCHEMA,
 )
 
 print(f"      User name: {user.user_name}")
@@ -47,8 +47,10 @@ print("---------------------------------------------------------")
 print("====== STEP 3: Raw to Bronze ======\n")
 print(" ===== Load Submission Data =====")
 load_submission_data(spark, dbutils)
-print(" ===== Load Question Information | Topic Data =====")
-load_question_information_topic(spark,dbutils)
+print(" ===== Load Question Information Data =====")
+load_question_information(spark, dbutils)
+print(" ===== Load Question Topic Data =====")
+load_question_topic(spark, dbutils)
 print(" ===== Load Daily Question Data =====")
 load_question_daily(spark, dbutils)
 print(" ===== Load Contest Data =====")
