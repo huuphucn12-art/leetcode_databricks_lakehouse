@@ -4,7 +4,7 @@ from pyspark.sql.types import (
     IntegerType,
     DateType,
 )
-from src.config import GOLD_DIR, CATALOG_NAME,GOLD_SCHEMA
+from src.utility.config import *
 
 path_dim_daily = f"{GOLD_DIR}dim_daily"
 

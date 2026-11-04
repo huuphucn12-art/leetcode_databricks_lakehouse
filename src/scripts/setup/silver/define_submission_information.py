@@ -1,4 +1,4 @@
-from src.config import SILVER_DIR
+from src.utility.config import SILVER_DIR
 from pyspark.sql.types import StructField,StructType,StringType,IntegerType,LongType,DateType,DoubleType
 
 path_sub_infor = f"{SILVER_DIR}submission"

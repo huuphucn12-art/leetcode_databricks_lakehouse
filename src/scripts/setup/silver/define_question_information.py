@@ -1,4 +1,4 @@
-from src.config import SILVER_DIR
+from src.utility.config import SILVER_DIR
 from pyspark.sql.types import StructField, StructType, StringType, IntegerType
 
 path_quest_infor = f"{SILVER_DIR}quest_infor"

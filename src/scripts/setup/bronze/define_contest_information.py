@@ -6,7 +6,7 @@ from pyspark.sql.types import (
     ArrayType,
     MapType,
 )
-from src.config import BRONZE_DIR
+from src.utility.config import BRONZE_DIR
 
 path_contest = f"{BRONZE_DIR}contest"
 
