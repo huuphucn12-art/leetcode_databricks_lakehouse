@@ -1,5 +1,5 @@
 from pyspark.sql.functions import col, trim, transform
-from src.config import BRONZE_DIR, SILVER_DIR
+from src.utility.config import BRONZE_DIR,SILVER_DIR
 
 path_bronze_quest_topic = f"{BRONZE_DIR}quest_topic"
 path_silver_quest_topic = f"{SILVER_DIR}quest_topic"

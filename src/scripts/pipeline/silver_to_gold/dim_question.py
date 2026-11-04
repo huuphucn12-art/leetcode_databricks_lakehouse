@@ -1,4 +1,4 @@
-from src.config import SILVER_DIR, GOLD_DIR
+from src.utility.config import SILVER_DIR,GOLD_DIR
 from delta.tables import DeltaTable
 
 path_silver_quest_infor = f"{SILVER_DIR}quest_infor"

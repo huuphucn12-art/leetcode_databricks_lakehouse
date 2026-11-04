@@ -1,5 +1,5 @@
 from delta.tables import DeltaTable
-from src.config import SILVER_DIR, GOLD_DIR
+from src.utility.config import SILVER_DIR,GOLD_DIR
 
 path_silver_contest_infor = f"{SILVER_DIR}contest"
 path_gold_dim_contest = f"{GOLD_DIR}dim_contest"

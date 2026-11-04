@@ -1,4 +1,4 @@
-from src.config import SILVER_DIR, GOLD_DIR
+from src.utility.config import SILVER_DIR,GOLD_DIR
 
 path_silver_quest_topic = f"{SILVER_DIR}quest_topic"
 path_gold_dim_topic = f"{GOLD_DIR}dim_topic"

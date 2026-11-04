@@ -1,7 +1,7 @@
 from pyspark.sql.functions import col,trim,from_unixtime,to_date,lag,unix_timestamp,when, split,cast
 from pyspark.sql import Window
 from delta.tables import DeltaTable
-from src.config import BRONZE_DIR,SILVER_DIR
+from src.utility.config import BRONZE_DIR,SILVER_DIR
 
 path_bronze_submission = f"{BRONZE_DIR}submission"
 path_silver_submission = f"{SILVER_DIR}submission"

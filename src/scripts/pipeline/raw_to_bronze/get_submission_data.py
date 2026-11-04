@@ -3,8 +3,8 @@ import time
 import random
 import requests
 from dotenv import load_dotenv, find_dotenv
-from src.scripts.pipeline.raw_to_bronze.utils import *
-from src.config import *
+from src.utility.config import BRONZE_DIR
+from src.utility.rtb_utils import *
 
 load_dotenv(find_dotenv(), override=True)
 
