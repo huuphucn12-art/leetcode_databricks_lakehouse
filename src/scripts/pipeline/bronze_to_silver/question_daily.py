@@ -1,6 +1,6 @@
 from pyspark.sql.functions import col, trim
 from delta.tables import DeltaTable
-from src.config import BRONZE_DIR,SILVER_DIR
+from src.utility.config import BRONZE_DIR,SILVER_DIR
 
 path_bronze_quest_daily = f"{BRONZE_DIR}quest_daily"
 path_silver_quest_daily = f"{SILVER_DIR}quest_daily"

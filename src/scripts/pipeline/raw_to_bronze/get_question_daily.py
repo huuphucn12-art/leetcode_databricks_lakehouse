@@ -1,7 +1,7 @@
 import requests
 from datetime import date
-from src.config import BRONZE_DIR
-from src.scripts.pipeline.raw_to_bronze.utils import *
+from src.utility.config import BRONZE_DIR
+from src.utility.rtb_utils import *
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 HEADERS = {
@@ -140,7 +140,7 @@ def load_question_daily(spark, dbutils):
 
     if quest_daily:
         merge_data_into_bronze(spark, quest_daily, path_quest_daily, key="questionId")
-        
+
         print("  === Daily challenge data writing completed ===\n")
     else:
         print("  === No data to write ===\n")

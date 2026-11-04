@@ -1,5 +1,5 @@
 from pyspark.sql.types import StructType,StructField,LongType,IntegerType,DateType,StringType,DoubleType
-from src.config import GOLD_DIR, CATALOG_NAME, GOLD_SCHEMA
+from src.utility.config import *
 
 path_dim_submission = f"{GOLD_DIR}dim_submission"
 

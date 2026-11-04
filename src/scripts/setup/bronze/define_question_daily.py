@@ -1,5 +1,5 @@
 from pyspark.sql.types import StructType, StructField, StringType, LongType
-from src.config import BRONZE_DIR
+from src.utility.config import BRONZE_DIR
 
 path_quest_daily = f"{BRONZE_DIR}quest_daily"
 

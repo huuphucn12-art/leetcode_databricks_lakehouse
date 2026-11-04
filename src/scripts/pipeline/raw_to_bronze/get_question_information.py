@@ -1,7 +1,7 @@
 import requests
 import time
-from src.config import BRONZE_DIR
-from src.scripts.pipeline.raw_to_bronze.utils import *
+from src.utility.config import BRONZE_DIR
+from src.utility.rtb_utils import *
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 HEADERS = {

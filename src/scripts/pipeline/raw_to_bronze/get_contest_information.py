@@ -1,6 +1,6 @@
 import requests
-from src.config import BRONZE_DIR
-from src.scripts.pipeline.raw_to_bronze.utils import *
+from src.utility.config import BRONZE_DIR
+from src.utility.rtb_utils import *
 
 path_contest = f"{BRONZE_DIR}contest"
 

@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from datetime import datetime
-from scripts.utils import connection
+from src.utility.streamlit_utils import connection
 
 @st.cache_data
 def load_topic_data():
