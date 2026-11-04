@@ -3,7 +3,7 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from scripts.utils import connection
+from src.utility.streamlit_utils import connection
 
 
 @st.cache_data
