@@ -1,91 +1,98 @@
 import os
-import requests
 import time
-from datetime import datetime
-from src.config import BRONZE_DIR
+import random
+import requests
 from dotenv import load_dotenv, find_dotenv
 from src.scripts.pipeline.raw_to_bronze.utils import *
-
-LIMIT = 20
-WAIT_TIME = 3.5
+from src.config import *
 
 load_dotenv(find_dotenv(), override=True)
-CSRFTOKEN = os.getenv("LEETCODE_CSRF_TOKEN")
-LEETCODE_SESSION = os.getenv("LEETCODE_SESSION")
-LEETCODE_COOKIE = f"csrftoken={CSRFTOKEN}; LEETCODE_SESSION={LEETCODE_SESSION}"
 
-REST_URL = "https://leetcode.com/api/submissions/"
-HEADER = {
-    "Cookie": LEETCODE_COOKIE,
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-}
+SESSION = os.getenv("LEETCODE_SESSION")
+CSRF = os.getenv("LEETCODE_CSRF_TOKEN")
+GRAPHQL_URL = "https://leetcode.com/graphql"
 
 path_submission = f"{BRONZE_DIR}submission"
+session = requests.Session()
+session.cookies.set("LEETCODE_SESSION", SESSION, domain="leetcode.com")
+session.cookies.set("csrftoken", CSRF, domain="leetcode.com")
+session.headers.update(
+    {
+        "x-csrftoken": CSRF,
+        "referer": "https://leetcode.com/submissions/",
+    }
+)
+query = """
+    query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
+        submissionList(offset: $offset, limit: $limit, lastKey: $lastKey) {
+            hasNext
+            submissions {
+            id titleSlug statusDisplay lang runtime memory timestamp
+            }
+        }
+    }
+"""
 
 
 def fetch_leetcode_submissions(mode="full"):
     offset = 0
-    current_wait = WAIT_TIME
+    limit = 20
+    current_wait = 2.5
     max_retries = 3
     retry_count = 0
     sub_data = []
-
-    session = requests.Session()
-    session.headers.update(HEADER)
-
+    stop_fetching = False
     print(f"  === Connecting to Leetcode User Submission ({mode.upper()} MODE) ===")
     print("  --- Fetching data, please wait... ---")
 
     while True:
         try:
-            url = f"{REST_URL}?offset={offset}&limit={LIMIT}"
-            response = session.get(url)
+            variables = {"offset": offset, "limit": limit, "lastKey": ""}
+            payload = {"query": query, "variables": variables}
+            response = session.post(GRAPHQL_URL, json=payload)
 
             if response.status_code == 200:
                 data = response.json()
-                submissions = data.get("submissions_dump", [])
+                submissionList = data.get("data", {}).get("submissionList")
+                hasNext = submissionList.get("hasNext")
+                submissions = submissionList.get("submissions")
 
                 if not submissions:
                     break
 
-                stop_fetching = False
-
-                for sub in submissions:
-                    timestamp = sub.get("timestamp")
-                    if mode == "update" and not is_valid_second_timestamp(timestamp,mode = "DAY"):
-                        stop_fetching = True
-                        break
-
-                    sub_data.append(
-                        {
-                            "id": sub.get("id"),
-                            "question_id": sub.get("question_id"),
-                            "timestamp": sub.get("timestamp"),
-                            "status_display": sub.get("status_display"),
-                            "lang": sub.get("lang"),
-                            "runtime": sub.get("runtime"),
-                            "memory": sub.get("memory"),
-                        }
-                    )
+                if mode == "full":
+                    sub_data.extend(submissions)
+                else:
+                    for sub in submissions:
+                        timestamp = int(sub.get("timestamp"))
+                        if not is_valid_second_timestamp(timestamp, mode="DAY"):
+                            stop_fetching = True
+                            break
+                        sub_data.append(sub)
 
                 print(f"      Successfully retrieved {len(sub_data)} submissions")
-
-                if stop_fetching or not data.get("has_next"):
-                    print(f"  --- Fetch completed: {len(sub_data)} submissions retrieved ---")
+                if stop_fetching or not hasNext:
+                    print(
+                        f"  --- Fetch completed: {len(sub_data)} submissions retrieved ---"
+                    )
                     return sub_data
 
                 retry_count = 0
-                offset += LIMIT
-                time.sleep(current_wait)
+                offset += limit
+                time.sleep(1 + random.uniform(0, 2))
 
             elif response.status_code == 401:
                 print("Your Leetcode_Cookie is expired or unauthorized !!!")
-                print("Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets....")
+                print(
+                    "Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets...."
+                )
                 break
 
             elif response.status_code == 429:
                 current_wait += 0.5
-                print(f"Too many requests. Automatically increasing delay to {current_wait}s...")
+                print(
+                    f"Too many requests. Automatically increasing delay to {current_wait}s..."
+                )
                 time.sleep(current_wait)
 
             else:

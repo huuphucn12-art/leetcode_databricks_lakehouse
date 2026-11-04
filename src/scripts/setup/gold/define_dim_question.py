@@ -6,24 +6,18 @@ path_dim_question = f"{GOLD_DIR}dim_question"
 
 def init_gold_dim_question(spark):
     try:
-        # Define schema
         dim_question_schema = StructType(
             [
                 StructField("question_id", IntegerType(), True),
                 StructField("question_frontend_id", IntegerType(), True),
                 StructField("question_title", StringType(), True),
+                StructField("question_title_slug", StringType(), True),
                 StructField("category_title", StringType(), True),
                 StructField("difficulty", StringType(), True)
             ]
         )
-
-        # Create Dataframe
         dim_question = spark.createDataFrame(data=[], schema=dim_question_schema)
-
-        # Write Dataframe
-        dim_question.write.format("delta").mode("append").save(path_dim_question)
-
-        # Create View
+        dim_question.write.format("delta").save(path_dim_question)
         spark.sql(
             f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_question AS SELECT * FROM delta.`{path_dim_question}`"
         )

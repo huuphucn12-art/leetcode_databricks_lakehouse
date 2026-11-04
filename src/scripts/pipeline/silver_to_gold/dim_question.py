@@ -23,13 +23,14 @@ def aggregate_dim_question_data(df_silver_quest_infor):
         "question_id",
         "question_frontend_id",
         "question_title",
+        "question_title_slug",
         "category_title",
         "difficulty",
     )
     return df_dim_question
 
 
-def load_dim_question_data_into_gold(spark,df_dim_question):
+def load_dim_question_data_into_gold(spark, df_dim_question):
     try:
         delta_gold_quest_infor = DeltaTable.forPath(spark, path_gold_dim_question)
         (
@@ -43,6 +44,7 @@ def load_dim_question_data_into_gold(spark,df_dim_question):
                     "question_id": "source.question_id",
                     "question_frontend_id": "source.question_frontend_id",
                     "question_title": "source.question_title",
+                    "question_title_slug": "source.question_title_slug",
                     "category_title": "source.category_title",
                     "difficulty": "source.difficulty",
                 }
@@ -63,7 +65,7 @@ def process_stg_question_information(spark):
     df_update_quest_infor = aggregate_dim_question_data(df_silver_quest_infor)
 
     print("   --- Full load Question Information data into Gold layer ---")
-    is_write = load_dim_question_data_into_gold(spark,df_update_quest_infor)
+    is_write = load_dim_question_data_into_gold(spark, df_update_quest_infor)
 
     if is_write:
         print(
