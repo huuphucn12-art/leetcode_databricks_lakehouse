@@ -6,7 +6,6 @@ path_dim_submission = f"{GOLD_DIR}dim_submission"
 
 def init_gold_dim_submission(spark):
     try:
-        # Define schema
         dim_submission_schema = StructType(
             [
                 StructField("sub_id", LongType(), True),
@@ -19,14 +18,8 @@ def init_gold_dim_submission(spark):
                 StructField("memory_mb", DoubleType(), True),
             ]
         )
-
-        # Create Dataframe
         dim_submission = spark.createDataFrame(data=[], schema=dim_submission_schema)
-
-        # Write Dataframe
         dim_submission.write.format("delta").save(path_dim_submission)
-
-        # Create View
         spark.sql(
             f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_submission AS SELECT * FROM delta.`{path_dim_submission}`"
         )
@@ -34,3 +27,4 @@ def init_gold_dim_submission(spark):
     except Exception as e:
         print("      !!! Error: Get error while create dim submission")
         print(str(e).split("JVM stacktrace:")[0])
+
