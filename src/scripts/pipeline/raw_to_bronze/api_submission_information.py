@@ -6,15 +6,15 @@ from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
 load_dotenv(find_dotenv(), override=True)
-SESSION = os.getenv("LEETCODE_SESSION")
-CSRF = os.getenv("LEETCODE_CSRF_TOKEN")
-path_submission = f"{BRONZE_DIR}submission"
+LEETCODE_SESSION = os.getenv("LEETCODE_SESSION")
+CSRF_TOKEN = os.getenv("LEETCODE_CSRF_TOKEN")
+
+path_bronze_submission = f"{BRONZE_DIR}submission"
 
 
 def fetch_leetcode_submissions(session, mode="full"):
-
-    session.cookies.set("LEETCODE_SESSION", SESSION, domain="leetcode.com")
-    session.cookies.set("csrftoken", CSRF, domain="leetcode.com")
+    session.cookies.set("LEETCODE_SESSION", LEETCODE_SESSION, domain="leetcode.com")
+    session.cookies.set("csrftoken", CSRF_TOKEN, domain="leetcode.com")
 
     query = """
         query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
@@ -28,93 +28,80 @@ def fetch_leetcode_submissions(session, mode="full"):
     """
     offset = 0
     limit = 20
-    current_wait = 2.5
     max_retries = 3
-    retry_count = 0
-    sub_data = []
-    stop_fetching = False
-    print(f"  === Connecting to Leetcode User Submission ({mode.upper()} MODE) ===")
-    print("  --- Fetching data, please wait... ---")
+    submission_data = []
 
     while True:
-        try:
-            variables = {"offset": offset, "limit": limit, "lastKey": ""}
-            payload = {"query": query, "variables": variables}
-            response = session.post(GRAPHQL_URL, json=payload)
+        variables = {"offset": offset, "limit": limit, "lastKey": ""}
+        payload = {"query": query, "variables": variables}
+        for attempt in range(4):
+            try:
+                response = session.post(GRAPHQL_URL, json=payload)
+                response.raise_for_status()
 
-            if response.status_code == 200:
-                data = response.json()
-                submissionList = data.get("data", {}).get("submissionList")
-                hasNext = submissionList.get("hasNext")
-                submissions = submissionList.get("submissions")
+                if response.status_code == 200:
+                    data = response.json()
+                    submissionList = data.get("data", {}).get("submissionList")
+                    hasNext = submissionList.get("hasNext")
+                    submissions = submissionList.get("submissions", [])
 
-                if not submissions:
-                    break
+                    if not submissions:
+                        print("!!! Error when getting submission list")
+                        return []
+                    if mode == "full":
+                        submission_data.extend(submissions)
+                    if mode == "update":
+                        for sub in submissions:
+                            timestamp = int(sub.get("timestamp"))
+                            if not is_valid_second_timestamp(timestamp, mode="DAY"):
+                                return submission_data
+                            submission_data.append(sub)
+                    if not hasNext:
+                        return submission_data
 
-                if mode == "full":
-                    sub_data.extend(submissions)
+                    offset += limit
+                    time.sleep(1 + random.uniform(0, 2))
+                    print(f"      Successfully retrieved {len(submission_data)} submissions")
+
+                elif response.status_code == 401:
+                    print("Your Leetcode_Cookie is expired or unauthorized !!!")
+                    print("Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets....")
+                    return []
+
+                elif response.status_code == 429:
+                    if attempt == max_retries:
+                        print(f"!!! Rate limit while fetching {offset} submissions , please try again.")
+                        return []
+                    print(f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}")
+                    time.sleep(2)
+
                 else:
-                    for sub in submissions:
-                        timestamp = int(sub.get("timestamp"))
-                        if not is_valid_second_timestamp(timestamp, mode="DAY"):
-                            stop_fetching = True
-                            break
-                        sub_data.append(sub)
+                    print(f"API connection error: Code {response.status_code}")
+                    return []
 
-                print(f"      Successfully retrieved {len(sub_data)} submissions")
-                if stop_fetching or not hasNext:
-                    print(
-                        f"  --- Fetch completed: {len(sub_data)} submissions retrieved ---"
-                    )
-                    return sub_data
-
-                retry_count = 0
-                offset += limit
-                time.sleep(1 + random.uniform(0, 2))
-
-            elif response.status_code == 401:
-                print("Your Leetcode_Cookie is expired or unauthorized !!!")
-                print(
-                    "Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets...."
-                )
-                break
-
-            elif response.status_code == 429:
-                current_wait += 0.5
-                print(
-                    f"Too many requests. Automatically increasing delay to {current_wait}s..."
-                )
-                time.sleep(current_wait)
-
-            else:
-                print(f"API connection error: Code {response.status_code}")
-                break
-
-        except Exception as e:
-            print(f"!!! ERROR while getting user submission: {e}")
-            retry_count += 1
-            if retry_count > max_retries:
-                print("Max retries reached. Stopping extraction.")
-                break
-            print(f"Retrying ({retry_count}/{max_retries}) in {current_wait}s...")
-            time.sleep(current_wait)
-            continue
+            except Exception as e:
+                print("!!! Error while fetching submissions data")
+                print(e)
+                return []
 
 
 def process_rtb_submission_information(spark, dbutils, session):
-    sub_data = []
-    is_empty = is_empty_data(dbutils, path_submission)
+    print(f"  === Connecting to Leetcode User Submission ===")
+    print("  --- Fetching data, please wait... ---")
 
-    if is_empty:
+    submission_data = []
+    if is_empty_data(dbutils, path_bronze_submission):
         print("  # Uploading full data #")
-        sub_data = fetch_leetcode_submissions(session, mode="full")
+        submission_data = fetch_leetcode_submissions(session, mode="full")
     else:
         print("  # Uploading update data #")
-        sub_data = fetch_leetcode_submissions(session, mode="update")
+        submission_data = fetch_leetcode_submissions(session, mode="update")
 
-    if sub_data:
-        merge_data_into_bronze(spark, sub_data, path_submission, key="id")
-
-        print("  === Submission data writing completed ===\n")
+    if submission_data:
+        print(f"  --- Fetch completed: {len(submission_data)} submissions retrieved ---")
+        if merge_data_into_bronze(spark, submission_data, path_bronze_submission, key="id"):
+            print("  === Submission data writing completed ===\n")
+        else:
+            print("!!! Error while merging submission data into bronze\n")
     else:
         print("  === No data to write ===\n")

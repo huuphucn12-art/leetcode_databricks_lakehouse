@@ -1,9 +1,8 @@
-import requests
 import time
-from src.utility.config import BRONZE_DIR,GRAPHQL_URL
+from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-path_quest_infor = f"{BRONZE_DIR}quest_infor/"
+path_bronze_quest_infor = f"{BRONZE_DIR}quest_infor"
 
 
 def get_total_num_question(session):
@@ -20,29 +19,44 @@ def get_total_num_question(session):
             }
         }
     """
+    variables = {
+        "categorySlug": "",
+        "skip": 0,
+        "limit": 1,
+        "filters": {},
+    }
+    payload = {"query": query, "variables": variables}
+    max_retries = 3
+    for attempt in range(4):
+        try:
+            response = session.post(GRAPHQL_URL, json=payload)
+            response.raise_for_status()
 
-    try:
-        variables = {
-            "categorySlug": "",
-            "skip": 0,
-            "limit": 1,
-            "filters": {},
-        }
-        payload = {"query": query, "variables": variables}
-        response = session.post(GRAPHQL_URL, json=payload)
-        response.raise_for_status()
-        data = response.json()
-        total_num = (
-            data.get("data", {}).get("problemsetQuestionList", {}).get("total", -1)
-        )
-        return total_num
-    except Exception as e:
-        print(f"!!! Error while get total number question ")
-        print(e)
-        return -1
+            if response.status_code == 200:
+                data = response.json()
+                problemsetQuestionList = data.get("data", {}).get(
+                    "problemsetQuestionList", {}
+                )
+                total_num = problemsetQuestionList.get("total", -1)
+                return total_num
 
+            elif response.status_code == 429:
+                if attempt == max_retries:
+                    print(f"!!! Rate limit while getting the number of questions, please try again.")
+                    return -1
+                print(f"Too many requests. Please wait for 2s.Retry {attempt+1}/{max_retries}")
+                time.sleep(2)
 
-def fetch_question_information(session,mode="full"):
+            else:
+                print(f"API connection error: Code {response.status_code}")
+                return -1
+            
+        except Exception as e:
+            print(f"!!! Error while get total number question ")
+            print(e)
+            return -1
+
+def fetch_question_information(session, mode="full"):
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -52,7 +66,6 @@ def fetch_question_information(session,mode="full"):
                 filters: $filters
             ) 
             {
-                total: totalNum
                 questions: data {
                     questionFrontendId
                     questionId
@@ -66,80 +79,73 @@ def fetch_question_information(session,mode="full"):
     """
     quest_infor = []
     limit = 100
-    attempt = 0
     max_retries = 3
-    delay = 0.25
     total_question = 0 if mode == "full" else get_total_num_question(session)
-    skip = 0 if mode == "full" else (total_question // 100) * 100
+    skip = 0 if mode == "full" else total_question - 100
 
-    if mode == "update" and total_question == -1:
+    if total_question == -1:
         return []
-    print("  === Connecting to Leetcode question API ===")
-    print("  --- Fetching data, please wait. This might take a while... ---")
 
     while True:
-        try:
-            variables = {
-                "categorySlug": "",
-                "skip": skip,
-                "limit": limit,
-                "filters": {},
-            }
-            payload = {"query": query, "variables": variables}
-            response = session.post(GRAPHQL_URL, json=payload)
+        variables = {"categorySlug": "", "skip": skip, "limit": limit, "filters": {}}
+        payload = {"query": query, "variables": variables}
 
-            if response.status_code == 429:
-                print(f"Rate limited on page {skip}. Retrying in {delay}s...")
-                time.sleep(delay)
-                delay *= 2
-                continue
+        for attempt in range(4):
+            try:
+                response = session.post(GRAPHQL_URL, json=payload)
+                response.raise_for_status()
 
-            response.raise_for_status()
-            data = response.json().get("data", {})
+                if response.status_code == 200:
+                    data = response.json().get("data", {})
+                    problemsetQuestionList = data.get("problemsetQuestionList", {})
+                    questions = problemsetQuestionList.get("questions", [])
 
-            questions = data.get("problemsetQuestionList", {}).get("questions", [])
-            quest_infor.extend(questions)
+                    if questions:
+                        quest_infor.extend(questions)
+                        skip += limit
+                        print(f"      Successfully retrieved {len(quest_infor)} questions...")
+                        break
+                    else:
+                        return quest_infor
 
-            if len(quest_infor) % 50 == 0:
-                print(f"      Successfully retrieved {len(quest_infor)} questions...")
+                elif response.status_code == 429:
+                    if attempt == max_retries:
+                        print(f"!!! Rate limit while fetching {skip} questions , please try again.")
+                        return []
+                    print(f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}")
+                    time.sleep(2)
 
-            if questions:
-                skip += limit
-                time.sleep(delay)
-            else:
-                print(
-                    f"  --- Fetch completed: {len(quest_infor)} questions retrieved ---"
-                )
-                return quest_infor
-        except Exception as e:
-            if attempt == max_retries - 1:
-                print(f"!!! GraphQL API error while fetching page {skip}: {e}")
+                else:
+                    print(f"API connection error: Code {response.status_code}")
+                    return []
+
+            except Exception as e:
+                print("!!! Error while fetching question information data")
+                print(e)
                 return []
-            time.sleep(delay)
-            attempt += 1
 
 
 def process_rtb_question_information(spark, dbutils, session):
-    is_empty = is_empty_data(dbutils, path_quest_infor)
+    print("  === Connecting to Leetcode question API ===")
+    print("  --- Fetching data, please wait ---")
 
-    if is_empty:
-        print("  # Uploading Full data #")
-        quest_infor = fetch_question_information(session,mode="full")
-        if quest_infor:
-            df_quest_infor = spark.createDataFrame(data=quest_infor)
-            df_quest_infor.write.format("delta").mode("overwrite").save(path_quest_infor)
-            print("  === Question data writing completed ===\n")
-        else:
-            print("  === No question data fetched. Skipped writing ===\n")
-        print("  === Question data writing completed ===\n")
+    quest_infor_data = []
+    if is_empty_data(dbutils, path_bronze_quest_infor):
+        print("   # Uploading Full data #")
+        quest_infor_data = fetch_question_information(session, mode="full")
     else:
         if is_valid_weekend():
-            print("  # Uploading Update data #")
-            quest_infor = fetch_question_information(session,mode="update")
-            if quest_infor:
-                merge_data_into_bronze(spark, quest_infor, path_quest_infor, key="questionId")
-                print("  === Question data writing completed ===\n")
-            else:
-                print("  === No question data fetched. Skipped writing ===\n")
+            print("   # Uploading Update data #")
+            quest_infor_data = fetch_question_information(session, mode="update")
         else:
             print("  # Not a weekend or empty folder. Skipped Question Load #\n")
+            return 
+
+    if quest_infor_data:
+        print(f"  --- Fetch completed: {len(quest_infor_data)} quest_infor retrieved ---")
+        if merge_data_into_bronze(spark, quest_infor_data, path_bronze_quest_infor, key="questionId"):
+            print("  === Question data writing completed ===\n")
+        else:
+            print("!!! Error while merging question information data into bronze\n")
+    else:
+        print("  === No data to write ===\n")
