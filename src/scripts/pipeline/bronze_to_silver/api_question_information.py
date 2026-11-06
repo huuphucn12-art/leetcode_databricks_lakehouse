@@ -69,7 +69,7 @@ def load_quest_infor_data_into_silver(spark,df_update_quest_infor):
         return False
 
 
-def process_bts_question_infor(spark):
+def process_bts_question_information(spark):
     print("  --- Extract Question Information data from Bronze layer ---")
     df_bronze_quest_infor = extract_quest_infor_data_from_bronze(spark)
 

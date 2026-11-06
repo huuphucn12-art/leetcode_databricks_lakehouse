@@ -1,40 +1,31 @@
 import os
 import time
 import random
-import requests
 from dotenv import load_dotenv, find_dotenv
-from src.utility.config import BRONZE_DIR
+from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
 load_dotenv(find_dotenv(), override=True)
-
 SESSION = os.getenv("LEETCODE_SESSION")
 CSRF = os.getenv("LEETCODE_CSRF_TOKEN")
-GRAPHQL_URL = "https://leetcode.com/graphql"
-
 path_submission = f"{BRONZE_DIR}submission"
-session = requests.Session()
-session.cookies.set("LEETCODE_SESSION", SESSION, domain="leetcode.com")
-session.cookies.set("csrftoken", CSRF, domain="leetcode.com")
-session.headers.update(
-    {
-        "x-csrftoken": CSRF,
-        "referer": "https://leetcode.com/submissions/",
-    }
-)
-query = """
-    query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
-        submissionList(offset: $offset, limit: $limit, lastKey: $lastKey) {
-            hasNext
-            submissions {
-            id titleSlug statusDisplay lang runtime memory timestamp
+
+
+def fetch_leetcode_submissions(session, mode="full"):
+
+    session.cookies.set("LEETCODE_SESSION", SESSION, domain="leetcode.com")
+    session.cookies.set("csrftoken", CSRF, domain="leetcode.com")
+
+    query = """
+        query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
+            submissionList(offset: $offset, limit: $limit, lastKey: $lastKey) {
+                hasNext
+                submissions {
+                id titleSlug statusDisplay lang runtime memory timestamp
+                }
             }
         }
-    }
-"""
-
-
-def fetch_leetcode_submissions(mode="full"):
+    """
     offset = 0
     limit = 20
     current_wait = 2.5
@@ -110,16 +101,16 @@ def fetch_leetcode_submissions(mode="full"):
             continue
 
 
-def load_submission_data(spark, dbutils):
+def process_rtb_submission_information(spark, dbutils, session):
     sub_data = []
     is_empty = is_empty_data(dbutils, path_submission)
 
     if is_empty:
         print("  # Uploading full data #")
-        sub_data = fetch_leetcode_submissions(mode="full")
+        sub_data = fetch_leetcode_submissions(session, mode="full")
     else:
         print("  # Uploading update data #")
-        sub_data = fetch_leetcode_submissions(mode="update")
+        sub_data = fetch_leetcode_submissions(session, mode="update")
 
     if sub_data:
         merge_data_into_bronze(spark, sub_data, path_submission, key="id")
