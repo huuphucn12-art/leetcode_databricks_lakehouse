@@ -1,17 +1,12 @@
 import requests
 import time
-from src.utility.config import BRONZE_DIR
+from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-GRAPHQL_URL = "https://leetcode.com/graphql"
-HEADERS = {
-    "Content-Type": "application/json",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-}
 path_quest_topic = f"{BRONZE_DIR}quest_topic"
 
 
-def fetch_question_topic():
+def fetch_question_topic(session):
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -37,9 +32,6 @@ def fetch_question_topic():
     max_retries = 3
     delay = 0.25
     skip = 0
-
-    session = requests.Session()
-    session.headers.update(HEADERS)
 
     print("  === Connecting to Leetcode question API ===")
     print("  --- Fetching data, please wait. This might take a while... ---")
@@ -86,15 +78,17 @@ def fetch_question_topic():
             attempt += 1
 
 
-def load_question_topic(spark, dbutils):
+def process_rtb_question_topic(spark, dbutils, session):
     is_empty = is_empty_data(dbutils, path_quest_topic)
 
     if is_empty or is_valid_weekend():
         print("  # Uploading Full data #")
-        quest_topic = fetch_question_topic()
+        quest_topic = fetch_question_topic(session)
         if quest_topic:
             df_quest_topic = spark.createDataFrame(data=quest_topic)
-            df_quest_topic.write.format("delta").mode("overwrite").save(path_quest_topic)
+            df_quest_topic.write.format("delta").mode("overwrite").save(
+                path_quest_topic
+            )
             print("  === Question topic data writing completed ===\n")
         else:
             print("  === No question topic data fetched. Skipped writing ===\n")

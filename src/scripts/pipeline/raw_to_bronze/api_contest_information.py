@@ -1,15 +1,8 @@
 import requests
-from src.utility.config import BRONZE_DIR
+from src.utility.config import BRONZE_DIR,GRAPHQL_URL
 from src.utility.rtb_utils import *
 
 path_contest = f"{BRONZE_DIR}contest"
-
-GRAPHQL_URL = "https://leetcode.com/graphql"
-HEADERS = {
-    "Content-Type": "application/json",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-}
-
 
 def get_the_number_of_pages(session):
     graphql_query = """
@@ -176,11 +169,9 @@ def fetch_contest_data(session, contest_list):
     return contest_infor
 
 
-def load_contest_data(spark, dbutils):
+def process_rtb_contest_information(spark, dbutils,session):
     contest_infor = []
     contest_list = []
-    session = requests.Session()
-    session.headers.update(HEADERS)
     is_empty = is_empty_data(dbutils, path_contest)
 
     if is_empty:

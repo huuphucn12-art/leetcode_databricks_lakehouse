@@ -1,13 +1,8 @@
 import requests
 from datetime import date
-from src.utility.config import BRONZE_DIR
+from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-GRAPHQL_URL = "https://leetcode.com/graphql"
-HEADERS = {
-    "Content-Type": "application/json",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-}
 
 path_quest_daily = f"{BRONZE_DIR}quest_daily"
 
@@ -29,7 +24,7 @@ def get_daily_question_yr_mo(session, year, month):
 
     quest_daily = []
     try:
-        response = session.post(url=GRAPHQL_URL, json=payload, headers=HEADERS)
+        response = session.post(url=GRAPHQL_URL, json=payload)
         response.raise_for_status()
         data = response.json()
 
@@ -53,8 +48,8 @@ def get_daily_question_yr_mo(session, year, month):
         return []
 
 
-def fetch_update_daily_question():
-    graphql_query = """
+def fetch_update_daily_question(session):
+    query = """
     query questionOfToday {
         activeDailyCodingChallengeQuestion {
             date
@@ -65,11 +60,11 @@ def fetch_update_daily_question():
         }
     }
     """
-    payload = {"query": graphql_query, "variables": {}}
+    payload = {"query": query, "variables": {}}
 
     try:
         print("  === Connecting to LeetCode ===")
-        response = requests.post(GRAPHQL_URL, json=payload, headers=HEADERS)
+        response = session.post(GRAPHQL_URL, json=payload)
         response.raise_for_status()
 
         data = response.json()
@@ -98,7 +93,7 @@ def fetch_update_daily_question():
         return []
 
 
-def fetch_all_daily_question():
+def fetch_all_daily_question(session):
     try:
         print("  === Connecting to Leetcode Daily Challenge Question ===")
         print("  --- Fetching data, please wait... ---")
@@ -108,7 +103,6 @@ def fetch_all_daily_question():
         current_month = today.month
 
         data = []
-        session = requests.Session()
 
         for yr in range(current_year - 1, current_year + 1):
             for mo in range(1, 13):
@@ -127,16 +121,16 @@ def fetch_all_daily_question():
         return []
 
 
-def load_question_daily(spark, dbutils):
+def process_rtb_question_daily(spark, dbutils,session):
     quest_daily = []
     is_empty = is_empty_data(dbutils, path_quest_daily)
 
     if is_empty:
         print("  # Uploading full daily data #")
-        quest_daily = fetch_all_daily_question()
+        quest_daily = fetch_all_daily_question(session)
     else:
         print("  # Uploading update daily data #")
-        quest_daily = fetch_update_daily_question()
+        quest_daily = fetch_update_daily_question(session)
 
     if quest_daily:
         merge_data_into_bronze(spark, quest_daily, path_quest_daily, key="questionId")

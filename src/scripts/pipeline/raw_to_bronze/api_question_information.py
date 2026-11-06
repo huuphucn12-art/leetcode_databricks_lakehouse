@@ -1,17 +1,12 @@
 import requests
 import time
-from src.utility.config import BRONZE_DIR
+from src.utility.config import BRONZE_DIR,GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-GRAPHQL_URL = "https://leetcode.com/graphql"
-HEADERS = {
-    "Content-Type": "application/json",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-}
 path_quest_infor = f"{BRONZE_DIR}quest_infor/"
 
 
-def get_total_num_question():
+def get_total_num_question(session):
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -25,8 +20,6 @@ def get_total_num_question():
             }
         }
     """
-    session = requests.Session()
-    session.headers.update(HEADERS)
 
     try:
         variables = {
@@ -49,7 +42,7 @@ def get_total_num_question():
         return -1
 
 
-def fetch_question_information(mode="full"):
+def fetch_question_information(session,mode="full"):
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -76,15 +69,11 @@ def fetch_question_information(mode="full"):
     attempt = 0
     max_retries = 3
     delay = 0.25
-    total_question = 0 if mode == "full" else get_total_num_question()
+    total_question = 0 if mode == "full" else get_total_num_question(session)
     skip = 0 if mode == "full" else (total_question // 100) * 100
 
     if mode == "update" and total_question == -1:
         return []
-
-    session = requests.Session()
-    session.headers.update(HEADERS)
-
     print("  === Connecting to Leetcode question API ===")
     print("  --- Fetching data, please wait. This might take a while... ---")
 
@@ -130,12 +119,12 @@ def fetch_question_information(mode="full"):
             attempt += 1
 
 
-def load_question_information(spark, dbutils):
+def process_rtb_question_information(spark, dbutils, session):
     is_empty = is_empty_data(dbutils, path_quest_infor)
 
     if is_empty:
         print("  # Uploading Full data #")
-        quest_infor = fetch_question_information(mode="full")
+        quest_infor = fetch_question_information(session,mode="full")
         if quest_infor:
             df_quest_infor = spark.createDataFrame(data=quest_infor)
             df_quest_infor.write.format("delta").mode("overwrite").save(path_quest_infor)
@@ -146,7 +135,7 @@ def load_question_information(spark, dbutils):
     else:
         if is_valid_weekend():
             print("  # Uploading Update data #")
-            quest_infor = fetch_question_information(mode="update")
+            quest_infor = fetch_question_information(session,mode="update")
             if quest_infor:
                 merge_data_into_bronze(spark, quest_infor, path_quest_infor, key="questionId")
                 print("  === Question data writing completed ===\n")
