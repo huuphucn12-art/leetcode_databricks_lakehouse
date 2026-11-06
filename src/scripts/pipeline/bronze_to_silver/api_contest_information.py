@@ -61,7 +61,7 @@ def load_contest_infor_data_into_silver(spark, df_update_contest_infor):
     return False
 
 
-def process_bts_contest_infor(spark):
+def process_bts_contest_information(spark):
     print("   --- Extract Contest Information data from Bronze layer ---")
     df_bronze_contest_infor = extract_contest_infor_data_from_bronze(spark)
 
