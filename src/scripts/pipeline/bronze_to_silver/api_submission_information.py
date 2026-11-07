@@ -19,10 +19,10 @@ def extract_sub_infor_data_from_bronze(spark):
     )
     return df
 
-def transform_sub_infor_data_bronze(df_raw):
+def transform_sub_infor_data_bronze(df_bronze_submission):
     win_pre = Window.partitionBy("titleSlug").orderBy("timestamp")
 
-    df_trans_trim =df_raw.withColumn("id", trim(col("id")))\
+    df_trim =df_bronze_submission.withColumn("id", trim(col("id")))\
         .withColumn("lang", trim(col("lang")))\
         .withColumn("memory", trim(col("memory")))\
         .withColumn("runtime", trim(col("runtime")))\
@@ -30,15 +30,15 @@ def transform_sub_infor_data_bronze(df_raw):
         .withColumn("timestamp", trim(col("timestamp")))\
         .withColumn("titleSlug", trim(col("titleSlug")))
 
-    df_trans_cast = df_trans_trim.withColumn("id", col("id").cast("long"))\
+    df_cast = df_trim.withColumn("id", col("id").cast("long"))\
         .withColumn("timestamp", col("timestamp").cast("long"))\
         .withColumn("runtime", when(col("runtime")=="N/A",None).otherwise(split(col("runtime")," ")[0]).cast("integer"))\
         .withColumn("memory", when(col("memory")=="N/A",None).when(col("memory")=="0.0B",0.0).otherwise(split(trim(col("memory"))," ")[0]).cast("double"))
 
-    df_trans_date = df_trans_cast.withColumn("timestamp", from_unixtime(col("timestamp")))\
+    df_date = df_cast.withColumn("timestamp", from_unixtime(col("timestamp")))\
         .withColumn("sub_date", to_date(col("timestamp")))
 
-    df_trans_filter = df_trans_date.withColumn("pre_time", lag("timestamp").over(win_pre))\
+    df_filter = df_date.withColumn("pre_time", lag("timestamp").over(win_pre))\
         .withColumn("pre_status", lag("statusDisplay").over(win_pre))\
         .withColumn(
             "flag",
@@ -50,20 +50,20 @@ def transform_sub_infor_data_bronze(df_raw):
             ).otherwise(0),
         )\
         .where(col("flag") == 0)
-    df_trans_rename = df_trans_filter.withColumnRenamed("id", "sub_id")\
+    df_rename = df_filter.withColumnRenamed("id", "sub_id")\
         .withColumnRenamed("lang", "language")\
         .withColumnRenamed("runtime","runtime_ms")\
         .withColumnRenamed("memory","memory_mb")\
         .withColumnRenamed("titleSlug","question_title_slug")\
         .withColumnRenamed("statusDisplay","status_display")\
         .withColumnRenamed("lang","language")
-    df_trans_final = df_trans_rename.select(
-                "sub_id","question_title_slug",
-                "sub_date","language",
-                "timestamp","status_display",
-                "runtime_ms","memory_mb",
+    df_final = df_rename.select(
+                    "sub_id","question_title_slug",
+                    "sub_date","language",
+                    "timestamp","status_display",
+                    "runtime_ms","memory_mb",
                 )
-    return df_trans_final
+    return df_final
 
 
 def load_sub_infor_data_into_silver(spark, df_trans_submission):
@@ -86,8 +86,7 @@ def load_sub_infor_data_into_silver(spark, df_trans_submission):
             }
         ).execute()
         return True
-    except Exception as e:
-        print(f"Error: {e}")
+    except:
         return False
 
 
@@ -96,16 +95,12 @@ def process_bts_submission_information(spark):
     df_bronze_submission = extract_sub_infor_data_from_bronze(spark)
 
     print("   --- Transform Submission Information data ---")
-    df_update_submission = transform_sub_infor_data_bronze(df_bronze_submission)
+    df_trans_submission = transform_sub_infor_data_bronze(df_bronze_submission)
 
     print("   --- Incremental load Submission Information data into Silver layer ---")
-    is_write = load_sub_infor_data_into_silver(spark, df_update_submission)
+    is_write = load_sub_infor_data_into_silver(spark, df_trans_submission)
 
     if is_write:
-        print(
-            " ===== Successfully load Submission Information data into Silver layer =====\n"
-        )
+        print(" ===== Successfully load Submission Information data into Silver layer =====\n")
     else:
-        print(
-            "       !!! Get error while merging Submission Information data into Silver layer"
-        )
+        print(" !!! Get error while merging Submission Information data into Silver layer")
