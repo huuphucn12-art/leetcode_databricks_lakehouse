@@ -16,6 +16,12 @@ variables:
   leetcode_session: 
     description: Add your leetcode_session in Repository github actions
     default: ""
+  databricks_host:
+    default: ""
+  databricks_http_path:
+    default: ""
+  databricks_token:
+    default: ""
   catalog:
     description: Add a catalog
 

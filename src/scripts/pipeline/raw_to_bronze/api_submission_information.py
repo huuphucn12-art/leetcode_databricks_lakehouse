@@ -62,7 +62,7 @@ def fetch_leetcode_submissions(session, mode="full"):
                     offset += limit
                     time.sleep(1 + random.uniform(0, 2))
                     print(f"      Successfully retrieved {len(submission_data)} submissions")
-
+                    break
                 elif response.status_code == 401:
                     print("Your Leetcode_Cookie is expired or unauthorized !!!")
                     print("Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets....")
