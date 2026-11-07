@@ -18,47 +18,41 @@ def extract_contest_infor_data_from_bronze(spark):
     return df
 
 
-def transform_contest_infor_data_bronze(df):
-    df_cleaned = (
-        df.withColumn("title", trim(col("title")))
-        .withColumn("startTime", from_unixtime(col("startTime")))
-        .withColumn("date", to_date(col("startTime")))
-        .withColumn("titleSlug", trim(col("titleSlug")))
-        .withColumn("questions",transform(col("questions"), 
+def transform_contest_infor_data_bronze(df_bronze_contest_infor):
+    df_trim_cast = df_bronze_contest_infor.withColumn("title", trim(col("title")))\
+                        .withColumn("titleSlug", trim(col("titleSlug")))\
+                        .withColumn("questions",transform(col("questions"), 
                                           lambda x: transform_values(x,lambda k,v: trim(v).cast("integer"))))
-        .withColumnRenamed("titleSlug", "contest_id")
-        .withColumnRenamed("startTime", "start_time")
-        .withColumnRenamed("title", "contest_title")
-    )
-    df_cleaned.select("contest_id","contest_title","date","start_time","questions")
-    return df_cleaned
+    df_date = df_trim_cast.withColumn("startTime", from_unixtime(col("startTime")))\
+                            .withColumn("date", to_date(col("startTime")))
+    df_rename = df_date.withColumnRenamed("titleSlug", "contest_id")\
+                    .withColumnRenamed("startTime", "start_time")\
+                    .withColumnRenamed("title", "contest_title")
+    df_final = df_rename.select("contest_id","contest_title","date","start_time","questions")
+
+    return df_final
 
 
-def load_contest_infor_data_into_silver(spark, df_update_contest_infor):
-    max_retries = 2
-    for i in range(1, max_retries + 1):
-        try:
-            delta_silver_contest_infor = DeltaTable.forPath(
-                spark, path_silver_contest_infor
-            )
-
-            delta_silver_contest_infor.alias("target").merge(
-                source=df_update_contest_infor.alias("source"),
-                condition="target.contest_id = source.contest_id",
-            ).whenNotMatchedInsert(
-                values={
-                    "contest_id": "source.contest_id",
-                    "contest_title": "source.contest_title",
-                    "date": "source.date",
-                    "start_time": "source.start_time",
-                    "questions": "source.questions"
-                }
-            ).execute()
-            return True
-        except Exception as e:
-            print(f"Error: {e}")
-            print(f"Retry Merge data {i}/{max_retries}")
-    return False
+def load_contest_infor_data_into_silver(spark, df_trans_contest_infor):
+    try:
+        delta_silver_contest_infor = DeltaTable.forPath(
+            spark, path_silver_contest_infor
+        )
+        delta_silver_contest_infor.alias("target").merge(
+            source=df_trans_contest_infor.alias("source"),
+            condition="target.contest_id = source.contest_id",
+        ).whenNotMatchedInsert(
+            values={
+                "contest_id": "source.contest_id",
+                "contest_title": "source.contest_title",
+                "date": "source.date",
+                "start_time": "source.start_time",
+                "questions": "source.questions"
+            }
+        ).execute()
+        return True
+    except:
+        return False
 
 
 def process_bts_contest_information(spark):
@@ -66,16 +60,12 @@ def process_bts_contest_information(spark):
     df_bronze_contest_infor = extract_contest_infor_data_from_bronze(spark)
 
     print("   --- Transform Contest Information data ---")
-    df_update_contest_infor = transform_contest_infor_data_bronze(df_bronze_contest_infor)
+    df_trans_contest_infor = transform_contest_infor_data_bronze(df_bronze_contest_infor)
 
     print("   --- Incremental load Contest Information data into Silver layer ---")
-    is_write = load_contest_infor_data_into_silver(spark, df_update_contest_infor)
+    is_write = load_contest_infor_data_into_silver(spark, df_trans_contest_infor)
 
     if is_write:
-        print(
-            " ===== Successfully load Contest Information data into Silver layer =====\n"
-        )
+        print(" ===== Successfully load Contest Information data into Silver layer =====\n")
     else:
-        print(
-            "       !!! Get error while merging Contest Information data into Silver layer"
-        )
+        print(" !!! Get error while merging Contest Information data into Silver layer")
