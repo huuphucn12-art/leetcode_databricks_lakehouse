@@ -7,7 +7,7 @@ on:
 
 
 jobs:
-  run-pipeline-jobs:
+  Leetcode-Pipeline:
     runs-on: ubuntu-latest
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
