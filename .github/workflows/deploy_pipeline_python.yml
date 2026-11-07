@@ -1,8 +1,9 @@
 name: "Python CI/CD Pipeline"
 
 on:
-  workflow_dispatch: # Cho phép nút bấm "Run workflow" thủ công trên GitHub
-
+  workflow_dispatch: 
+  schedule:
+    - cron: '0 0 * * *'
 
 jobs:
   run-pipeline-jobs:
@@ -24,8 +25,8 @@ jobs:
       - name: 3. Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.13.5'
+          python-version: '3.15.2'
       - name: 4. Install Dependencies
         run: uv sync
       - name: 5. Python run pipeline
-        run: uv run python src/scripts/main.py
+        run: uv run python main.py
