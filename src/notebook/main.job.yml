@@ -28,6 +28,13 @@ resources:
           notebook_task:
             notebook_path: ../notebook/pipeline/silver_to_gold.ipynb
             source: WORKSPACE
+            base_parameters: 
+              LEETCODE_CSRF_TOKEN: ${var.leetcode_csrf_token}
+              LEETCODE_SESSION: ${var.leetcode_session}
+              DATABRICKS_HOST: ${var.databricks_host}
+              DATABRICKS_HTTP_PATH: ${var.databricks_http_path}
+              DATABRICKS_TOKEN: ${var.databricks_token}
+
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED
