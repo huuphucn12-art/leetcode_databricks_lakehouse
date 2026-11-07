@@ -19,7 +19,7 @@ def extract_quest_infor_data_from_silver(spark):
 
 
 def aggregate_dim_question_data(df_silver_quest_infor):
-    df_dim_question = df_silver_quest_infor.select(
+    df_final = df_silver_quest_infor.select(
         "question_id",
         "question_frontend_id",
         "question_title",
@@ -27,16 +27,16 @@ def aggregate_dim_question_data(df_silver_quest_infor):
         "category_title",
         "difficulty",
     )
-    return df_dim_question
+    return df_final
 
 
-def load_dim_question_data_into_gold(spark, df_dim_question):
+def load_dim_question_data_into_gold(spark, df_agg_quest_infor):
     try:
         delta_gold_quest_infor = DeltaTable.forPath(spark, path_gold_dim_question)
         (
             delta_gold_quest_infor.alias("target")
             .merge(
-                source=df_dim_question.alias("source"),
+                source=df_agg_quest_infor.alias("source"),
                 condition="target.question_id = source.question_id",
             )
             .whenNotMatchedInsert(
@@ -52,8 +52,7 @@ def load_dim_question_data_into_gold(spark, df_dim_question):
             .execute()
         )
         return True
-    except Exception as e:
-        print(e)
+    except:
         return False
 
 
@@ -62,16 +61,13 @@ def process_stg_question_information(spark):
     df_silver_quest_infor = extract_quest_infor_data_from_silver(spark)
 
     print("   --- Aggregate Question Information data ---")
-    df_update_quest_infor = aggregate_dim_question_data(df_silver_quest_infor)
+    df_agg_quest_infor = aggregate_dim_question_data(df_silver_quest_infor)
 
     print("   --- Full load Question Information data into Gold layer ---")
-    is_write = load_dim_question_data_into_gold(spark, df_update_quest_infor)
+    is_write = load_dim_question_data_into_gold(spark, df_agg_quest_infor)
 
     if is_write:
-        print(
-            " ===== Successfully load Question Information data into Gold layer =====\n"
-        )
+        print(" ===== Successfully load Question Information data into Gold layer =====\n")
     else:
-        print(
-            "       !!! Get error while merging Question Information data into Gold layer"
-        )
+        print(" !!! Get error while merging Question Information data into Gold layer\n")
+
