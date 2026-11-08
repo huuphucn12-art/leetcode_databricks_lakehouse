@@ -2,6 +2,9 @@ resources:
   jobs:
     Leetcode_Pipeline:
       name: Leetcode Pipeline
+      parameters:
+        - name: catalog
+          default: leetdev
       email_notifications:
         on_success:
           - ${workspace.current_user.userName}
