@@ -6,9 +6,7 @@ resources:
         - task_key: define_catalog_schema_volume
           notebook_task:
             notebook_path: ../src/notebook/setup/define_catalog_schema_volume.ipynb
-            source: WORKSPACE
-            base_parameters:
-              catalog: ${var.catalog}
+            source: WORKSPACE             
         - task_key: Condition
           depends_on:
             - task_key: define_catalog_schema_volume
