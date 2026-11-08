@@ -4,7 +4,7 @@ resources:
       name: Leetcode Pipeline
       parameters:
         - name: catalog
-          default: leetdev
+          default: ${var.catalog}
       email_notifications:
         on_success:
           - ${workspace.current_user.userName}
