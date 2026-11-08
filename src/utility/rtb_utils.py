@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from delta.tables import DeltaTable
-
+from pyspark.sql.functions import col
 DAY_SECOND = 86400
 WEEK_SECOND = 604800
 
@@ -31,10 +31,16 @@ def is_valid_second_timestamp(timestamp, mode):
 def merge_data_into_bronze(spark, data: list, path: str, key: str):
     try:
         df = spark.createDataFrame(data=data)
+        val_test = df.select(key).limit(1).collect()[0][0]
+
         delta_bronze_submission = DeltaTable.forPath(spark, path)
-        delta_bronze_submission.alias("target").merge(
-            source=df.alias("source"), condition=f"target.{key} = source.{key}"
-        ).whenNotMatchedInsertAll().execute()
+        df_target = delta_bronze_submission.toDF()
+
+        df_test = df_target.where(col(key)==val_test)
+        if df_test.isEmpty():
+            delta_bronze_submission.alias("target").merge(
+                source=df.alias("source"), condition=f"target.{key} = source.{key}"
+            ).whenNotMatchedInsertAll().execute()
         return True
     except:
         return False
