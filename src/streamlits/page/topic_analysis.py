@@ -257,26 +257,18 @@ def render_topic_analysis_dashboard():
     df_rm_topic = load_runtime_memory_topic_data()
     # Filter
     st.markdown("### 🧩 Topic Analysis Dashboard")
-    st.caption(
-        "In-depth algorithmic proficiency diagnosis and error analysis by knowledge area"
-    )
+    st.caption("In-depth algorithmic proficiency diagnosis and error analysis by knowledge area")
 
     col_yr, col_mo = st.columns([1, 4])
     with col_yr:
-        available_years = sorted(
-            df_gr_topic["activity_year"].unique().tolist(), reverse=True
-        )
-        selected_year = st.selectbox(
-            "📅 Year:", options=available_years, key="selectbox_year_topic_analysis"
-        )
+        available_years = sorted(df_gr_topic["activity_year"].unique().tolist(), reverse=True)
+        selected_year = st.selectbox("📅 Year:", options=available_years, key="selectbox_year_topic_analysis")
 
         df_gr_topic_yr = df_gr_topic[df_gr_topic["activity_year"] == selected_year]
 
     with col_mo:
         available_topics = df_gr_topic_yr["topic_name"].unique().tolist()
-        default_topics = (
-            available_topics[:5] if len(available_topics) >= 5 else available_topics
-        )
+        default_topics = (available_topics[:5] if len(available_topics) >= 5 else available_topics)
 
         selected_topics = st.multiselect(
             "📌 Topics:",
@@ -284,9 +276,7 @@ def render_topic_analysis_dashboard():
             default=default_topics,
             max_selections=6,
         )
-        df_topic_yr_sl = df_gr_topic_yr[
-            df_gr_topic_yr["topic_name"].isin(selected_topics)
-        ]
+        df_topic_yr_sl = df_gr_topic_yr[df_gr_topic_yr["topic_name"].isin(selected_topics)]
         df_rm_topic_sl = df_rm_topic[df_rm_topic["topic_name"].isin(selected_topics)]
 
     if not available_years or not available_topics:
