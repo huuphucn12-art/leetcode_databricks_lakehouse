@@ -37,10 +37,10 @@ jobs:
         uses: databricks/setup-cli@main
 
       - name: 6. Validate connecting to Databricks
-        run: databricks bundle validate -t dev
+        run: databricks bundle validate -t prod
         
       - name: 7. Deploy databricks bundle 
-        run: databricks bundle deploy 
+        run: databricks bundle deploy -t prod
       
       - name: 8. Run pipeline
-        run: databricks bundle run -t dev Leetcode_Pipeline
+        run: databricks bundle run -t prod Leetcode_Pipeline
