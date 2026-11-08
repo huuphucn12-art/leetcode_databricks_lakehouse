@@ -9,7 +9,7 @@ def process_stg_mart_sub_contest(connection):
                         contest_id,
                         contest_title,
                         start_time,
-                        quest.question_id,
+                        quest.questionId as question_id,
                         quest.credit
                     FROM dim_contest
                     LATERAL VIEW EXPLODE_OUTER(questions) as quest
