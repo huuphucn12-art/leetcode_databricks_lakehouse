@@ -1,6 +1,6 @@
 import streamlit as st
-from src.streamlits.scripts import *
-from src.utility import connection
+from src.streamlits.page import *
+from src.utility.streamlit_utils import connection
 
 st.set_page_config(
     page_title="LeetCode Analytics App",

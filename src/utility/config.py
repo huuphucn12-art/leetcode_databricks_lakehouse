@@ -1,6 +1,6 @@
 from datetime import date
 
-CATALOG_NAME = "leetdtb"
+CATALOG_NAME = "leetprod"
 
 BRONZE_SCHEMA = "bronze"
 SILVER_SCHEMA = "silver"
