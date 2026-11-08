@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    workflow_data:
+      name: Workflow Data
+      tasks:
+        - task_key: raw_to_bronze
+          notebook_task:
+            notebook_path: ../src/notebook/pipeline/raw_to_bronze.ipynb
+            source: WORKSPACE
+            base_parameters: 
+              LEETCODE_CSRF_TOKEN: ${var.leetcode_csrf_token}
+              LEETCODE_SESSION: ${var.leetcode_session}
+        - task_key: bronze_to_silver
+          depends_on:
+            - task_key: raw_to_bronze
+          notebook_task:
+            notebook_path: ../src/notebook/pipeline/bronze_to_silver.ipynb
+            source: WORKSPACE
+
+        - task_key: silver_to_gold
+          depends_on:
+            - task_key: bronze_to_silver
+          notebook_task:
+            notebook_path: ../src/notebook/pipeline/silver_to_gold.ipynb
+            source: WORKSPACE
+            base_parameters: 
+              DATABRICKS_HOST: ${var.databricks_host}
+              DATABRICKS_HTTP_PATH: ${var.databricks_http_path}
+              DATABRICKS_TOKEN: ${var.databricks_token}
+
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED

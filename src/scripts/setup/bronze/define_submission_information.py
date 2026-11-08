@@ -1,7 +1,7 @@
 from pyspark.sql.types import StructType, StructField, StringType
 from src.utility.config import BRONZE_DIR
 
-path_submission = f"{BRONZE_DIR}submission"
+path_bronze_submission = f"{BRONZE_DIR}submission"
 
 
 def init_bronze_submission_information(spark):
@@ -18,9 +18,9 @@ def init_bronze_submission_information(spark):
             ]
         )
         df_submission = spark.createDataFrame(data=[], schema=submission_schema)
-        df_submission.write.format("delta").save(path_submission)
+        df_submission.write.format("delta").save(path_bronze_submission)
         spark.sql(
-            f"ALTER TABLE delta.`{path_submission}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+            f"ALTER TABLE delta.`{path_bronze_submission}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
         print("   --- Create bronze submission information successfully ---")
     except Exception as e:

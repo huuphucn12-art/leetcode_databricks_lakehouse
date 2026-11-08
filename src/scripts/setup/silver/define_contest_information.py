@@ -1,20 +1,11 @@
 from src.utility.config import SILVER_DIR
-from pyspark.sql.types import (
-    StructField,
-    StructType,
-    StringType,
-    DateType,
-    ArrayType,
-    MapType,
-    IntegerType
-)
+from pyspark.sql.types import StructField,StructType,StringType,DateType,ArrayType,MapType,IntegerType
 
-path_contest_infor = f"{SILVER_DIR}contest"
+path_silver_contest_infor = f"{SILVER_DIR}contest"
 
 
 def init_silver_contest_information(spark):
     try:
-        # Define schema
         contest_infor_schema = StructType(
             [
                 StructField("contest_id", StringType(), False),
@@ -28,20 +19,14 @@ def init_silver_contest_information(spark):
                 ),
             ]
         )
-
-        # Create Dataframe
         df_silver_contest_infor = spark.createDataFrame(
             data=[], schema=contest_infor_schema
         )
-
-        # Write Dataframe
         df_silver_contest_infor.write.format("delta").mode("overwrite").save(
-            path_contest_infor
+            path_silver_contest_infor
         )
-
-        # Set CDF
         spark.sql(
-            f"ALTER TABLE delta.`{path_contest_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+            f"ALTER TABLE delta.`{path_silver_contest_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
         print("   --- Create silver contest information successfully ---")
     except Exception as e:

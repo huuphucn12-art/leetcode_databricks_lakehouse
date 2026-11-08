@@ -1,7 +1,7 @@
 from pyspark.sql.types import StructType, StructField, StringType, ArrayType, MapType,IntegerType
 from src.utility.config import *
 
-path_dim_contest = f"{GOLD_DIR}dim_contest"
+path_gold_dim_contest = f"{GOLD_DIR}dim_contest"
 
 
 def init_gold_dim_contest(spark):
@@ -19,9 +19,9 @@ def init_gold_dim_contest(spark):
             ]
         )
         dim_contest = spark.createDataFrame(data=[], schema=dim_contest_schema)
-        dim_contest.write.format("delta").mode("overwrite").save(path_dim_contest)
+        dim_contest.write.format("delta").mode("overwrite").save(path_gold_dim_contest)
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_contest AS SELECT * FROM delta.`{path_dim_contest}`"
+            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_contest AS SELECT * FROM delta.`{path_gold_dim_contest}`"
         )
         print("   --- Create dim contest successfully ---")
     except Exception as e:

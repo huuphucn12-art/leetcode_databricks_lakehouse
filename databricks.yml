@@ -2,8 +2,9 @@ bundle:
   name: leetproject
 
 include:
-  - src/notebook/*.job.yml
-
+  - resources/*.job.yml
+  - src/notebook/main.job.yml
+  
 artifacts:
   python_artifact:
     type: whl

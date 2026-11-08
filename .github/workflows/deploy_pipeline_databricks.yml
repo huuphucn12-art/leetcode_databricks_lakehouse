@@ -1,11 +1,13 @@
 name: "Databricks CI/CD Pipeline"
 
 on:
-  workflow_dispatch: # Cho phép nút bấm "Run workflow" thủ công trên GitHub
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
 
 
 jobs:
-  run-pipeline-jobs:
+  Leetcode-Pipeline:
     runs-on: ubuntu-latest
     env:
       DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
@@ -35,13 +37,10 @@ jobs:
         uses: databricks/setup-cli@main
 
       - name: 6. Validate connecting to Databricks
-        run: databricks bundle validate -t dev
+        run: databricks bundle validate -t prod
         
       - name: 7. Deploy databricks bundle 
-        run: databricks bundle deploy 
-
-      # - name: 8. Set up Assests 
-      #   run: databricks bundle run -t dev Setup_Assets
+        run: databricks bundle deploy -t prod
       
-      - name: 9. Run pipeline
-        run: databricks bundle run -t dev Leetcode_Pipline
+      - name: 8. Run pipeline
+        run: databricks bundle run -t prod Leetcode_Pipeline

@@ -1,7 +1,7 @@
 from pyspark.sql.types import StructType,StructField,IntegerType,StringType,ArrayType
 from src.utility.config import *
 
-path_dim_topic = f"{GOLD_DIR}dim_topic"
+path_gold_dim_topic = f"{GOLD_DIR}dim_topic"
 
 
 def init_gold_dim_topic(spark):
@@ -13,9 +13,9 @@ def init_gold_dim_topic(spark):
             ]
         )
         dim_topic = spark.createDataFrame(data=[], schema=dim_topic_schema)
-        dim_topic.write.format("delta").mode("overwrite").save(path_dim_topic)
+        dim_topic.write.format("delta").mode("overwrite").save(path_gold_dim_topic)
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_topic AS SELECT * FROM delta.`{path_dim_topic}`"
+            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_topic AS SELECT * FROM delta.`{path_gold_dim_topic}`"
         )
         print("   --- Create dim topic successfully ---")
     except Exception as e:
