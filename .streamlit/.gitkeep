@@ -1,0 +1,5 @@
+Create secrets.toml file
+
+DATABRICKS_HOST = ""
+DATABRICKS_HTTP_PATH = ""
+DATABRICKS_TOKEN = ""
