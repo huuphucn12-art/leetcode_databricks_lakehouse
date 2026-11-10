@@ -55,9 +55,7 @@
 
 There are two ways to run the data pipeline:
 
-### Option 1: Deploy and run on Databricks with Asset Bundles (recommend)
-![Databricks Jobs](docs\evidence\databricks_jobs_success.png)
-
+### **Option 1**: Deploy and run on Databricks with Asset Bundles (recommend)
 1. In PowerShell, from the project root, load the keys from `.env` into the current process:
 
    ```powershell
@@ -90,8 +88,7 @@ There are two ways to run the data pipeline:
 The bundle defines `leetdev` as the development catalog and `leetprod` as the production catalog. Use `-t dev` instead of `-t prod` for the development target. 
 
 The bundle defines a setup job and a data workflow job; the main pipeline job runs setup before the workflow.
-### Option 2: Run locally with Python
-![Python Scripts](docs\evidence\python_scripts_success.png)
+### **Option 2**: Run locally with Python
 - To run the Python pipeline locally, first configure the `.env` variables above and authenticate with Databricks. Then run in terminal:
 
    ```bash
