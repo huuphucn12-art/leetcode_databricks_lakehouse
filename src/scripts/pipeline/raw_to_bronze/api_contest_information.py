@@ -1,8 +1,7 @@
 import time
-from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-path_bronze_contest = f"{BRONZE_DIR}contest"
+GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
 def get_full_contest_list(session):
@@ -157,12 +156,12 @@ def fetch_contest_data(session,contest_list):
     return contest_data
 
 
-def process_rtb_contest_information(spark, dbutils, session):
+def process_rtb_contest_information(spark, dbutils, session, path):
     print(f"  === Connecting to Leetcode contest ===")
     print("  --- Fetching contest list, please wait... ---")
 
     contest_data = []
-    if is_empty_data(dbutils, path_bronze_contest):
+    if is_empty_data(dbutils, path):
         print("  # Uploading FULL data #")
         contest_list = get_full_contest_list(session)
     else:
@@ -178,7 +177,7 @@ def process_rtb_contest_information(spark, dbutils, session):
     contest_data = fetch_contest_data(session, contest_list)
     if contest_data:
         print(f"  --- Fetch completed: {len(contest_data)} contest_data retrieved ---")
-        if merge_data_into_bronze(spark, contest_data, path_bronze_contest, key="titleSlug"):
+        if merge_data_into_bronze(spark, contest_data, path, key="titleSlug"):
             print("  === Contest data writing completed ===\n")
         else:
             print("!!! Error while merging contest data into bronze\n")

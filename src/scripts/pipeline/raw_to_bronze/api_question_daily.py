@@ -1,9 +1,8 @@
 import time
 from datetime import date
-from src.utility.config import BRONZE_DIR, GRAPHQL_URL, YEARS
 from src.utility.rtb_utils import *
 
-path_bronze_quest_daily = f"{BRONZE_DIR}quest_daily"
+GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
 def get_daily_question_yr_mo(session, year, month):
@@ -115,7 +114,7 @@ def fetch_update_daily_question(session):
 
 def fetch_all_daily_question(session):
     quest_daily_data = []
-    years = set(YEARS)
+    years = set([date.year,date.year-1])
     today = date.today()
     current_year = today.year
     current_month = today.month
@@ -131,11 +130,11 @@ def fetch_all_daily_question(session):
     return quest_daily_data
 
 
-def process_rtb_question_daily(spark, dbutils, session):
+def process_rtb_question_daily(spark, dbutils, session, path):
     print("  === Connecting to Leetcode Daily Challenge Question ===")
     print("  --- Fetching data, please wait... ---")
 
-    if is_empty_data(dbutils, path_bronze_quest_daily):
+    if is_empty_data(dbutils, path):
         print("   # Uploading full daily data #")
         quest_daily_data = fetch_all_daily_question(session)
     else:
@@ -144,7 +143,7 @@ def process_rtb_question_daily(spark, dbutils, session):
 
     if quest_daily_data:
         print(f"  --- Fetch completed: {len(quest_daily_data)} question daily retrieved  ---")
-        if merge_data_into_bronze(spark, quest_daily_data, path_bronze_quest_daily, key="questionId"):
+        if merge_data_into_bronze(spark, quest_daily_data, path, key="questionId"):
             print("  === Daily challenge data writing completed ===\n")
         else:
             print("!!! Error while merging question daily data into bronze\n")
