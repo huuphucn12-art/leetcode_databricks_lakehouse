@@ -1,10 +1,7 @@
-from src.utility.config import SILVER_DIR
 from pyspark.sql.types import StructField,StructType,StringType,DateType,ArrayType,MapType,IntegerType
 
-path_silver_contest_infor = f"{SILVER_DIR}contest"
 
-
-def init_silver_contest_information(spark):
+def init_silver_contest_information(spark, path_silver):
     try:
         contest_infor_schema = StructType(
             [
@@ -23,10 +20,10 @@ def init_silver_contest_information(spark):
             data=[], schema=contest_infor_schema
         )
         df_silver_contest_infor.write.format("delta").mode("overwrite").save(
-            path_silver_contest_infor
+            path_silver
         )
         spark.sql(
-            f"ALTER TABLE delta.`{path_silver_contest_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+            f"ALTER TABLE delta.`{path_silver}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
         print("   --- Create silver contest information successfully ---")
     except Exception as e:

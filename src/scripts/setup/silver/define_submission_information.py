@@ -1,10 +1,7 @@
-from src.utility.config import SILVER_DIR
 from pyspark.sql.types import StructField,StructType,StringType,IntegerType,LongType,DateType,DoubleType
 
-path_silver_sub_infor = f"{SILVER_DIR}submission"
 
-
-def init_silver_submission_information(spark):
+def init_silver_submission_information(spark, path_silver):
     try:
         sub_infor_schema = StructType(
             [
@@ -19,9 +16,9 @@ def init_silver_submission_information(spark):
             ]
         )
         df_silver_sub_infor = spark.createDataFrame(data=[], schema=sub_infor_schema)
-        df_silver_sub_infor.write.format("delta").mode("overwrite").save(path_silver_sub_infor)
+        df_silver_sub_infor.write.format("delta").mode("overwrite").save(path_silver)
         spark.sql(
-            f"ALTER TABLE delta.`{path_silver_sub_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+            f"ALTER TABLE delta.`{path_silver}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
         print("   --- Create silver submission information successfully ---")
     except Exception as e:

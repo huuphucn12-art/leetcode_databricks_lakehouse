@@ -1,10 +1,7 @@
-from src.utility.config import SILVER_DIR
 from pyspark.sql.types import StructField,StructType,IntegerType,DateType,LongType
 
-path_silver_quest_daily = f"{SILVER_DIR}quest_daily"
 
-
-def init_silver_question_daily(spark):
+def init_silver_question_daily(spark, path_silver):
     try:
         quest_daily_schema = StructType(
             [
@@ -18,9 +15,9 @@ def init_silver_question_daily(spark):
         )
         df_silver_quest_daily.write.format("delta").partitionBy("year").mode(
             "overwrite"
-        ).save(path_silver_quest_daily)
+        ).save(path_silver)
         spark.sql(
-            f"ALTER TABLE delta.`{path_silver_quest_daily}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+            f"ALTER TABLE delta.`{path_silver}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
         print("   --- Create silver question daily successfully ---")
     except Exception as e:
