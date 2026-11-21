@@ -3,29 +3,14 @@ bundle:
 
 include:
   - resources/*.job.yml
-  - src/notebook/main.job.yml
-  
 artifacts:
   python_artifact:
     type: whl
     build: uv build --wheel
 
 variables:
-  leetcode_csrf_token:
-    description: Add your leetcode_csrftoken in Repository github actions
-    default: ""
-  leetcode_session: 
-    description: Add your leetcode_session in Repository github actions
-    default: ""
-  databricks_host:
-    default: ""
-  databricks_http_path:
-    default: ""
-  databricks_token:
-    default: ""
   catalog:
     description: Add a catalog
-
 
 targets:
   dev:
