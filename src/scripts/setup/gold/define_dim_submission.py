@@ -1,10 +1,7 @@
 from pyspark.sql.types import StructType,StructField,LongType,IntegerType,DateType,StringType,DoubleType
-from src.utility.config import *
-
-path_gold_dim_submission = f"{GOLD_DIR}dim_submission"
 
 
-def init_gold_dim_submission(spark):
+def init_gold_dim_submission(spark, path_gold, catalog_name, gold_schema):
     try:
         dim_submission_schema = StructType(
             [
@@ -19,9 +16,9 @@ def init_gold_dim_submission(spark):
             ]
         )
         dim_submission = spark.createDataFrame(data=[], schema=dim_submission_schema)
-        dim_submission.write.format("delta").save(path_gold_dim_submission)
+        dim_submission.write.format("delta").save(path_gold)
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_submission AS SELECT * FROM delta.`{path_gold_dim_submission}`"
+            f"CREATE OR REPLACE VIEW {catalog_name}.{gold_schema}.dim_submission AS SELECT * FROM delta.`{path_gold}`"
         )
         print("   --- Create dim submission successfully ---")
     except Exception as e:
