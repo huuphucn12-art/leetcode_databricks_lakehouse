@@ -1,15 +1,25 @@
 resources:
   jobs:
-    workflow_data:
-      name: Workflow Data
+    pipeline:
+      name: Leetcode Pipeline
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"
+        timezone_id: "Asia/Ho_Chi_Minh"   
+        pause_status: UNPAUSED
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      email_notifications:
+        on_success:
+          - ${workspace.current_user.userName}
+        on_failure:
+          - ${workspace.current_user.userName}
       tasks:
         - task_key: raw_to_bronze
           notebook_task:
             notebook_path: ../src/notebook/pipeline/raw_to_bronze.ipynb
             source: WORKSPACE
-            base_parameters: 
-              LEETCODE_CSRF_TOKEN: ${var.leetcode_csrf_token}
-              LEETCODE_SESSION: ${var.leetcode_session}
+
         - task_key: bronze_to_silver
           depends_on:
             - task_key: raw_to_bronze
@@ -23,10 +33,6 @@ resources:
           notebook_task:
             notebook_path: ../src/notebook/pipeline/silver_to_gold.ipynb
             source: WORKSPACE
-            base_parameters: 
-              DATABRICKS_HOST: ${var.databricks_host}
-              DATABRICKS_HTTP_PATH: ${var.databricks_http_path}
-              DATABRICKS_TOKEN: ${var.databricks_token}
 
       queue:
         enabled: true

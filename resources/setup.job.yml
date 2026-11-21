@@ -1,7 +1,15 @@
 resources:
   jobs:
-    setup_assets:
+    setup:
       name: Setup Assets
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+      email_notifications:
+        on_success:
+          - ${workspace.current_user.userName}
+        on_failure:
+          - ${workspace.current_user.userName}
       tasks:
         - task_key: define_catalog_schema_volume
           notebook_task:
