@@ -1,20 +1,16 @@
 from pyspark.sql.functions import col, trim, when
 from delta.tables import DeltaTable
-from src.utility.config import BRONZE_DIR,SILVER_DIR
-
-path_bronze_quest_infor = f"{BRONZE_DIR}quest_infor"
-path_silver_quest_infor = f"{SILVER_DIR}quest_infor"
 
 
-def extract_quest_infor_data_from_bronze(spark):
-    delta_quest_infor = DeltaTable.forPath(spark, path_bronze_quest_infor)
+def extract_quest_infor_data_from_bronze(spark, path_bronze):
+    delta_quest_infor = DeltaTable.forPath(spark, path_bronze)
     version_latest = delta_quest_infor.history(1).select("version").collect()[0][0]
     
     df = (
         spark.read.format("delta")
         .option("readChangeFeed", "true")
         .option("startingVersion", version_latest)
-        .load(path_bronze_quest_infor)
+        .load(path_bronze)
     )
     return df
 
@@ -42,9 +38,9 @@ def transform_quest_infor_data_bronze(df_bronze_quest_infor):
     
     return df_final 
 
-def load_quest_infor_data_into_silver(spark,df_trans_quest_infor):
+def load_quest_infor_data_into_silver(spark,df_trans_quest_infor, path_silver):
     try:
-        delta_silver_quest_infor = DeltaTable.forPath(spark, path_silver_quest_infor)
+        delta_silver_quest_infor = DeltaTable.forPath(spark, path_silver)
         (
             delta_silver_quest_infor.alias("target").merge(
                 source=df_trans_quest_infor.alias("source"), 
@@ -67,15 +63,15 @@ def load_quest_infor_data_into_silver(spark,df_trans_quest_infor):
         return False
 
 
-def process_bts_question_information(spark):
+def process_bts_question_information(spark,path_bronze, path_silver):
     print("  --- Extract Question Information data from Bronze layer ---")
-    df_bronze_quest_infor = extract_quest_infor_data_from_bronze(spark)
+    df_bronze_quest_infor = extract_quest_infor_data_from_bronze(spark, path_bronze)
 
     print("  --- Transform Question Information data ---")
     df_trans_quest_infor = transform_quest_infor_data_bronze(df_bronze_quest_infor)
 
     print("  --- Incremental load Question Information data into Silver layer ---")
-    is_write = load_quest_infor_data_into_silver(spark,df_trans_quest_infor)
+    is_write = load_quest_infor_data_into_silver(spark,df_trans_quest_infor,path_silver)
     if is_write:
         print(" ===== Successfully load Question Information data into Silver layer =====\n")
     else:
