@@ -1,21 +1,10 @@
-import os
 import time
 import random
-from dotenv import load_dotenv, find_dotenv
-from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-load_dotenv(find_dotenv(), override=True)
-LEETCODE_SESSION = os.getenv("LEETCODE_SESSION")
-CSRF_TOKEN = os.getenv("LEETCODE_CSRF_TOKEN")
-
-path_bronze_submission = f"{BRONZE_DIR}submission"
-
+GRAPHQL_URL = "https://leetcode.com/graphql"
 
 def fetch_leetcode_submissions(session, mode="full"):
-    session.cookies.set("LEETCODE_SESSION", LEETCODE_SESSION, domain="leetcode.com")
-    session.cookies.set("csrftoken", CSRF_TOKEN, domain="leetcode.com")
-
     query = """
         query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
             submissionList(offset: $offset, limit: $limit, lastKey: $lastKey) {
@@ -61,18 +50,26 @@ def fetch_leetcode_submissions(session, mode="full"):
 
                     offset += limit
                     time.sleep(1 + random.uniform(0, 2))
-                    print(f"      Successfully retrieved {len(submission_data)} submissions")
+                    print(
+                        f"      Successfully retrieved {len(submission_data)} submissions"
+                    )
                     break
                 elif response.status_code == 401:
                     print("Your Leetcode_Cookie is expired or unauthorized !!!")
-                    print("Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets....")
+                    print(
+                        "Please update CSRFTOKEN, LEETCODE_SESSION in Repository secrets...."
+                    )
                     return []
 
                 elif response.status_code == 429:
                     if attempt == max_retries:
-                        print(f"!!! Rate limit while fetching {offset} submissions , please try again.")
+                        print(
+                            f"!!! Rate limit while fetching {offset} submissions , please try again."
+                        )
                         return []
-                    print(f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}")
+                    print(
+                        f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}"
+                    )
                     time.sleep(2)
 
                 else:
@@ -85,12 +82,12 @@ def fetch_leetcode_submissions(session, mode="full"):
                 return []
 
 
-def process_rtb_submission_information(spark, dbutils, session):
+def process_rtb_submission_information(spark, dbutils, session, path):
     print(f"  === Connecting to Leetcode User Submission ===")
     print("  --- Fetching data, please wait... ---")
 
     submission_data = []
-    if is_empty_data(dbutils, path_bronze_submission):
+    if is_empty_data(dbutils, path):
         print("  # Uploading full data #")
         submission_data = fetch_leetcode_submissions(session, mode="full")
     else:
@@ -98,8 +95,10 @@ def process_rtb_submission_information(spark, dbutils, session):
         submission_data = fetch_leetcode_submissions(session, mode="update")
 
     if submission_data:
-        print(f"  --- Fetch completed: {len(submission_data)} submissions retrieved ---")
-        if merge_data_into_bronze(spark, submission_data, path_bronze_submission, key="id"):
+        print(
+            f"  --- Fetch completed: {len(submission_data)} submissions retrieved ---"
+        )
+        if merge_data_into_bronze(spark, submission_data, path, key="id"):
             print("  === Submission data writing completed ===\n")
         else:
             print("!!! Error while merging submission data into bronze\n")

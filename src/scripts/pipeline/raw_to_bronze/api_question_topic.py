@@ -1,8 +1,7 @@
 import time
-from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-path_bronze_quest_topic = f"{BRONZE_DIR}quest_topic"
+GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
 def fetch_question_topic(session):
@@ -46,16 +45,22 @@ def fetch_question_topic(session):
                     if questions:
                         quest_topic_data.extend(questions)
                         skip += limit
-                        print(f"      Successfully retrieved {len(quest_topic_data)} questions topic")
+                        print(
+                            f"      Successfully retrieved {len(quest_topic_data)} questions topic"
+                        )
                         break
                     else:
                         return quest_topic_data
 
                 elif response.status_code == 429:
                     if attempt == max_retries:
-                        print(f"!!! Rate limit while fetching {skip} questions_topic , please try again.")
+                        print(
+                            f"!!! Rate limit while fetching {skip} questions_topic , please try again."
+                        )
                         return []
-                    print(f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}")
+                    print(
+                        f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}"
+                    )
                     time.sleep(2)
                 else:
                     print(f"API connection error: Code {response.status_code}")
@@ -67,18 +72,20 @@ def fetch_question_topic(session):
                 return []
 
 
-def process_rtb_question_topic(spark, dbutils, session):
+def process_rtb_question_topic(spark, dbutils, session, path):
     print("  === Connecting to Leetcode question API ===")
     print("  --- Fetching data, please wait ---")
 
-    if is_empty_data(dbutils, path_bronze_quest_topic) or is_valid_weekend():
+    if is_empty_data(dbutils, path) or is_valid_weekend():
         quest_topic_data = fetch_question_topic(session)
 
         if quest_topic_data:
-            print(f"  --- Fetch completed: {len(quest_topic_data)} quest_infor retrieved ---")
+            print(
+                f"  --- Fetch completed: {len(quest_topic_data)} quest_infor retrieved ---"
+            )
             try:
                 df_quest_topic = spark.createDataFrame(data=quest_topic_data)
-                df_quest_topic.write.format("delta").mode("overwrite").save(path_bronze_quest_topic)
+                df_quest_topic.write.format("delta").mode("overwrite").save(path)
                 print("  === Question topic data writing completed ===\n")
             except:
                 print("!!! Error while writing question topic data into bronze\n")

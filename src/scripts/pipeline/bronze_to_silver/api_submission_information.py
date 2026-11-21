@@ -1,21 +1,17 @@
 from pyspark.sql.functions import col,trim,from_unixtime,to_date,lag,unix_timestamp,when, split,cast
 from pyspark.sql import Window
 from delta.tables import DeltaTable
-from src.utility.config import BRONZE_DIR,SILVER_DIR
-
-path_bronze_submission = f"{BRONZE_DIR}submission"
-path_silver_submission = f"{SILVER_DIR}submission"
 
 
-def extract_sub_infor_data_from_bronze(spark):
-    delta_submission = DeltaTable.forPath(spark, path_bronze_submission)
+def extract_sub_infor_data_from_bronze(spark,path_bronze):
+    delta_submission = DeltaTable.forPath(spark, path_bronze)
     version_latest = delta_submission.history(1).select("version").collect()[0][0]
 
     df = (
         spark.read.format("delta")
         .option("readChangeFeed", "true")
         .option("startingVersion", version_latest)
-        .load(path_bronze_submission)
+        .load(path_bronze)
     )
     return df
 
@@ -66,9 +62,9 @@ def transform_sub_infor_data_bronze(df_bronze_submission):
     return df_final
 
 
-def load_sub_infor_data_into_silver(spark, df_trans_submission):
+def load_sub_infor_data_into_silver(spark, df_trans_submission, path_silver):
     try:
-        delta_silver_submission = DeltaTable.forPath(spark, path_silver_submission)
+        delta_silver_submission = DeltaTable.forPath(spark, path_silver)
 
         delta_silver_submission.alias("target").merge(
             source=df_trans_submission.alias("source"),
@@ -90,15 +86,15 @@ def load_sub_infor_data_into_silver(spark, df_trans_submission):
         return False
 
 
-def process_bts_submission_information(spark):
+def process_bts_submission_information(spark, path_bronze, path_silver):
     print("   --- Extract Submission Information data from Bronze layer ---")
-    df_bronze_submission = extract_sub_infor_data_from_bronze(spark)
+    df_bronze_submission = extract_sub_infor_data_from_bronze(spark,path_bronze)
 
     print("   --- Transform Submission Information data ---")
     df_trans_submission = transform_sub_infor_data_bronze(df_bronze_submission)
 
     print("   --- Incremental load Submission Information data into Silver layer ---")
-    is_write = load_sub_infor_data_into_silver(spark, df_trans_submission)
+    is_write = load_sub_infor_data_into_silver(spark, df_trans_submission, path_silver)
 
     if is_write:
         print(" ===== Successfully load Submission Information data into Silver layer =====\n")

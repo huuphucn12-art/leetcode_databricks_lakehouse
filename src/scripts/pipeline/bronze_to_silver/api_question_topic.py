@@ -1,11 +1,7 @@
 from pyspark.sql.functions import col, trim, transform
-from src.utility.config import BRONZE_DIR,SILVER_DIR
 
-path_bronze_quest_topic = f"{BRONZE_DIR}quest_topic"
-path_silver_quest_topic = f"{SILVER_DIR}quest_topic"
-
-def extract_quest_topic_data_from_bronze(spark):
-    df = spark.read.format("delta").load(path_bronze_quest_topic)
+def extract_quest_topic_data_from_bronze(spark,path_bronze):
+    df = spark.read.format("delta").load(path_bronze)
     return df
 
 def transform_quest_topic_data_bronze(df_bronze_quest_topic):
@@ -19,23 +15,23 @@ def transform_quest_topic_data_bronze(df_bronze_quest_topic):
     
     return df_final
 
-def load_quest_topic_data_into_silver(df_trans_quest_topic):
+def load_quest_topic_data_into_silver(df_trans_quest_topic,path_silver):
     try:
-        df_trans_quest_topic.write.format("delta").mode("overwrite").save(path_silver_quest_topic)
+        df_trans_quest_topic.write.format("delta").mode("overwrite").save(path_silver)
         return True
     except:
         return False
 
 
-def process_bts_question_topic(spark):
+def process_bts_question_topic(spark, path_bronze, path_silver):
     print("   --- Extract Question Topic data from Bronze layer ---")
-    df_bronze_quest_topic = extract_quest_topic_data_from_bronze(spark)
+    df_bronze_quest_topic = extract_quest_topic_data_from_bronze(spark,path_bronze)
 
     print("   --- Transform Question Topic data ---")
     df_trans_quest_topic = transform_quest_topic_data_bronze(df_bronze_quest_topic)
 
     print("   --- Full load Question Topic data into Silver layer ---")
-    is_write = load_quest_topic_data_into_silver(df_trans_quest_topic)
+    is_write = load_quest_topic_data_into_silver(df_trans_quest_topic,path_silver)
     
     if is_write:
         print(" ===== Successfully load Question Topic data into Silver layer =====\n")

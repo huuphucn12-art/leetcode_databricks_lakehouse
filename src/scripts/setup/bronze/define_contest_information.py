@@ -1,10 +1,7 @@
 from pyspark.sql.types import StructType,StructField,StringType,LongType,ArrayType,MapType
-from src.utility.config import BRONZE_DIR
-
-path_bronze_contest = f"{BRONZE_DIR}contest"
 
 
-def init_bronze_contest_information(spark):
+def init_bronze_contest_information(spark, path_bronze):
     try:
         contest_schema = StructType(
             [
@@ -19,9 +16,9 @@ def init_bronze_contest_information(spark):
             ]
         )
         df_contest = spark.createDataFrame(data=[], schema=contest_schema)
-        df_contest.write.format("delta").save(path_bronze_contest)
+        df_contest.write.format("delta").save(path_bronze)
         spark.sql(
-            f"ALTER TABLE delta.`{path_bronze_contest}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+            f"ALTER TABLE delta.`{path_bronze}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
         print("   --- Create bronze contest information successfully ---")
     except Exception as e:

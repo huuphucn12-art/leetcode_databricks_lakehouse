@@ -1,19 +1,15 @@
-from src.utility.config import SILVER_DIR,GOLD_DIR
 from delta.tables import DeltaTable
 
-path_silver_quest_infor = f"{SILVER_DIR}quest_infor"
-path_gold_dim_question = f"{GOLD_DIR}dim_question"
 
-
-def extract_quest_infor_data_from_silver(spark):
-    delta_quest_infor = DeltaTable.forPath(spark, path_silver_quest_infor)
+def extract_quest_infor_data_from_silver(spark, path_silver):
+    delta_quest_infor = DeltaTable.forPath(spark, path_silver)
     version_latest = delta_quest_infor.history(1).select("version").collect()[0][0]
 
     df = (
         spark.read.format("delta")
         .option("readChangeFeed", "true")
         .option("startingVersion", version_latest)
-        .load(path_silver_quest_infor)
+        .load(path_silver)
     )
     return df
 
@@ -30,9 +26,9 @@ def aggregate_dim_question_data(df_silver_quest_infor):
     return df_final
 
 
-def load_dim_question_data_into_gold(spark, df_agg_quest_infor):
+def load_dim_question_data_into_gold(spark, df_agg_quest_infor, path_gold):
     try:
-        delta_gold_quest_infor = DeltaTable.forPath(spark, path_gold_dim_question)
+        delta_gold_quest_infor = DeltaTable.forPath(spark, path_gold)
         (
             delta_gold_quest_infor.alias("target")
             .merge(
@@ -56,15 +52,15 @@ def load_dim_question_data_into_gold(spark, df_agg_quest_infor):
         return False
 
 
-def process_stg_question_information(spark):
+def process_stg_question_information(spark, path_silver, path_gold):
     print("   --- Extract Question Information data from Silver layer ---")
-    df_silver_quest_infor = extract_quest_infor_data_from_silver(spark)
+    df_silver_quest_infor = extract_quest_infor_data_from_silver(spark, path_silver)
 
     print("   --- Aggregate Question Information data ---")
     df_agg_quest_infor = aggregate_dim_question_data(df_silver_quest_infor)
 
     print("   --- Full load Question Information data into Gold layer ---")
-    is_write = load_dim_question_data_into_gold(spark, df_agg_quest_infor)
+    is_write = load_dim_question_data_into_gold(spark, df_agg_quest_infor, path_gold)
 
     if is_write:
         print(" ===== Successfully load Question Information data into Gold layer =====\n")

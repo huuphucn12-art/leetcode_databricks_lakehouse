@@ -1,10 +1,7 @@
-from src.utility.config import SILVER_DIR
 from pyspark.sql.types import StructField, StructType, StringType, IntegerType
 
-path_silver_quest_infor = f"{SILVER_DIR}quest_infor"
 
-
-def init_silver_question_information(spark):
+def init_silver_question_information(spark, path_silver):
     try:
         quest_infor_schema = StructType(
             [
@@ -20,10 +17,10 @@ def init_silver_question_information(spark):
             data=[], schema=quest_infor_schema
         )
         df_silver_quest_infor.write.format("delta").mode("overwrite").save(
-            path_silver_quest_infor
+            path_silver
         )
         spark.sql(
-            f"ALTER TABLE delta.`{path_silver_quest_infor}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+            f"ALTER TABLE delta.`{path_silver}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
         )
         print("   --- Create silver question information successfully ---")
     except Exception as e:

@@ -1,10 +1,7 @@
 from pyspark.sql.types import StructType,StructField,IntegerType,DateType
-from src.utility.config import *
-
-path_gold_dim_daily = f"{GOLD_DIR}dim_daily"
 
 
-def init_gold_dim_daily(spark):
+def init_gold_dim_daily(spark, path_gold, catalog_name, gold_schema):
     try:
         dim_daily_schema = StructType(
             [
@@ -13,9 +10,9 @@ def init_gold_dim_daily(spark):
             ]
         )
         dim_daily = spark.createDataFrame(data=[], schema=dim_daily_schema)
-        dim_daily.write.format("delta").mode("overwrite").save(path_gold_dim_daily)
+        dim_daily.write.format("delta").mode("overwrite").save(path_gold)
         spark.sql(
-            f"CREATE OR REPLACE VIEW {CATALOG_NAME}.{GOLD_SCHEMA}.dim_daily AS SELECT * FROM delta.`{path_gold_dim_daily}`"
+            f"CREATE OR REPLACE VIEW {catalog_name}.{gold_schema}.dim_daily AS SELECT * FROM delta.`{path_gold}`"
         )
         print("   --- Create dim daily successfully ---")
     except Exception as e:

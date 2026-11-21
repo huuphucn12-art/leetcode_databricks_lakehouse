@@ -1,8 +1,7 @@
 import time
-from src.utility.config import BRONZE_DIR, GRAPHQL_URL
 from src.utility.rtb_utils import *
 
-path_bronze_quest_infor = f"{BRONZE_DIR}quest_infor"
+GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
 def get_total_num_question(session):
@@ -125,12 +124,12 @@ def fetch_question_information(session, mode="full"):
                 return []
 
 
-def process_rtb_question_information(spark, dbutils, session):
+def process_rtb_question_information(spark, dbutils, session, path):
     print("  === Connecting to Leetcode question API ===")
     print("  --- Fetching data, please wait ---")
 
     quest_infor_data = []
-    if is_empty_data(dbutils, path_bronze_quest_infor):
+    if is_empty_data(dbutils, path):
         print("   # Uploading Full data #")
         quest_infor_data = fetch_question_information(session, mode="full")
     else:
@@ -143,7 +142,7 @@ def process_rtb_question_information(spark, dbutils, session):
 
     if quest_infor_data:
         print(f"  --- Fetch completed: {len(quest_infor_data)} quest_infor retrieved ---")
-        if merge_data_into_bronze(spark, quest_infor_data, path_bronze_quest_infor, key="questionId"):
+        if merge_data_into_bronze(spark, quest_infor_data, path, key="questionId"):
             print("  === Question data writing completed ===\n")
         else:
             print("!!! Error while merging question information data into bronze\n")

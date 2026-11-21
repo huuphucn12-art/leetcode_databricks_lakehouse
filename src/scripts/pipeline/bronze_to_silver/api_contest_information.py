@@ -1,19 +1,15 @@
 from pyspark.sql.functions import col, trim, from_unixtime, to_date, transform, transform_values
 from delta.tables import DeltaTable
-from src.utility.config import BRONZE_DIR,SILVER_DIR
-
-path_bronze_contest_infor = f"{BRONZE_DIR}contest"
-path_silver_contest_infor = f"{SILVER_DIR}contest"
 
 
-def extract_contest_infor_data_from_bronze(spark):
-    delta_contest_infor = DeltaTable.forPath(spark, path_bronze_contest_infor)
+def extract_contest_infor_data_from_bronze(spark, path_bronze):
+    delta_contest_infor = DeltaTable.forPath(spark, path_bronze)
     version_latest = delta_contest_infor.history(1).select("version").collect()[0][0]
     df = (
         spark.read.format("delta")
         .option("readChangeFeed", "true")
         .option("startingVersion", version_latest)
-        .load(path_bronze_contest_infor)
+        .load(path_bronze)
     )
     return df
 
@@ -33,10 +29,10 @@ def transform_contest_infor_data_bronze(df_bronze_contest_infor):
     return df_final
 
 
-def load_contest_infor_data_into_silver(spark, df_trans_contest_infor):
+def load_contest_infor_data_into_silver(spark, df_trans_contest_infor,path_silver):
     try:
         delta_silver_contest_infor = DeltaTable.forPath(
-            spark, path_silver_contest_infor
+            spark, path_silver
         )
         delta_silver_contest_infor.alias("target").merge(
             source=df_trans_contest_infor.alias("source"),
@@ -55,15 +51,15 @@ def load_contest_infor_data_into_silver(spark, df_trans_contest_infor):
         return False
 
 
-def process_bts_contest_information(spark):
+def process_bts_contest_information(spark, path_bronze, path_silver):
     print("   --- Extract Contest Information data from Bronze layer ---")
-    df_bronze_contest_infor = extract_contest_infor_data_from_bronze(spark)
+    df_bronze_contest_infor = extract_contest_infor_data_from_bronze(spark,path_bronze)
 
     print("   --- Transform Contest Information data ---")
     df_trans_contest_infor = transform_contest_infor_data_bronze(df_bronze_contest_infor)
 
     print("   --- Incremental load Contest Information data into Silver layer ---")
-    is_write = load_contest_infor_data_into_silver(spark, df_trans_contest_infor)
+    is_write = load_contest_infor_data_into_silver(spark, df_trans_contest_infor,path_silver)
 
     if is_write:
         print(" ===== Successfully load Contest Information data into Silver layer =====\n")

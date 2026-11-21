@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 from delta.tables import DeltaTable
 from pyspark.sql.functions import col
+
+YEARS = [datetime.today().year,datetime.today().year-1]
 DAY_SECOND = 86400
 WEEK_SECOND = 604800
 

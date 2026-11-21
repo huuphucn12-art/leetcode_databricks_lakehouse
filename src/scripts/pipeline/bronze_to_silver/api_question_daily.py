@@ -1,20 +1,16 @@
 from pyspark.sql.functions import col, trim
 from delta.tables import DeltaTable
-from src.utility.config import BRONZE_DIR,SILVER_DIR
-
-path_bronze_quest_daily = f"{BRONZE_DIR}quest_daily"
-path_silver_quest_daily = f"{SILVER_DIR}quest_daily"
 
 
-def extract_quest_daily_data_from_bronze(spark):
-    delta_quest_daily = DeltaTable.forPath(spark, path_bronze_quest_daily)
+def extract_quest_daily_data_from_bronze(spark, path_bronze):
+    delta_quest_daily = DeltaTable.forPath(spark, path_bronze)
     version_latest = delta_quest_daily.history(1).select("version").collect()[0][0]
     
     df = (
         spark.read.format("delta")
         .option("readChangeFeed", "true")
         .option("startingVersion", version_latest)
-        .load(path_bronze_quest_daily)
+        .load(path_bronze)
     )
     return df
 
@@ -28,9 +24,9 @@ def transform_quest_daily_data_bronze(df_bronze_quest_daily):
     return df_final
 
 
-def load_quest_daily_data_into_silver(spark, df_trans_quest_daily):
+def load_quest_daily_data_into_silver(spark, df_trans_quest_daily,path_silver):
     try:
-        delta_silver_quest_daily = DeltaTable.forPath(spark, path_silver_quest_daily)
+        delta_silver_quest_daily = DeltaTable.forPath(spark, path_silver)
         (
             delta_silver_quest_daily.alias("target").merge(
                 source=df_trans_quest_daily.alias("source"), 
@@ -49,15 +45,15 @@ def load_quest_daily_data_into_silver(spark, df_trans_quest_daily):
     except:
         return False
 
-def process_bts_question_daily(spark):
+def process_bts_question_daily(spark, path_bronze,path_silver):
     print("   --- Extract Question Daily data from Bronze layer ---")
-    df_bronze_quest_daily = extract_quest_daily_data_from_bronze(spark)
+    df_bronze_quest_daily = extract_quest_daily_data_from_bronze(spark,path_bronze)
 
     print("   --- Transform Question Daily data ---")
     df_trans_quest_daily = transform_quest_daily_data_bronze(df_bronze_quest_daily)
 
     print("   --- Incremental load Question Daily data into Silver layer ---")
-    is_write = load_quest_daily_data_into_silver(spark, df_trans_quest_daily)
+    is_write = load_quest_daily_data_into_silver(spark, df_trans_quest_daily,path_silver)
     
     if is_write:
         print(" ===== Successfully Load Question Daily data into Silver layer =====\n")
