@@ -1,18 +1,14 @@
 from delta.tables import DeltaTable
-from src.utility.config import SILVER_DIR,GOLD_DIR
 
-path_silver_submission = f"{SILVER_DIR}submission"
-path_gold_dim_submission = f"{GOLD_DIR}dim_submission"
-path_gold_dim_question = f"{GOLD_DIR}dim_question"
 
-def extract_submission_data_silver(spark):
-    delta_sub = DeltaTable.forPath(spark,path_silver_submission)
+def extract_submission_data_silver(spark, path_silver, path_gold_question):
+    delta_sub = DeltaTable.forPath(spark, path_silver)
     latest_version = delta_sub.history().select("version").collect()[0][0]
     df_silver_submission = spark.read.format("delta")\
                     .option("readChangeFeed","true")\
                     .option("startingVersion",latest_version)\
-                    .load(path_silver_submission)
-    df_dim_question = spark.read.format("delta").load(path_gold_dim_question)
+                    .load(path_silver)
+    df_dim_question = spark.read.format("delta").load(path_gold_question)
 
     return df_silver_submission,df_dim_question
 
@@ -25,9 +21,9 @@ def aggregate_dim_submission_data(df_silver_submission,df_dim_question):
 
     return df_final
 
-def load_dim_submission_data_into_gold(spark,df_agg_submission):
+def load_dim_submission_data_into_gold(spark, df_agg_submission, path_gold):
     try:
-        df_gold_submission = DeltaTable.forPath(spark,path_gold_dim_submission)
+        df_gold_submission = DeltaTable.forPath(spark, path_gold)
 
         df_gold_submission.alias("target").merge(
             source = df_agg_submission.alias("source"),
@@ -48,15 +44,17 @@ def load_dim_submission_data_into_gold(spark,df_agg_submission):
     except:
         return False
 
-def process_stg_submission_information(spark):
+def process_stg_submission_information(spark, path_silver, path_gold, path_gold_question):
     print("   --- Extract Submission Information data from Silver layer ---")
-    df_silver_submission, df_dim_question = extract_submission_data_silver(spark)
+    df_silver_submission, df_dim_question = extract_submission_data_silver(
+        spark, path_silver, path_gold_question
+    )
 
     print("   --- Aggregate Submission Information data ---")
     df_agg_submission = aggregate_dim_submission_data(df_silver_submission, df_dim_question)
 
     print("   --- Incremental load Submission Information data into Gold layer ---")
-    is_write = load_dim_submission_data_into_gold(spark, df_agg_submission)
+    is_write = load_dim_submission_data_into_gold(spark, df_agg_submission, path_gold)
 
     if is_write:
         print(" ===== Successfully load Submission Information data into Gold layer =====\n")
