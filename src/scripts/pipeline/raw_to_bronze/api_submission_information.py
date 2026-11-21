@@ -1,20 +1,10 @@
 import time
 import random
 from src.utility.rtb_utils import *
-from databricks.sdk.runtime import dbutils
-
-dbutils.widgets.text("LEETCODE_SESSION", "")
-dbutils.widgets.text("LEETCODE_CSRF_TOKEN", "")
-
-LEETCODE_SESSION = dbutils.widgets.get("LEETCODE_SESSION")
-CSRF_TOKEN = dbutils.widgets.get("LEETCODE_CSRF_TOKEN")
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
 def fetch_leetcode_submissions(session, mode="full"):
-    session.cookies.set("LEETCODE_SESSION", LEETCODE_SESSION, domain="leetcode.com")
-    session.cookies.set("csrftoken", CSRF_TOKEN, domain="leetcode.com")
-
     query = """
         query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
             submissionList(offset: $offset, limit: $limit, lastKey: $lastKey) {

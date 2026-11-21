@@ -58,7 +58,6 @@ def get_daily_question_yr_mo(session, year, month):
             return []
 
 
-
 def fetch_update_daily_question(session):
     query = """
         query questionOfToday {
@@ -111,10 +110,9 @@ def fetch_update_daily_question(session):
             return []
 
 
-
 def fetch_all_daily_question(session):
     quest_daily_data = []
-    years = set([date.year,date.year-1])
+    years = set(YEARS)
     today = date.today()
     current_year = today.year
     current_month = today.month
