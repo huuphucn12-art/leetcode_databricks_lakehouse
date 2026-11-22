@@ -15,7 +15,20 @@ resources:
         on_failure:
           - ${workspace.current_user.userName}
       tasks:
+        - task_key: connection_test
+          spark_python_task:
+            python_file: ../tests/connection/test_connectivity.py
+          environment_key: default
+          
+        - task_key: query_test
+          spark_python_task:
+            python_file: ../tests/query/test_query_data.py
+          environment_key: default
+
         - task_key: raw_to_bronze
+          depends_on:
+            - task_key: connection_test
+            - task_key: query_test
           notebook_task:
             notebook_path: ../src/notebook/pipeline/raw_to_bronze.ipynb
             source: WORKSPACE
@@ -33,7 +46,12 @@ resources:
           notebook_task:
             notebook_path: ../src/notebook/pipeline/silver_to_gold.ipynb
             source: WORKSPACE
-
+      environments:
+        - environment_key: default
+          spec:
+            dependencies:
+              - databricks-sql-connector==4.6.0
+            environment_version: "6"
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED

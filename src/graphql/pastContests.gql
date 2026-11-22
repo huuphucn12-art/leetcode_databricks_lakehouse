@@ -1,0 +1,9 @@
+query pastContests($pageNo: Int) {
+    pastContests(pageNo: $pageNo) {
+        data {
+            title
+            titleSlug
+            startTime
+        }
+    }
+}

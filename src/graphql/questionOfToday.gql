@@ -1,0 +1,8 @@
+query questionOfToday {
+    activeDailyCodingChallengeQuestion {
+        date
+        question {
+            questionId
+        }
+    }
+}
