@@ -1,52 +1,20 @@
 import os
 import requests
 from databricks import sql
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.runtime import dbutils
 from databricks.sql.exc import Error, InterfaceError, OperationalError
-from databricks.sdk.errors import DatabricksError
-from databricks.connect import DatabricksSession
-from pyspark.errors import PySparkException
 
 def databricks_get_credential():
-    server_hostname = os.getenv("DATABRICKS_HOST")
-    http_path = os.getenv("DATABRICKS_HTTP_PATH")
-    access_token = os.getenv("DATABRICKS_TOKEN")
-    return server_hostname, http_path, access_token
+    w = WorkspaceClient()
+    warehouses = list(w.warehouses.list())
 
-def databricks_spark_session():
-    connection = None
-    message = ""
-    try:
-        spark = DatabricksSession.builder.serverless().getOrCreate()
-        connection = True
-        
-    except (ConnectionError, TimeoutError) as exc:
-        message = (
-            f"Databricks Spark connection error: {exc}. "
-            "Check DATABRICKS_HOST, network/VPN access, firewall rules, and workspace availability."
-        )
-    except (TypeError, ValueError) as exc:
-        message = (
-            f"Invalid Databricks Spark configuration: {exc}. "
-            "Check the workspace configuration and Databricks Connect settings."
-        )
-    except DatabricksError as exc:
-        message = (
-            f"Databricks workspace or authentication error: {exc}. "
-            "Check DATABRICKS_HOST, DATABRICKS_TOKEN, token validity, and serverless permissions."
-        )
-    except PySparkException as exc:
-        message = (
-            f"Databricks Spark execution error: {exc}. "
-            "Check serverless availability, workspace permissions, and Databricks Connect compatibility."
-        )
-    except Exception as exc:
-        message = (
-            f"Unexpected Databricks Spark error: {exc}. "
-            "Check the traceback, workspace configuration, and Databricks service status."
-        )
-    return connection,message
+    db_host = w.config.host
+    db_http_path = warehouses[0].odbc_params.path
+    db_token = w.config.authenticate()["Authorization"].split(" ")[1]
+    return db_host,db_http_path, db_token
 
-def databricks_sql_connector(server_hostname,http_path,access_token):
+def databricks_sql_connector(server_hostname, http_path, access_token):
     connection = None
     connected = False
     message = ""
@@ -59,7 +27,7 @@ def databricks_sql_connector(server_hostname,http_path,access_token):
             schema="gold",
         )
         with connection.cursor() as cursor:
-            cursor.execute("SELECT 1 AS connection_test")
+            cursor.execute("SELECT 1 FROM dim_submission LIMIT 1")
             result = cursor.fetchone()
         if result is None or result[0] != 1:
             message = "Databricks connected but SELECT 1 did not return 1; check SQL warehouse health."
@@ -101,8 +69,8 @@ def databricks_sql_connector(server_hostname,http_path,access_token):
     return connected, message
 
 def leetcode_get_cookies_session():
-    leetcode_session = os.getenv("LEETCODE_SESSION")
-    csrf_token = os.getenv("LEETCODE_CSRF_TOKEN")
+    leetcode_session = dbutils.secrets.get(catalog = "leetprod", schema = "bronze", key = "leetcode_session")
+    csrf_token = dbutils.secrets.get(catalog = "leetprod", schema = "bronze", key = "leetcode_csrf_token")
     return leetcode_session, csrf_token
 
 def leetcode_check_expired_cookies(leetcode_session,csrf_token):
