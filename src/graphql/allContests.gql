@@ -1,0 +1,7 @@
+query allContests {
+    allContests {
+        title
+        titleSlug
+        startTime
+    }
+}

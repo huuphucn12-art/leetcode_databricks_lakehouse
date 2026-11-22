@@ -1,0 +1,8 @@
+query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
+    submissionList(offset: $offset, limit: $limit, lastKey: $lastKey) {
+        hasNext
+        submissions {
+        id titleSlug statusDisplay lang runtime memory timestamp
+        }
+    }
+}

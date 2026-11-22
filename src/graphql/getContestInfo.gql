@@ -1,0 +1,8 @@
+query getContestInfo($contestSlug: String!) {
+    contest(titleSlug: $contestSlug) {
+        questions {
+            questionId
+            credit
+        }
+    }
+}
