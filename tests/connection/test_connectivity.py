@@ -1,4 +1,3 @@
-import os
 from dotenv import load_dotenv, find_dotenv
 from connectivity import *
 
@@ -23,7 +22,3 @@ def test_leetcode_cookies_session():
     assert user_status, "LeetCode did not return user status; check the session cookies"
     assert user_status.get("isSignedIn") is True, "LeetCode session is invalid or expired; refresh LEETCODE_SESSION and LEETCODE_CSRF_TOKEN"
     assert user_status.get("username"), "LeetCode session did not return an authenticated username"
-
-if __name__ == "__main__":
-    test_databricks_sql_connector()
-    test_leetcode_cookies_session()
