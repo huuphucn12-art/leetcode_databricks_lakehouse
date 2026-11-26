@@ -6,7 +6,7 @@ include:
 artifacts:
   python_artifact:
     type: whl
-    build: uv build --wheel
+    build: uv build --wheel tests --out-dir ./dist
 
 variables:
   catalog:

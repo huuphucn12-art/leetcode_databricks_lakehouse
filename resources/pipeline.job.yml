@@ -15,16 +15,26 @@ resources:
         on_failure:
           - ${workspace.current_user.userName}
       tasks:
-        - task_key: connect_query_folder_testing
-          spark_python_task:
-            python_file: ../tests/run_tests.py
-            parameters:
-              - "${workspace.file_path}/tests"
-          environment_key: testing
+        - task_key: pipeline_test
+          python_wheel_task:
+            package_name: pipeline_test
+            entry_point: run_test
+            parameters: 
+              - "--catalog"
+              - "${var.catalog}"
+              - "--bronze"
+              - "bronze"
+              - "--silver"
+              - "silver"
+              - "--gold"
+              - "gold"
+              - "--volume"
+              - "storage"
+          environment_key: default
 
         - task_key: raw_to_bronze
           depends_on:
-            - task_key: connect_query_folder_testing
+            - task_key: pipeline_test
           notebook_task:
             notebook_path: ../src/notebook/pipeline/raw_to_bronze.ipynb
             source: WORKSPACE
@@ -44,13 +54,11 @@ resources:
             source: WORKSPACE
 
       environments:
-        - environment_key: testing
+        - environment_key: default
           spec:
-            dependencies:
-              - pytest==8.3.5
-              - databricks-sql-connector==4.6.0
             environment_version: "6"
-            
+            dependencies:
+              - ../dist/*.whl
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED
