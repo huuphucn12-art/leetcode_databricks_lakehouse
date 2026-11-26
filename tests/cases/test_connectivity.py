@@ -1,20 +1,20 @@
-from dotenv import load_dotenv, find_dotenv
-from connectivity import *
+from samples.connectivity import *
 
-load_dotenv(find_dotenv(), override=True)
 
-def test_databricks_sql_connector():
+def test_databricks_sql_connector(catalog, gold):
     server_hostname, http_path, access_token = databricks_get_credential()
     assert server_hostname, "Please login your Databricks account in the terminal"
     assert http_path, "Please login your Databricks account in the terminal"
     assert access_token, "Please login your Databricks account in the terminal"
 
-    connected_sql, message_sql = databricks_sql_connector(server_hostname, http_path, access_token)
+    connected_sql, message_sql = databricks_sql_connector(
+        server_hostname, http_path, access_token, catalog, gold
+    )
     assert connected_sql, message_sql
 
 
-def test_leetcode_cookies_session():
-    leetcode_session, csrf_token = leetcode_get_cookies_session()
+def test_leetcode_cookies_session(catalog, bronze):
+    leetcode_session, csrf_token = leetcode_get_cookies_session(catalog, bronze)
     assert leetcode_session, "LEETCODE_SESSION must be set in .env"
     assert csrf_token, "LEETCODE_CSRF_TOKEN must be set in .env"
 
