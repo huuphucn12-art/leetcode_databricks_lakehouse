@@ -1,4 +1,3 @@
-import os
 import requests
 from databricks import sql
 from databricks.sdk import WorkspaceClient
@@ -14,7 +13,7 @@ def databricks_get_credential():
     db_token = w.config.authenticate()["Authorization"].split(" ")[1]
     return db_host,db_http_path, db_token
 
-def databricks_sql_connector(server_hostname, http_path, access_token):
+def databricks_sql_connector(server_hostname, http_path, access_token, catalog, schema):
     connection = None
     connected = False
     message = ""
@@ -23,8 +22,8 @@ def databricks_sql_connector(server_hostname, http_path, access_token):
             server_hostname=server_hostname,
             http_path=http_path,
             access_token=access_token,
-            catalog="leetprod",
-            schema="gold",
+            catalog=catalog,
+            schema=schema,
         )
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1 FROM dim_submission LIMIT 1")
@@ -68,9 +67,9 @@ def databricks_sql_connector(server_hostname, http_path, access_token):
 
     return connected, message
 
-def leetcode_get_cookies_session():
-    leetcode_session = dbutils.secrets.get(catalog = "leetprod", schema = "bronze", key = "leetcode_session")
-    csrf_token = dbutils.secrets.get(catalog = "leetprod", schema = "bronze", key = "leetcode_csrf_token")
+def leetcode_get_cookies_session(catalog, schema):
+    leetcode_session = dbutils.secrets.get(catalog = catalog, schema = schema, key = "leetcode_session")
+    csrf_token = dbutils.secrets.get(catalog = catalog, schema = schema, key = "leetcode_csrf_token")
     return leetcode_session, csrf_token
 
 def leetcode_check_expired_cookies(leetcode_session,csrf_token):
