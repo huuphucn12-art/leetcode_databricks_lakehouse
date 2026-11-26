@@ -1,5 +1,5 @@
 import pytest
-from query_data import fetch_leetcode_data, load_graphql_query
+from samples.query_data import *
 
 QUERY_CASES = [
     ("allContests", {}),
