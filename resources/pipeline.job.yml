@@ -17,7 +17,7 @@ resources:
       tasks:
         - task_key: pipeline_test
           python_wheel_task:
-            package_name: pipeline_test
+            package_name: testing_pipeline
             entry_point: run_test
             parameters: 
               - "--catalog"
@@ -35,9 +35,22 @@ resources:
         - task_key: raw_to_bronze
           depends_on:
             - task_key: pipeline_test
-          notebook_task:
-            notebook_path: ../src/notebook/pipeline/raw_to_bronze.ipynb
-            source: WORKSPACE
+          python_wheel_task:
+            package_name: workflow_pipeline
+            entry_point: rtb_runner
+            parameters: 
+              - "--catalog"
+              - "${var.catalog}"
+              - "--bronze"
+              - "bronze"
+              - "--silver"
+              - "silver"
+              - "--gold"
+              - "gold"
+              - "--volume"
+              - "storage"
+          environment_key: default
+
 
         - task_key: bronze_to_silver
           depends_on:
