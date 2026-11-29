@@ -4,9 +4,16 @@ bundle:
 include:
   - resources/*.job.yml
 artifacts:
-  python_artifact:
+  testing_wheel:
     type: whl
     build: uv build --wheel tests --out-dir ./dist
+  pipeline_wheel:
+    type: whl
+    build: uv build --wheel pipeline --out-dir ././dist
+  setup_wheel:
+    type: whl
+    build: uv build --wheel setup --out-dir ././dist
+
 
 variables:
   catalog:
