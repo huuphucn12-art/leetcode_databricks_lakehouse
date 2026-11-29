@@ -7,7 +7,7 @@ from databricks.sdk import WorkspaceClient
 CATALOG = "leetprod"
 SCHEMA = "bronze"
 
-load_dotenv(find_dotenv(),override=True)
+load_dotenv(find_dotenv(), override=True)
 w = WorkspaceClient()
 HOST = w.config.host
 AUTHORIZATION = w.config.authenticate().get("Authorization")
@@ -17,12 +17,14 @@ secrets = {
     "leetcode_session": os.getenv("leetcode_session", ""),
 }
 
+
 def _check_response(resp: requests.Response) -> dict[str, Any]:
     if not resp.ok:
         raise RuntimeError(
             f"Databricks API error (HTTP {resp.status_code}): {resp.text}"
         )
     return resp.json()
+
 
 def upsert_uc_secret(
     host: str,
@@ -77,6 +79,7 @@ def upsert_uc_secret(
         return data
 
     return _check_response(patch_resp)
+
 
 if __name__ == "__main__":
 

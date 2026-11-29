@@ -1,0 +1,32 @@
+[project]
+name = "setup_pipeline"
+version = "0.0.1"
+authors = [{ name = "huuphuc.n12@gmail.com" }]
+requires-python = "==3.12.*"
+dependencies = [
+    "databricks-connect>=18.0.9",
+    "databricks-sdk>=0.140.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "databricks-dlt",
+    "databricks-connect~=18.0.0",
+    "ipykernel",
+]
+
+[project.scripts]
+init_bronze = "bronze.init_bronze_schema:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+
+[tool.databricks.environment]
+environment_version = "6"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bronze", "silver", "gold"]

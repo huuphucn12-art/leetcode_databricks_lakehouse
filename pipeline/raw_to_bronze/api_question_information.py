@@ -1,10 +1,10 @@
 import time
-from src.utility.rtb_utils import *
+
+from utils import *
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
-
-def get_total_num_question(session):
+def get_total_num_question(session,logger):
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -33,29 +33,34 @@ def get_total_num_question(session):
 
             if response.status_code == 200:
                 data = response.json()
-                problemsetQuestionList = data.get("data", {}).get(
-                    "problemsetQuestionList", {}
-                )
+                problemsetQuestionList = data.get("data", {}).get("problemsetQuestionList", {})
                 total_num = problemsetQuestionList.get("total", -1)
                 return total_num
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    print(f"!!! Rate limit while getting the number of questions, please try again.")
+                    logger.error(
+                        "Rate limit while getting the number of questions; retries exhausted",
+                    )
                     return -1
-                print(f"Too many requests. Please wait for 2s.Retry {attempt+1}/{max_retries}")
+                logger.warning(
+                    f"HTTP 429 while getting the number of questions; retry attempt={attempt + 1}/{max_retries}",
+                )
                 time.sleep(2)
 
             else:
-                print(f"API connection error: Code {response.status_code}")
+                logger.error(
+                    f"API connection error while getting the number of questions: http_status={response.status_code}",
+                )
                 return -1
             
         except Exception as e:
-            print(f"!!! Error while get total number question ")
-            print(e)
+            logger.exception(
+                f"Exception while getting the number of questions: exception_type={type(e).__name__}, error={e}",
+            )
             return -1
 
-def fetch_question_information(session, mode="full"):
+def fetch_question_information(session,logger, mode="full"):
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -79,7 +84,7 @@ def fetch_question_information(session, mode="full"):
     quest_infor = []
     limit = 100
     max_retries = 3
-    total_question = 0 if mode == "full" else get_total_num_question(session)
+    total_question = 0 if mode == "full" else get_total_num_question(session,logger)
     skip = 0 if mode == "full" else total_question - 100
 
     if total_question == -1:
@@ -109,42 +114,47 @@ def fetch_question_information(session, mode="full"):
 
                 elif response.status_code == 429:
                     if attempt == max_retries:
-                        print(f"!!! Rate limit while fetching {skip} questions , please try again.")
+                        logger.error(
+                            f"Rate limit while fetching question information; retries exhausted: skip={skip}",
+                        )
                         return []
-                    print(f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}")
+                    logger.warning(
+                        f"HTTP 429 while fetching question information; skip={skip}, retry attempt={attempt + 1}/{max_retries}",
+                    )
                     time.sleep(2)
 
                 else:
-                    print(f"API connection error: Code {response.status_code}")
+                    logger.error(
+                        f"API connection error while fetching question information: skip={skip}, http_status={response.status_code}",
+                    )
                     return []
 
             except Exception as e:
-                print("!!! Error while fetching question information data")
-                print(e)
+                logger.exception(
+                    f"Exception while fetching question information: skip={skip}, exception_type={type(e).__name__}, error={e}",
+                )
                 return []
 
 
-def process_rtb_question_information(spark, dbutils, session, path):
-    print("  === Connecting to Leetcode question API ===")
-    print("  --- Fetching data, please wait ---")
-
+def process_rtb_question_information(spark, dbutils,logger,dataset_name, session, path):
     quest_infor_data = []
+
+    logger.info(f"Starting dataset load: dataset={dataset_name}, path={path}")
+
+    print(f"  === Fetching {dataset_name} data, please wait... ===")
     if is_empty_data(dbutils, path):
         print("   # Uploading Full data #")
-        quest_infor_data = fetch_question_information(session, mode="full")
+        quest_infor_data = fetch_question_information(session,logger, mode="full")
     else:
         if is_valid_weekend():
-            print("   # Uploading Update data #")
-            quest_infor_data = fetch_question_information(session, mode="update")
+            print("   # Uploading UPDATE data #")
+            quest_infor_data = fetch_question_information(session,logger, mode="update")
         else:
-            print("  # Not a weekend or empty folder. Skipped Question Load #\n")
-            return 
+            print(f"  # Not a weekend or empty folder. Skipped {dataset_name} Load #")
+    print(f"  === Fetch completed: {len(quest_infor_data)} {dataset_name} retrieved ===")
 
-    if quest_infor_data:
-        print(f"  --- Fetch completed: {len(quest_infor_data)} quest_infor retrieved ---")
-        if merge_data_into_bronze(spark, quest_infor_data, path, key="questionId"):
-            print("  === Question data writing completed ===\n")
-        else:
-            print("!!! Error while merging question information data into bronze\n")
-    else:
-        print("  === No data to write ===\n")
+    print(f"  === Merging {dataset_name} into bronze ===")
+    merge_data_into_bronze(spark,logger, quest_infor_data, path, key="questionId")
+    print("  === Merging Completed ===")
+
+    logger.info(f"Summary: numOutputRows={get_num_ouput_rows(spark,path)}\n")

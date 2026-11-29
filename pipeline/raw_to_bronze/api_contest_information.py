@@ -1,10 +1,10 @@
 import time
-from src.utility.rtb_utils import *
+from utils import *
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
-def get_full_contest_list(session):
+def get_full_contest_list(session,logger):
     query = """
         query allContests {
             allContests {
@@ -24,27 +24,33 @@ def get_full_contest_list(session):
             if response.status_code == 200:
                 data = response.json()
                 allContests = data.get("data", {}).get("allContests", [])
-                print(f"  --- Fetch completed: {len(allContests)} contest retrieved ---")
                 return allContests
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    print(f"!!! Rate limit while fetching all contest data, please try again.")
+                    logger.error(
+                        f"Rate limit while fetching all contest data; retries exhausted"
+                    )
                     return []
-                print(f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}")
+                logger.warning(
+                    f"HTTP 429 while fetching all contest data; retry attempt={attempt + 1}/{max_retries}",
+                )
                 time.sleep(2)
 
             else:
-                print(f"API connection error: Code {response.status_code}")
+                logger.error(
+                    f"API connection error while fetching all contest data: http_status={response.status_code}",
+                )
                 return []
         except Exception as e:
-            print(f"!!! Error while fetching all contest data")
-            print(e)
+            logger.exception(
+                f"Exception while fetching all contest data: exception_type={type(e).__name__}, error={e}",
+            )
             return []
 
 
 
-def get_update_contest_list(session):
+def get_update_contest_list(session,logger):
     numPage = 1
     contest_list = []
     max_retries = 3
@@ -77,22 +83,29 @@ def get_update_contest_list(session):
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    print(f"!!! Rate limit while fetching all contest data, please try again.")
+                    logger.error(
+                        f"Rate limit while fetching updated contest data; retries exhausted"
+                    )
                     return []
-                print(f"Too many requests. Please wait for 2s.Retry {attempt+1}/{max_retries}")
+                logger.warning(
+                    f"HTTP 429 while fetching updated contest data; retry attempt={attempt + 1}/{max_retries}",
+                )
                 time.sleep(2)
 
             else:
-                print(f"API connection error: Code {response.status_code}")
+                logger.error(
+                    f"API connection error while fetching updated contest data: http_status={response.status_code}",
+                )
                 return []
         except Exception as e:
-            print(f"!!! Error while fetching update contest data")
-            print(e)
+            logger.exception(
+                f"Exception while fetching updated contest data: exception_type={type(e).__name__}, error={e}",
+            )
             return []
 
 
 
-def get_detail_contest_data(session, contest_slug):
+def get_detail_contest_data(session, contest_slug, logger):
     query = """
         query getContestInfo($contestSlug: String!) {
             contest(titleSlug: $contestSlug) {
@@ -113,41 +126,52 @@ def get_detail_contest_data(session, contest_slug):
 
             if response.status_code == 200:
                 data = response.json()
-                contests = data.get("data", {}).get("contest")
-                if not contests:
-                    print(f"!!! Contest {contest_slug} does not exist !!!")
-                    return []
+                contests = data.get("data", {}).get("contest",{})
                 questions = contests.get("questions", [])
                 return questions
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    print(f"!!! Rate limit while fetching {contest_slug}, please try again.")
+                    logger.error(
+                        f"Rate limit while fetching contest detail; retries exhausted: contest_slug={contest_slug}",
+                    )
                     return []
-                print(f"Too many requests. Please wait for 2s. Retry {attempt+1}/{max_retries}")
+                logger.warning(
+                    f"HTTP 429 while fetching contest detail; contest_slug={contest_slug}, retry attempt={attempt + 1}/{max_retries}",
+                )
                 time.sleep(2)
 
             else:
-                print(f"API connection error: Code {response.status_code}")
+                logger.error(
+                    f"API connection error while fetching contest detail: contest_slug={contest_slug}, http_status={response.status_code}",
+                )
                 return []
 
         except Exception as e:
-            print(f"!!! Error while getting contest detail for {contest_slug}")
-            print(e)
+            logger.exception(
+                f"Exception while getting contest detail: contest_slug={contest_slug}, exception_type={type(e).__name__}, error={e}",
+            )
             return []
 
 
-def fetch_contest_data(session,contest_list):
+def fetch_contest_data(session,logger,mode):
+    if mode == "full":
+        contest_list = get_full_contest_list(session,logger)
+    elif mode == "update":
+        contest_list = get_update_contest_list(session,logger)
+    else:
+        contest_list = []
+
     contest_data = []
     for idx, contest in enumerate(contest_list, start=1):
         titleSlug = contest.get("titleSlug")
-        questions = get_detail_contest_data(session, titleSlug)
+        questions = get_detail_contest_data(session, titleSlug, logger)
 
         contest_data.append(
             {
                 "title": contest.get("title"),
                 "titleSlug": contest.get("titleSlug"),
-                "startTime": contest.get("startTime"),
+                "startTime": str(contest.get("startTime")),
                 "questions": questions,
             }
         )
@@ -156,30 +180,25 @@ def fetch_contest_data(session,contest_list):
     return contest_data
 
 
-def process_rtb_contest_information(spark, dbutils, session, path):
-    print(f"  === Connecting to Leetcode contest ===")
-    print("  --- Fetching contest list, please wait... ---")
-
+def process_rtb_contest_information(spark, dbutils, logger, dataset_name, session, path):
     contest_data = []
+
+    logger.info(f"Starting dataset load: dataset={dataset_name}, path={path}")
+
+    print(f"  === Fetching {dataset_name} data, please wait... ===")
     if is_empty_data(dbutils, path):
         print("  # Uploading FULL data #")
-        contest_list = get_full_contest_list(session)
+        contest_data = fetch_contest_data(session, logger,"full")
     else:
         if is_valid_weekend():
             print("  # Uploading UPDATE data #")
-            contest_list = get_update_contest_list(session)
+            contest_data = fetch_contest_data(session, logger, "update")
         else:
-            print("  # Not a weekend or empty folder. Skipped Contest Information Load #\n")
-            return 
-    print(f"  --- Fetch completed: {len(contest_list)} contest_list retrieved ---")
+            print(f"  # Not a weekend or empty folder. Skipped {dataset_name} Load #")
+    print(f"  === Fetch completed: {len(contest_data)} {dataset_name} retrieved ===")
 
-    print("  --- Fetching contest data, please wait... ---")
-    contest_data = fetch_contest_data(session, contest_list)
-    if contest_data:
-        print(f"  --- Fetch completed: {len(contest_data)} contest_data retrieved ---")
-        if merge_data_into_bronze(spark, contest_data, path, key="titleSlug"):
-            print("  === Contest data writing completed ===\n")
-        else:
-            print("!!! Error while merging contest data into bronze\n")
-    else:
-        print("  === No valid data to write ===\n")
+    print(f"  === Merging {dataset_name} into bronze ===")
+    merge_data_into_bronze(spark,logger, contest_data, path, key="titleSlug")
+    print("  === Merging Completed ===")
+
+    logger.info(f"Summary: numOutputRows={get_num_ouput_rows(spark,path)}\n")
