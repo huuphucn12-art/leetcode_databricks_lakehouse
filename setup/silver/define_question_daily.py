@@ -1,0 +1,25 @@
+from pyspark.sql.types import StructField,StructType,IntegerType,DateType,LongType
+
+
+def init_silver_question_daily(spark, path_silver):
+    try:
+        quest_daily_schema = StructType(
+            [
+                StructField("question_id", IntegerType(), False),
+                StructField("date", DateType(), False),
+                StructField("year", LongType(), False),
+            ]
+        )
+        df_silver_quest_daily = spark.createDataFrame(
+            data=[], schema=quest_daily_schema
+        )
+        df_silver_quest_daily.write.format("delta").partitionBy("year").mode(
+            "overwrite"
+        ).save(path_silver)
+        spark.sql(
+            f"ALTER TABLE delta.`{path_silver}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+        )
+        print("   --- Create silver question daily successfully ---")
+    except Exception as e:
+        print("      !!! Error: Get error while create silver question daily")
+        print(str(e).split("JVM stacktrace:")[0])
