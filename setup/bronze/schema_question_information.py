@@ -1,6 +1,6 @@
 from pyspark.sql.types import StructType, StructField, StringType
 
-quest_infor_schema = StructType(
+question_information_schema = StructType(
     [
         StructField("categoryTitle", StringType(), True),
         StructField("difficulty", StringType(), True),

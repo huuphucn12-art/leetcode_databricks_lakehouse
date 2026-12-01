@@ -1,68 +1,64 @@
-import logging
-
+import sys
 from databricks.sdk.runtime import spark
-from pyspark.sql.types import StructType
-from utils import *
-from .schema_contest_information import contest_schema
-from .schema_question_daily import quest_daily_schema
-from .schema_question_information import quest_infor_schema
-from .schema_question_topic import quest_topic_schema
-from .schema_submission_information import submission_schema
+from pathlib import Path
+
+from utility.args import *
+from utility.logs import *
+
+from .schema_contest import contest_schema
+from .schema_question_daily import question_daily_schema
+from .schema_question_information import question_information_schema
+from .schema_question_topic import question_topic_schema
+from .schema_submission import submission_schema
+
+def get_dir(catalog: str, schema: str, volume: str) -> str:
+    return Path(f"/Volumes/{catalog}/{schema}/{volume}")
 
 
 def init_dataframe_in_bronze_layer(
-    spark,
-    catalog: str,
-    bronze_schema: str,
-    volume: str,
-    name: str,
-    dataframe_schema: StructType,
-    logger: logging.Logger,
+    spark, logger, dataset_name, schema, storage_path
 ) -> None:
-    landing = get_landing(catalog, bronze_schema, volume)
-    path = str(landing / name)
-    logger.info(f"Creating bronze dataset {name} at {path}")
-
     try:
-        dataframe = spark.createDataFrame(data=[], schema=dataframe_schema)
-        dataframe.write.format("delta").mode("append").save(path)
-        spark.sql(
-            f"ALTER TABLE delta.`{path}` "
-            "SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
-        )
-    except Exception:
-        logger.error(f"Failed to create bronze dataset {name} at {path}")
-        raise
+        logger.info(f"Creating bronze dataset {dataset_name}")
 
-    logger.info(f"Created bronze dataset {name} successfully")
+        df = spark.createDataFrame(data=[], schema=schema)
+        df.write.format("delta").mode("append").save(storage_path)
+        spark.sql(
+            f"ALTER TABLE delta.`{storage_path}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+        )
+
+        logger.info(f"Created bronze dataset {dataset_name} successfully\n")
+    except Exception as e:
+        logger.error(
+            f"Failed to create bronze dataset {dataset_name} at {storage_path}"
+        )
+        logger.error(e)
+        sys.exit()
 
 
 def main() -> None:
     args = parse_args()
     logger = get_logger(__name__)
+    storage_path = get_dir(args.catalog, args.bronze, args.storage)
+
     datasets = (
-        ("quest_infor", quest_infor_schema),
-        ("quest_topic", quest_topic_schema),
+        ("question_information", question_information_schema),
+        ("question_topic", question_topic_schema),
         ("contest", contest_schema),
-        ("quest_daily", quest_daily_schema),
+        ("question_daily", question_daily_schema),
         ("submission", submission_schema),
     )
 
     logger.info(
-        f"Starting bronze initialization: catalog={args.catalog}, schema={args.bronze}, volume={args.volume}"
+        f"Starting bronze initialization: catalog={args.catalog}, schema={args.bronze}\n"
     )
-    for name, dataframe_schema in datasets:
+    for dataset_name, dataframe_schema in datasets:
+        storage_data_path = str(storage_path / dataset_name)
         init_dataframe_in_bronze_layer(
-            spark=spark,
-            catalog=args.catalog,
-            bronze_schema=args.bronze,
-            volume=args.volume,
-            name=name,
-            dataframe_schema=dataframe_schema,
-            logger=logger,
+            spark, logger, dataset_name, dataframe_schema, storage_data_path
         )
-    logger.info(f"Bronze initialization completed: datasets={len(datasets)}")
 
+    logger.info(f"Bronze initialization completed: datasets={len(datasets)}")
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,7 @@
 import time
 
-from utils import *
+from utility.times import *
+from utility.rtb_runner import RtbRunner
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
@@ -61,6 +62,9 @@ def get_total_num_question(session,logger):
             return -1
 
 def fetch_question_information(session,logger, mode="full"):
+    if mode == "none":
+        return []
+    
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -135,26 +139,14 @@ def fetch_question_information(session,logger, mode="full"):
                 )
                 return []
 
+def process_rtb_question_information(runner: RtbRunner):
+    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
 
-def process_rtb_question_information(spark, dbutils,logger,dataset_name, session, path):
-    quest_infor_data = []
+    print(f"  --- Fetching {runner.dataset_name} data ---")
+    data = fetch_question_information(runner.session, runner.logger, runner.get_fetching_type())
+    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
 
-    logger.info(f"Starting dataset load: dataset={dataset_name}, path={path}")
+    print(f"  --- Loading {runner.dataset_name} into bronze ---")
+    status = runner.load_data_into_bronze(data,key="questionId",mode="merge")
 
-    print(f"  === Fetching {dataset_name} data, please wait... ===")
-    if is_empty_data(dbutils, path):
-        print("   # Uploading Full data #")
-        quest_infor_data = fetch_question_information(session,logger, mode="full")
-    else:
-        if is_valid_weekend():
-            print("   # Uploading UPDATE data #")
-            quest_infor_data = fetch_question_information(session,logger, mode="update")
-        else:
-            print(f"  # Not a weekend or empty folder. Skipped {dataset_name} Load #")
-    print(f"  === Fetch completed: {len(quest_infor_data)} {dataset_name} retrieved ===")
-
-    print(f"  === Merging {dataset_name} into bronze ===")
-    merge_data_into_bronze(spark,logger, quest_infor_data, path, key="questionId")
-    print("  === Merging Completed ===")
-
-    logger.info(f"Summary: numOutputRows={get_num_ouput_rows(spark,path)}\n")
+    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")

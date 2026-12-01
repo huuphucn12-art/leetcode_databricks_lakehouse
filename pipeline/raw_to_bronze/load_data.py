@@ -2,9 +2,13 @@ import time
 import requests
 from databricks.sdk.runtime import dbutils, spark
 
-from utils import *
+from utility.rtb_runner import RtbRunner
+from utility.args import *
+from utility.logs import *
+from utility.times import is_valid_weekend
+
 from .api_contest_information import process_rtb_contest_information
-from .api_question_daily import process_rtb_question_daily
+from .api_question_daily import process_rtb_daily_question
 from .api_question_information import process_rtb_question_information
 from .api_question_topic import process_rtb_question_topic
 from .api_submission_information import process_rtb_submission_information
@@ -35,34 +39,27 @@ def create_leetcode_session(catalog_name: str, bronze_schema: str) -> requests.S
 
 def main():
     args = parse_args()
-    session = create_leetcode_session(args.catalog, args.bronze)
     logger = get_logger("load_data")
-    landing = get_landing(args.catalog, args.bronze, args.volume)
+    session = create_leetcode_session(args.catalog, args.bronze)
     workflow_started = time.perf_counter()
 
-    bronze_paths = {
-        "question_information": str(landing /"quest_infor"),
-        "question_topic": str(landing / "quest_topic"),
-        "contest":  str(landing / "contest"),
-        "daily_question": str(landing / "quest_daily"),
-        "submission": str(landing / "submission"),
-    }
-
     datasets = (
-        ("question_information", process_rtb_question_information),
-        ("question_topic", process_rtb_question_topic),
-        ("contest", process_rtb_contest_information),
-        ("daily_question", process_rtb_question_daily),
-        ("submission", process_rtb_submission_information),
+        ("question_information", process_rtb_question_information, "weekly"),
+        ("question_topic", process_rtb_question_topic, "weekly"),
+        ("contest", process_rtb_contest_information, "weekly"),
+        ("question_daily", process_rtb_daily_question, "daily"),
+        ("submission", process_rtb_submission_information, "daily"),
     )
     
     logger.info("Starting Raw_to_bronze Workflow\n")
 
-    for dataset_name, process_dataset in datasets:
-        path = bronze_paths[dataset_name]
-        process_dataset(spark, dbutils,logger, dataset_name, session, path)
+    for dataset_name, process_raw_to_bronze, frequency in datasets:
+        runner = RtbRunner(spark,dbutils, logger,args,dataset_name,frequency,session)
+        if frequency == "weekly" and not is_valid_weekend():
+            continue
+        process_raw_to_bronze(runner)
 
-    logger.info(f"Raw-to-bronze workflow finished: datasets={len(datasets)}, duration_seconds={time.perf_counter() - workflow_started:.2f}\n")
+    logger.info(f"Raw to Bronze workflow finished: datasets={len(datasets)}, duration_seconds={time.perf_counter() - workflow_started:.2f}\n")
 
 if __name__ =="__main__":
     main()

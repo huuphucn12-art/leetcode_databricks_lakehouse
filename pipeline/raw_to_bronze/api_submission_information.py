@@ -1,11 +1,14 @@
 import time
 import random
 
-from utils import *
+from utility.times import *
+from utility.rtb_runner import RtbRunner
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
-def fetch_leetcode_submissions(session,logger, mode="full"):
+def fetch_submissions(session,logger, mode="full"):
+    if mode == "none":
+        return []
     query = """
         query submissionList($offset: Int!, $limit: Int!, $lastKey: String) {
             submissionList(offset: $offset, limit: $limit, lastKey: $lastKey) {
@@ -84,23 +87,14 @@ def fetch_leetcode_submissions(session,logger, mode="full"):
                 )
                 return []
 
+def process_rtb_submission_information(runner: RtbRunner):
+    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
 
-def process_rtb_submission_information(spark, dbutils, logger, dataset_name, session, path):
-    submission_data = []
+    print(f"  --- Fetching {runner.dataset_name} data ---")
+    data = fetch_submissions(runner.session, runner.logger, runner.get_fetching_type())
+    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
 
-    logger.info(f"Starting dataset load: dataset={dataset_name}, path={path}")
+    print(f"  --- Loading {runner.dataset_name} into bronze ---")
+    status = runner.load_data_into_bronze(data,key="sub_id",mode="merge")
 
-    print(f"  === Fetching {dataset_name} data, please wait... ===")
-    if is_empty_data(dbutils, path):
-        print("  # Uploading FULL data #")
-        submission_data = fetch_leetcode_submissions(session,logger, mode="full")
-    else:
-        print("  # Uploading UPDATE data #")
-        submission_data = fetch_leetcode_submissions(session,logger, mode="update")
-    print(f"  === Fetch completed: {len(submission_data)} {dataset_name} retrieved ===")
-
-    print(f"  === Merging {dataset_name} into bronze ===")
-    merge_data_into_bronze(spark, logger, submission_data, path, key="id")
-    print("  === Merging Completed ===")
-
-    logger.info(f"Summary: numOutputRows={get_num_ouput_rows(spark,path)}\n")
+    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")

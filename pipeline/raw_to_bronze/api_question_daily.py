@@ -1,7 +1,8 @@
 import time
 from datetime import date
 
-from utils import *
+from utility.times import *
+from utility.rtb_runner import RtbRunner
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
@@ -121,24 +122,23 @@ def fetch_update_daily_question(session, logger):
             )
             return []
 
-
-
-def process_rtb_question_daily(spark, dbutils, logger, dataset_name, session, path):
+def fetch_daily_question_data(session, logger, mode):
     quest_daily_data = []
-
-    logger.info(f"Starting dataset load: dataset={dataset_name}, path={path}")
-
-    print(f"  === Fetching {dataset_name} data, please wait... ===")
-    if is_empty_data(dbutils, path):
-        print("   # Uploading FULL data #")
+    if mode == "full":
         quest_daily_data = fetch_all_daily_question(session,logger)
-    else:
-        print("   # Uploading UPDATE data #")
+    elif mode == "update":
         quest_daily_data = fetch_update_daily_question(session,logger)
-    print(f"  === Fetch completed: {len(quest_daily_data)} {dataset_name} retrieved ===")
+    return quest_daily_data
 
-    print(f"  === Merging {dataset_name} into bronze ===")
-    merge_data_into_bronze(spark,logger, quest_daily_data, path, key="date")
-    print("  === Merging Completed ===")
 
-    logger.info(f"Summary: numOutputRows={get_num_ouput_rows(spark,path)}\n")
+def process_rtb_daily_question(runner: RtbRunner):
+    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
+
+    print(f"  --- Fetching {runner.dataset_name} data ---")
+    data = fetch_daily_question_data(runner.session, runner.logger, runner.get_fetching_type())
+    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
+
+    print(f"  --- Loading {runner.dataset_name} into bronze ---")
+    status = runner.load_data_into_bronze(data,key="date",mode="merge")
+
+    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
