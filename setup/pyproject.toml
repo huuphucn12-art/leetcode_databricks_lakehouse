@@ -1,6 +1,6 @@
 [project]
 name = "setup_pipeline"
-version = "0.0.1"
+version = "0.0.2"
 authors = [{ name = "huuphuc.n12@gmail.com" }]
 requires-python = "==3.12.*"
 dependencies = [
@@ -19,6 +19,7 @@ dev = [
 
 [project.scripts]
 init_bronze = "bronze.init_bronze_schema:main"
+init_silver = "silver.init_silver_schema:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -30,3 +31,6 @@ environment_version = "6"
 
 [tool.hatch.build.targets.wheel]
 packages = ["bronze", "silver", "gold"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../utility" = "utility"
