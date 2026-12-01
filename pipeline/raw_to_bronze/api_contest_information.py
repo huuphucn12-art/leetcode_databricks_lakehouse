@@ -1,5 +1,7 @@
 import time
-from utils import *
+
+from utility.rtb_runner import RtbRunner
+from utility.times import *
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
@@ -154,7 +156,7 @@ def get_detail_contest_data(session, contest_slug, logger):
             return []
 
 
-def fetch_contest_data(session,logger,mode):
+def fetch_contest(session,logger,mode):
     if mode == "full":
         contest_list = get_full_contest_list(session,logger)
     elif mode == "update":
@@ -180,25 +182,14 @@ def fetch_contest_data(session,logger,mode):
     return contest_data
 
 
-def process_rtb_contest_information(spark, dbutils, logger, dataset_name, session, path):
-    contest_data = []
+def process_rtb_contest_information(runner: RtbRunner):
+    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
 
-    logger.info(f"Starting dataset load: dataset={dataset_name}, path={path}")
+    print(f"  --- Fetching {runner.dataset_name} data ---")
+    data = fetch_contest(runner.session, runner.logger, runner.get_fetching_type())
+    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
 
-    print(f"  === Fetching {dataset_name} data, please wait... ===")
-    if is_empty_data(dbutils, path):
-        print("  # Uploading FULL data #")
-        contest_data = fetch_contest_data(session, logger,"full")
-    else:
-        if is_valid_weekend():
-            print("  # Uploading UPDATE data #")
-            contest_data = fetch_contest_data(session, logger, "update")
-        else:
-            print(f"  # Not a weekend or empty folder. Skipped {dataset_name} Load #")
-    print(f"  === Fetch completed: {len(contest_data)} {dataset_name} retrieved ===")
+    print(f"  --- Loading {runner.dataset_name} into bronze ---")
+    status = runner.load_data_into_bronze(data,key="titleSlug",mode="merge")
 
-    print(f"  === Merging {dataset_name} into bronze ===")
-    merge_data_into_bronze(spark,logger, contest_data, path, key="titleSlug")
-    print("  === Merging Completed ===")
-
-    logger.info(f"Summary: numOutputRows={get_num_ouput_rows(spark,path)}\n")
+    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")

@@ -1,11 +1,15 @@
 import time
 
-from utils import *
+from utility.times import *
+from utility.rtb_runner import RtbRunner
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
-def fetch_question_topic(session, logger):
+def fetch_question_topic(session, logger, mode):
+    if mode == "none":
+        return []
+    
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -73,20 +77,14 @@ def fetch_question_topic(session, logger):
                 return []
 
 
-def process_rtb_question_topic(spark, dbutils, logger, dataset_name, session, path):
-    quest_topic_data = []
+def process_rtb_question_topic(runner: RtbRunner):
+    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
 
-    logger.info(f"Starting dataset load: dataset={dataset_name}, path={path}")
+    print(f"  --- Fetching {runner.dataset_name} data ---")
+    data = fetch_question_topic(runner.session, runner.logger, runner.get_fetching_type())
+    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
 
-    print(f"  === Fetching {dataset_name} data, please wait... ===")
-    if is_empty_data(dbutils, path) or is_valid_weekend():
-        quest_topic_data = fetch_question_topic(session, logger)
-    else:
-        print(f"  # Not a weekend or empty folder. Skipped {dataset_name} Load #")
-    print(f"  === Fetch completed: {len(quest_topic_data)} {dataset_name} retrieved ===")
+    print(f"  --- Loading {runner.dataset_name} into bronze ---")
+    status = runner.load_data_into_bronze(data,key="",mode="write")
 
-    print("  === Writing question topic data into bronze ===")
-    writing_data_into_bronze(spark,logger,quest_topic_data,path)
-    print("  === Writing Completed ===")
-
-    logger.info(f"Summary: numOutputRows={get_num_ouput_rows(spark,path)}\n")
+    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
