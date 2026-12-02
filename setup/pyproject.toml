@@ -20,6 +20,7 @@ dev = [
 [project.scripts]
 init_bronze = "bronze.init_bronze_schema:main"
 init_silver = "silver.init_silver_schema:main"
+init_gold = "gold.init_gold_schema:main"
 
 [build-system]
 requires = ["hatchling"]
