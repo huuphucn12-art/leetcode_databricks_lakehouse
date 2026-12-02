@@ -21,6 +21,7 @@ dev = [
 [project.scripts]
 rtb_runner = "raw_to_bronze.load_data:main"
 bts_runner = "bronze_to_silver.transform_data:main"
+stg_runner = "silver_to_gold.aggregate_data:main"
 
 [build-system]
 requires = ["hatchling"]
