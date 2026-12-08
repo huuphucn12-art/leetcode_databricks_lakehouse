@@ -97,7 +97,7 @@ def process_bts_question_information(runner: BtsRunner):
     runner.logger.info(f"Starting process {runner.dataset_name}")
 
     print(f"   --- Extract {runner.dataset_name} data ---")
-    df_bronze = runner.extract_data_from_bronze()
+    df_bronze = runner.extract_data_from_bronze("question_information")
 
     print(f"   --- Transform {runner.dataset_name} data ---")
     df_clean = transform_data(df_bronze)

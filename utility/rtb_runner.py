@@ -4,10 +4,12 @@ from utility.times import *
 class RtbRunner:
     def __init__(self, spark, dbuitls, logger, args, dataset_name, frequency, session):
         self.spark = spark
-        self.dbutils = dbuitls
-        self.dataset_name = dataset_name
-        self.session = session 
         self.logger = logger
+        self.args = args
+        self.dataset_name = dataset_name
+        
+        self.session = session 
+        self.dbutils = dbuitls
         self.frequency = frequency
 
         self.bronze_storage_path = self.get_dir(
@@ -29,9 +31,9 @@ class RtbRunner:
             sys.exit()     
 
     def get_num_ouput_rows(self, status):
+        if not status:
+            return 0 
         try:
-            if not status:
-                return 0 
             delta = DeltaTable.forPath(self.spark, self.bronze_storage_path)
             operationMetrics = delta.history(1).select("operationMetrics").collect()[0][0]
             numOutputRows = operationMetrics.get("numOutputRows")

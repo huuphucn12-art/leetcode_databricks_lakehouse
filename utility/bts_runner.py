@@ -10,12 +10,10 @@ from databricks.labs.dqx.engine import DQEngine
 class BtsRunner:
     def __init__(self, spark, logger, args, dataset_name):
         self.spark = spark
-        self.dataset_name = dataset_name
         self.logger = logger
+        self.args = args
+        self.dataset_name = dataset_name
 
-        self.bronze_storage_path = self.get_dir(
-            args.catalog, args.bronze, args.storage, dataset_name
-        )
         self.silver_storage_path = self.get_dir(
             args.catalog, args.silver, args.storage, dataset_name
         )
@@ -26,15 +24,18 @@ class BtsRunner:
     def get_dir(self, catalog: str, schema: str, volume: str, dataset_name) -> str:
         return f"/Volumes/{catalog}/{schema}/{volume}/{dataset_name}"
 
-    def extract_data_from_bronze(self):
+    def extract_data_from_bronze(self, dataset_name: str):
         try:
-            bronze_delta = DeltaTable.forPath(self.spark, self.bronze_storage_path)
+            bronze_storage_path = self.get_dir(
+                self.args.catalog, self.args.bronze, self.args.storage, dataset_name
+            )
+            bronze_delta = DeltaTable.forPath(self.spark, bronze_storage_path)
             version_latest = bronze_delta.history(1).select("version").collect()[0][0]
             df = (
                 self.spark.read.format("delta")
                 .option("readChangeFeed", "true")
                 .option("startingVersion", version_latest)
-                .load(self.bronze_storage_path)
+                .load(bronze_storage_path)
             )
             return df.where(
                 (col("_change_type") != "update_preimage")
