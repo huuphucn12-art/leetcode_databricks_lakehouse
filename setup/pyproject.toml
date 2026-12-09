@@ -18,6 +18,7 @@ dev = [
 ]
 
 [project.scripts]
+init_objects = "objects.init_databricks_object:main"
 init_bronze = "bronze.init_bronze_schema:main"
 init_silver = "silver.init_silver_schema:main"
 init_gold = "gold.init_gold_schema:main"
@@ -31,7 +32,7 @@ build-backend = "hatchling.build"
 environment_version = "6"
 
 [tool.hatch.build.targets.wheel]
-packages = ["bronze", "silver", "gold"]
+packages = ["bronze", "silver", "gold", "objects"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "../utility" = "utility"
