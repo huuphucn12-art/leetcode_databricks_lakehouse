@@ -7,7 +7,8 @@ def pytest_addoption(parser):
     databricks.addoption("--bronze", action="store", required=True)
     databricks.addoption("--silver", action="store", required=True)
     databricks.addoption("--gold", action="store", required=True)
-    databricks.addoption("--volume", action="store", required=True)
+    databricks.addoption("--storage", action="store", required=True)
+    databricks.addoption("--quarantine", action="store", required=True)
 
 
 @pytest.fixture
@@ -31,5 +32,9 @@ def gold(request):
 
 
 @pytest.fixture
-def volume(request):
-    return request.config.getoption("--volume")
+def storage(request):
+    return request.config.getoption("--storage")
+
+@pytest.fixture
+def quarantine(request):
+    return request.config.getoption("--quarantine")
