@@ -52,7 +52,7 @@ checks = [
         check_func=check_funcs.is_in_list,
         check_func_kwargs={
             "column": "language",
-            "allowed": ["'python'", "'cpp'", "'mysql'", "'mssql'"]
+            "allowed": ["'python3'", "'cpp'", "'mysql'", "'mssql'"]
         },
     ),
     # status_display: not null and in allowed list
