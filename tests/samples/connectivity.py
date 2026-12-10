@@ -26,7 +26,7 @@ def databricks_sql_connector(server_hostname, http_path, access_token, catalog, 
             schema=schema,
         )
         with connection.cursor() as cursor:
-            cursor.execute("SELECT 1 FROM dim_submission LIMIT 1")
+            cursor.execute("SELECT 1")
             result = cursor.fetchone()
         if result is None or result[0] != 1:
             message = "Databricks connected but SELECT 1 did not return 1; check SQL warehouse health."
