@@ -15,71 +15,51 @@ resources:
         on_failure:
           - ${workspace.current_user.userName}
       tasks:
+        - task_key: test_pipeline
+          python_wheel_task:
+            package_name: testing_pipeline
+            entry_point: run_test
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: testing
+
         - task_key: raw_to_bronze
+          depends_on:
+            - task_key: test_pipeline
           python_wheel_task:
             package_name: workflow_pipeline
             entry_point: rtb_runner
-            parameters: 
-              - "--catalog"
-              - "${var.catalog}"
-              - "--bronze"
-              - "bronze"
-              - "--silver"
-              - "silver"
-              - "--gold"
-              - "gold"
-              - "--storage"
-              - "storage"
-              - "--quarantine"
-              - "quarantine"
-          environment_key: default
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: workflow
+
         - task_key: bronze_to_silver
           depends_on:
             - task_key: raw_to_bronze
           python_wheel_task:
             package_name: workflow_pipeline
             entry_point: bts_runner
-            parameters: 
-              - "--catalog"
-              - "${var.catalog}"
-              - "--bronze"
-              - "bronze"
-              - "--silver"
-              - "silver"
-              - "--gold"
-              - "gold"
-              - "--storage"
-              - "storage"
-              - "--quarantine"
-              - "quarantine"
-          environment_key: default
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: workflow
+
         - task_key: silver_to_gold
           depends_on:
             - task_key: bronze_to_silver
           python_wheel_task:
             package_name: workflow_pipeline
             entry_point: stg_runner
-            parameters: 
-              - "--catalog"
-              - "${var.catalog}"
-              - "--bronze"
-              - "bronze"
-              - "--silver"
-              - "silver"
-              - "--gold"
-              - "gold"
-              - "--storage"
-              - "storage"
-              - "--quarantine"
-              - "quarantine"
-          environment_key: default
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: workflow
 
       environments:
-        - environment_key: default
+        - environment_key: workflow
           spec:
             environment_version: "6"
             dependencies:
-              - ../dist/*.whl
+              - ../dist/workflow_pipeline-0.0.2-py3-none-any.whl
+        - environment_key: testing
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/testing_pipeline-0.0.1-py3-none-any.whl
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED
