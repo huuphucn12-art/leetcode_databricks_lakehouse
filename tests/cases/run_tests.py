@@ -12,7 +12,9 @@ def main():
     parser.add_argument("--bronze", type=str, required=True)
     parser.add_argument("--silver", type=str, required=True)
     parser.add_argument("--gold", type=str, required=True)
-    parser.add_argument("--volume", type=str, required=True)
+    parser.add_argument("--storage", type=str, required=True)
+    parser.add_argument("--quarantine", type=str, required=True)
+
     args = parser.parse_args()
 
     test_dir = Path(__file__).resolve().parent
@@ -30,8 +32,10 @@ def main():
             args.silver,
             "--gold",
             args.gold,
-            "--volume",
-            args.volume,
+            "--storage",
+            args.storage,
+            "--quarantine",
+            args.quarantine,
         ]
     )
     if exit_code != 0:

@@ -12,9 +12,12 @@ resources:
           - ${workspace.current_user.userName}
       tasks:
         - task_key: define_catalog_schema_volume
-          notebook_task:
-            notebook_path: ../src/notebook/setup/define_catalog_schema_volume.ipynb
-            source: WORKSPACE             
+          python_wheel_task:
+            package_name: setup_pipeline
+            entry_point: init_objects
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: setup
+          
         - task_key: Condition
           depends_on:
             - task_key: define_catalog_schema_volume
@@ -22,25 +25,44 @@ resources:
             op: EQUAL_TO
             left: "{{tasks.define_catalog_schema_volume.values.status}}"
             right: RUN_NEXT
+
         - task_key: define_bronze_schema
           depends_on:
             - task_key: Condition
               outcome: "true"
-          notebook_task:
-            notebook_path: ../src/notebook/setup/define_bronze_schema.ipynb
-            source: WORKSPACE
+          python_wheel_task:
+            package_name: setup_pipeline
+            entry_point: init_bronze
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: setup
+
         - task_key: define_silver_schema
           depends_on:
-            - task_key: define_bronze_schema
-          notebook_task:
-            notebook_path: ../src/notebook/setup/define_silver_schema.ipynb
-            source: WORKSPACE
+            - task_key: Condition
+              outcome: "true"
+          python_wheel_task:
+            package_name: setup_pipeline
+            entry_point: init_silver
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: setup
+
         - task_key: define_gold_schema
           depends_on:
-            - task_key: define_silver_schema
-          notebook_task:
-            notebook_path: ../src/notebook/setup/define_gold_schema.ipynb
-            source: WORKSPACE
+            - task_key: Condition
+              outcome: "true"
+          python_wheel_task:
+            package_name: setup_pipeline
+            entry_point: init_gold
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: setup
+
+      environments:
+        - environment_key: setup
+          spec:
+            environment_version: "6"
+            dependencies:
+              - ../dist/setup_pipeline-0.0.2-py3-none-any.whl
+
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED
