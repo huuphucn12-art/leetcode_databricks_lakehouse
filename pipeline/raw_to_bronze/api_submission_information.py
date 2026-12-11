@@ -95,6 +95,6 @@ def process_rtb_submission_information(runner: RtbRunner):
     print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
 
     print(f"  --- Loading {runner.dataset_name} into bronze ---")
-    status = runner.load_data_into_bronze(data,key="sub_id",mode="merge")
+    status = runner.load_data_into_bronze(data,key="id",mode="merge")
 
     runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
