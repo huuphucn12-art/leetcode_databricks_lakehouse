@@ -1,7 +1,9 @@
 from utility.stg_runner import StgRunner
+from pyspark.sql.functions import col, explode
+
 def aggregate_data(runner : StgRunner):
     df_quest_topic = runner.extract_data_from_silver("question_topic")
-    df_aggregate = df_quest_topic.select("question_id","topic_tag")
+    df_aggregate = df_quest_topic.withColumn("topic_tag",explode(col("topic_tag"))).select("question_id","topic_tag")
     return df_aggregate
 
 
