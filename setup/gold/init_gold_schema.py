@@ -27,7 +27,9 @@ def init_dataframe_in_gold_layer(
         spark.sql(
             f"CREATE OR REPLACE VIEW {catalog}.{gold_schema}.{dataset_name} AS SELECT * FROM delta.`{storage_path}`"
         )
-
+        spark.sql(
+            f"ALTER TABLE delta.`{storage_path}` CLUSTER BY AUTO;"
+        )
         logger.info(f"Created gold dataset {dataset_name} successfully\n")
     except Exception as e:
         logger.error(f"Failed to create gold dataset {dataset_name} at {storage_path}")
