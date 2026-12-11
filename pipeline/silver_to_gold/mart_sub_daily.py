@@ -1,8 +1,10 @@
-def process_stg_mart_sub_daily(connection):
+import sys
+
+def process_stg_mart_sub_daily(connection, logger):
     try:
         with connection.cursor() as cursor:
             query = f"""
-                CREATE OR REPLACE TABLE mart_submission_daily AS 
+                CREATE OR REFRESH MATERIALIZED VIEW mart_submission_daily AS 
                 SELECT 
                     d.question_id,
                     d.date AS daily_date,
@@ -18,6 +20,7 @@ def process_stg_mart_sub_daily(connection):
                 ON d.question_id = q.question_id
             """
             cursor.execute(query)
-        print(" ===== Successfully create Mart Submission Daily view =====\n")
-    except:
-        print(" !!! Error while create Mart Submission Daily view\n")
+        logger.info("Successfully create Mart Submission Daily MV view\n")
+    except Exception as e:
+        logger.error(f" !!! Error while create Mart Submission Daily MV view\n, {e}")
+        sys.exit()

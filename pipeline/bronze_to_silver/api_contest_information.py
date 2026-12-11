@@ -35,25 +35,25 @@ def question_credit_is_in_range_1_to_10(questions: Column) -> Column:
     )
 
 checks = [
-    # contest_id: not null, match pattern, unique
+    # contest_title_slug: not null, match pattern, unique
     DQRowRule(
-        name="contest_id_is_not_null",
+        name="contest_title_slug_is_not_null",
         criticality="error",
         check_func=check_funcs.is_not_null,
-        column="contest_id",
+        column="contest_title_slug",
     ),
     DQRowRule(
-        name="contest_id_matches_pattern",
+        name="contest_title_slug_matches_pattern",
         criticality="warn",
         check_func=check_funcs.regex_match,
-        column="contest_id",
+        column="contest_title_slug",
         check_func_kwargs={"regex": ".*-contest-.*"},
     ),
     DQDatasetRule(
-        name="contest_id_is_unique",
+        name="contest_title_slug_is_unique",
         criticality="error",
         check_func=check_funcs.is_unique,
-        columns=["contest_id"],
+        columns=["contest_title_slug"],
     ),
     # date: in range
     DQRowRule(
@@ -86,10 +86,10 @@ def transform_data(df_bronze):
                                           lambda x: transform_values(x,lambda k,v: trim(v).cast("integer"))))
     df_date = df_trim_cast.withColumn("startTime", from_unixtime(col("startTime")))\
                             .withColumn("date", to_date(col("startTime")))
-    df_rename = df_date.withColumnRenamed("titleSlug", "contest_id")\
+    df_rename = df_date.withColumnRenamed("titleSlug", "contest_title_slug")\
                     .withColumnRenamed("startTime", "start_time")\
                     .withColumnRenamed("title", "contest_title")
-    df_clean = df_rename.select("contest_id","contest_title","date","start_time","questions")
+    df_clean = df_rename.select("contest_title_slug","contest_title","date","start_time","questions")
 
     return df_clean
 
@@ -104,6 +104,6 @@ def process_bts_contest_information(runner: BtsRunner):
     valid_df, invalid_df = runner.data_quality_check(df_clean, checks)
 
     print(f"   --- Incremental load {runner.dataset_name} data ---")
-    runner.load_data_into_silver(valid_df,invalid_df, key="contest_id", mode = "merge")
+    runner.load_data_into_silver(valid_df,invalid_df, key="contest_title_slug", mode = "merge")
     
     runner.logger.info(f"Summary: valid_rows={valid_df.count()} | invalid_rows={invalid_df.count()}\n")

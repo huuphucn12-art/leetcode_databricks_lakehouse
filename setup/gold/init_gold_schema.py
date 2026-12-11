@@ -23,7 +23,7 @@ def init_dataframe_in_gold_layer(
         logger.info(f"Creating gold dataset {dataset_name}")
 
         df = spark.createDataFrame(data=[], schema=dataframe_schema)
-        df.write.format("delta").mode("append").save(storage_path)
+        df.write.format("delta").mode("append").option("delta.enableRowTracking", "true").save(storage_path)
         spark.sql(
             f"CREATE OR REPLACE VIEW {catalog}.{gold_schema}.{dataset_name} AS SELECT * FROM delta.`{storage_path}`"
         )
@@ -53,7 +53,7 @@ def main() -> None:
         f"Starting gold initialization: catalog={args.catalog}, schema={args.gold}\n"
     )
     for dataset_name, dataframe_schema in datasets:
-        storage_data_path = str(storage_path / dataset_name)
+        storage_data_path = (storage_path / dataset_name).as_posix()
         init_dataframe_in_gold_layer(
             spark, logger, dataset_name, dataframe_schema, catalog, gold_schema, storage_data_path 
         )

@@ -3,7 +3,7 @@ from pyspark.sql.types import StructField,StructType,StringType,DateType,ArrayTy
 
 contest_schema = StructType(
     [
-        StructField("contest_id", StringType(), False),
+        StructField("contest_title_slug", StringType(), False),
         StructField("contest_title", StringType(), False),
         StructField("date", DateType(), False),
         StructField("start_time", StringType(), False),
