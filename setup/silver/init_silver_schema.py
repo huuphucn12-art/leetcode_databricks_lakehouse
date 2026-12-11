@@ -16,7 +16,7 @@ def get_dir(catalog: str, schema: str, volume: str) -> str:
 
 
 def init_dataframe_in_silver_layer(
-    spark, logger, dataset_name, schema, storage_path, quarantine_path
+    spark, logger, dataset_name, schema, storage_path, quarantine_path,key
 ) -> None: 
     try:
         logger.info(f"Creating silver dataset {dataset_name}")
@@ -25,6 +25,9 @@ def init_dataframe_in_silver_layer(
         df.write.format("delta").mode("append").save(storage_path)
         spark.sql(
             f"ALTER TABLE delta.`{storage_path}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+        )
+        spark.sql(
+            f"ALTER TABLE delta.`{storage_path}` CLUSTER BY ({key});"
         )
         dbutils.fs.mkdirs(quarantine_path)
 
@@ -42,22 +45,22 @@ def main():
     quarantine_path = get_dir(args.catalog, args.silver, args.quarantine)
 
     datasets = (
-        ("question_information", question_information_schema),
-        ("question_topic", question_topic_schema),
-        ("contest", contest_schema),
-        ("question_daily", question_daily_schema),
-        ("submission", submission_schema),
+        ("question_information", question_information_schema,"question_id"),
+        ("question_topic", question_topic_schema,"question_id"),
+        ("contest", contest_schema,"contest_title_slug"),
+        ("question_daily", question_daily_schema, "date"),
+        ("submission", submission_schema,"sub_id"),
     )
 
     logger.info(
         f"Starting silver initialization: catalog={args.catalog}, schema={args.silver}\n"
     )
 
-    for dataset_name, dataset_schema in datasets:
-        storage_data_path = str(storage_path / dataset_name)
-        quarantine_data_path = str(quarantine_path / dataset_name)
+    for dataset_name, dataset_schema, key in datasets:
+        storage_data_path = (storage_path / dataset_name).as_posix()
+        quarantine_data_path = (quarantine_path / dataset_name).as_posix()
         init_dataframe_in_silver_layer(
-            spark, logger, dataset_name, dataset_schema, storage_data_path, quarantine_data_path
+            spark, logger, dataset_name, dataset_schema, storage_data_path, quarantine_data_path, key
         )
 
     logger.info(f"Silver initialization completed: datasets={len(datasets)}")

@@ -4,7 +4,7 @@ from pyspark.sql import functions as F
 def aggregate_data(runner: StgRunner):
     df_contest = runner.extract_data_from_silver("contest")
 
-    df_sup = df_contest.withColumn("questions", F.explode_outer(F.col("questions")))\
+    df_sup = df_contest.withColumn("questions", F.explode(F.col("questions")))\
         .withColumn("questionId", F.col("questions")["questionId"])\
         .withColumn("credit", F.col("questions")["credit"])\
         .withColumn("contest_id",F.xxhash64("contest_title_slug", "questionId","credit"))\

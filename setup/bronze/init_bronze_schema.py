@@ -15,9 +15,7 @@ def get_dir(catalog: str, schema: str, volume: str) -> str:
     return Path(f"/Volumes/{catalog}/{schema}/{volume}")
 
 
-def init_dataframe_in_bronze_layer(
-    spark, logger, dataset_name, schema, storage_path
-) -> None:
+def init_dataframe_in_bronze_layer(spark, logger, dataset_name, schema, storage_path, key) -> None:
     try:
         logger.info(f"Creating bronze dataset {dataset_name}")
 
@@ -25,6 +23,9 @@ def init_dataframe_in_bronze_layer(
         df.write.format("delta").mode("append").save(storage_path)
         spark.sql(
             f"ALTER TABLE delta.`{storage_path}` SET TBLPROPERTIES (delta.enableChangeDataFeed = true)"
+        )
+        spark.sql(
+            f"ALTER TABLE delta.`{storage_path}` CLUSTER BY ({key});"
         )
 
         logger.info(f"Created bronze dataset {dataset_name} successfully\n")
@@ -42,20 +43,20 @@ def main() -> None:
     storage_path = get_dir(args.catalog, args.bronze, args.storage)
 
     datasets = (
-        ("question_information", question_information_schema),
-        ("question_topic", question_topic_schema),
-        ("contest", contest_schema),
-        ("question_daily", question_daily_schema),
-        ("submission", submission_schema),
+        ("question_information", question_information_schema, "questionId"),
+        ("question_topic", question_topic_schema, "questionId"),
+        ("contest", contest_schema, "titleSlug"),
+        ("question_daily", question_daily_schema, "date"),
+        ("submission", submission_schema, "id"),
     )
 
     logger.info(
         f"Starting bronze initialization: catalog={args.catalog}, schema={args.bronze}\n"
     )
-    for dataset_name, dataframe_schema in datasets:
-        storage_data_path = str(storage_path / dataset_name)
+    for dataset_name, dataframe_schema, key in datasets:
+        storage_data_path = (storage_path / dataset_name).as_posix()
         init_dataframe_in_bronze_layer(
-            spark, logger, dataset_name, dataframe_schema, storage_data_path
+            spark, logger, dataset_name, dataframe_schema, storage_data_path, key
         )
 
     logger.info(f"Bronze initialization completed: datasets={len(datasets)}")
