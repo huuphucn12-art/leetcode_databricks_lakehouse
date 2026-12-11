@@ -53,7 +53,7 @@ def main() -> None:
         f"Starting gold initialization: catalog={args.catalog}, schema={args.gold}\n"
     )
     for dataset_name, dataframe_schema in datasets:
-        storage_data_path = str(storage_path / dataset_name)
+        storage_data_path = (storage_path / dataset_name).as_posix()
         init_dataframe_in_gold_layer(
             spark, logger, dataset_name, dataframe_schema, catalog, gold_schema, storage_data_path 
         )
