@@ -22,7 +22,7 @@ def process_stg_mart_sub_topic(connection, logger):
                 ON s.question_id = q.question_id
             """
             cursor.execute(query)   
-        logger.info("Successfully create Mart Submission Topic MV view\n")
+        logger.info("Successfully update Mart Submission Topic MV view\n")
     except Exception as e:
-        logger.error(f" !!! Error while create Mart Submission Topic MV view\n, {e}")
+        logger.error(f" !!! Error while update Mart Submission Topic MV view\n, {e}")
         sys.exit()
