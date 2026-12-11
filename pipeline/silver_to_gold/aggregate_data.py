@@ -65,7 +65,7 @@ def main():
         process_silver_to_gold_dataset(runner)
 
     for dataset_name, process_silver_to_gold_dataset in mart_datasets:
-        process_silver_to_gold_dataset(connection)
+        process_silver_to_gold_dataset(connection,logger)
 
 
     logger.info(
