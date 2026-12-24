@@ -12,6 +12,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="question_id",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="question_id_is_positive",
@@ -19,12 +20,14 @@ checks = [
         check_func=check_funcs.is_not_less_than,
         column="question_id",
         check_func_kwargs={"limit": 0},
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     DQDatasetRule(
         name="question_id_is_unique",
         criticality="error",
         check_func=check_funcs.is_unique,
         columns=["question_id"],
+        user_metadata={"rule_category":"Uniqueness"}
     ),
     # question_title_slug: not null
     DQRowRule(
@@ -32,6 +35,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="question_title_slug",
+        user_metadata={"rule_category":"Completeness"}
     ),
     # category_title: not null, in list
     DQRowRule(
@@ -39,6 +43,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="category_title",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="category_title_in_allowed_list",
@@ -48,6 +53,7 @@ checks = [
             "column": "category_title",
             "allowed": ["'Algorithms'", "'Database'"]
         },
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     # difficulty: not null, in list
     DQRowRule(
@@ -55,6 +61,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="difficulty",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="difficulty_in_allowed_list",
@@ -64,6 +71,7 @@ checks = [
             "column": "difficulty",
             "allowed": ["'Easy'", "'Medium'", "'Hard'"]
         },
+        user_metadata={"rule_category":"Range/Validity"}
     ),
 ]
 DQEngine.validate_checks(checks)

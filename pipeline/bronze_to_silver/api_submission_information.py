@@ -2,7 +2,6 @@ from datetime import date
 from databricks.labs.dqx import check_funcs
 from databricks.labs.dqx.engine import DQEngine
 from databricks.labs.dqx.rule import DQRowRule, DQDatasetRule
-from pyspark.sql import Window
 from pyspark.sql.functions import col,trim,from_unixtime,to_date,lag,unix_timestamp,when, split,cast
 
 from utility.bts_runner import BtsRunner
@@ -17,12 +16,14 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="sub_id",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQDatasetRule(
         name="sub_id_is_unique",
         criticality="error",
         check_func=check_funcs.is_unique,
         columns=["sub_id"],
+        user_metadata={"rule_category":"Uniqueness"}
     ),
     # question_title_slug: not null
     DQRowRule(
@@ -30,7 +31,9 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="question_title_slug",
+        user_metadata={"rule_category":"Completeness"}
     ),
+
     # sub_date: between 2016-08-21 and today
     DQRowRule(
         name="sub_date_in_range_2016_08_21_to_today",
@@ -38,6 +41,7 @@ checks = [
         check_func=check_funcs.is_in_range,
         column="sub_date",
         check_func_kwargs={"min_limit": "2016-08-21", "max_limit": today},
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     # language: not null and in allowed list
     DQRowRule(
@@ -45,6 +49,7 @@ checks = [
         criticality="warn",
         check_func=check_funcs.is_not_null,
         column="language",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="language_in_allowed_list",
@@ -54,6 +59,7 @@ checks = [
             "column": "language",
             "allowed": ["'python3'", "'cpp'", "'mysql'", "'mssql'"]
         },
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     # status_display: not null and in allowed list
     DQRowRule(
@@ -61,6 +67,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="status_display",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="status_display_in_allowed_list",
@@ -76,18 +83,17 @@ checks = [
                 "'Memory Limit'",
             ]
         },
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     DQRowRule(
-        name="runtime_ms_is_not_null",
+        name="runtime_ms_and_memory_mb_not_exactly_one_null",
         criticality="warn",
-        check_func=check_funcs.is_not_null,
-        column="runtime_ms",
-    ),
-    DQRowRule(
-        name="memory_mb_is_not_null",
-        criticality="warn",
-        check_func=check_funcs.is_not_null,
-        column="memory_mb",
+        check_func=check_funcs.sql_expression,
+        check_func_kwargs={
+            "expression": "(runtime_ms IS NULL) = (memory_mb IS NULL)",
+            "msg": "runtime_ms and memory_mb must be both present or both null",
+        },
+        user_metadata={"rule_category": "Completeness"},
     ),
 
     # Accepted submission less than 1 minute after the previous Accepted submission
@@ -115,6 +121,7 @@ checks = [
             "condition_column": "condition",
             "msg": "same question accepted again less than 1 minute earlier",
         },
+        user_metadata={"rule_category":"Range/Validity"}
     ),
 ]
 
@@ -123,8 +130,6 @@ DQEngine.validate_checks(checks)
 
 
 def transform_data(df_bronze_submission):
-    win_pre = Window.partitionBy("titleSlug").orderBy("timestamp")
-
     df_trim =df_bronze_submission.withColumn("id", trim(col("id")))\
         .withColumn("lang", trim(col("lang")))\
         .withColumn("memory", trim(col("memory")))\

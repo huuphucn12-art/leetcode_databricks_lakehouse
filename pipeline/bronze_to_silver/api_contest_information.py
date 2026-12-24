@@ -41,6 +41,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="contest_title_slug",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="contest_title_slug_matches_pattern",
@@ -48,12 +49,14 @@ checks = [
         check_func=check_funcs.regex_match,
         column="contest_title_slug",
         check_func_kwargs={"regex": ".*-contest-.*"},
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     DQDatasetRule(
         name="contest_title_slug_is_unique",
         criticality="error",
         check_func=check_funcs.is_unique,
         columns=["contest_title_slug"],
+        user_metadata={"rule_category":"Uniqueness"}
     ),
     # date: in range
     DQRowRule(
@@ -62,6 +65,7 @@ checks = [
         check_func=check_funcs.is_in_range,
         column="date",
         check_func_kwargs={"min_limit": "2016-08-21", "max_limit": today},
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     # questions 
     DQRowRule(
@@ -69,12 +73,14 @@ checks = [
         criticality="error",
         check_func=question_id_is_not_null_and_positive,
         check_func_args=["questions"],
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="questions_credit_in_range_1_to_10",
         criticality="warn",
         check_func=question_credit_is_in_range_1_to_10,
         check_func_args=["questions"],
+        user_metadata={"rule_category":"Range/Validity"}
     ),
 ]
 DQEngine.validate_checks(checks)
