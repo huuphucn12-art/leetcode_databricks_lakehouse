@@ -11,19 +11,24 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="question_id",
+        user_metadata={"rule_category":"Completeness"}
     ),
+
     DQRowRule(
         name="question_id_is_positive",
         criticality="error",
         check_func=check_funcs.is_not_less_than,
         column="question_id",
-        check_func_kwargs={"limit": 1}, 
+        check_func_kwargs={"limit": 1},
+        user_metadata={"rule_category":"Range/Validity"}
     ),
     DQDatasetRule(
         name="question_id_is_unique",
         criticality="error",
         check_func=check_funcs.is_unique,
         columns=["question_id"],
+        user_metadata={"rule_category":"Uniqueness"}
+
     ),
     # topic_tags: not null and non-empty
     DQRowRule(
@@ -31,12 +36,14 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="topic_tag",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="topic_tag_is_not_empty",
         criticality="warn",
         check_func=check_funcs.is_not_empty,
         column="topic_tag",
+        user_metadata={"rule_category":"Completeness"}
     ),
 ]
 

@@ -49,6 +49,15 @@ resources:
             parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
           environment_key: workflow
 
+        - task_key: quarantine_process
+          depends_on:
+            - task_key: bronze_to_silver
+          python_wheel_task:
+            package_name: workflow_pipeline
+            entry_point: invalid_runner
+            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
+          environment_key: workflow
+
       environments:
         - environment_key: workflow
           spec:

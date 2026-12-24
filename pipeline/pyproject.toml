@@ -23,6 +23,7 @@ dev = [
 rtb_runner = "raw_to_bronze.load_data:main"
 bts_runner = "bronze_to_silver.transform_data:main"
 stg_runner = "silver_to_gold.aggregate_data:main"
+invalid_runner = "quarantine_process.quarantine_data:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -33,7 +34,7 @@ build-backend = "hatchling.build"
 environment_version = "6"
 
 [tool.hatch.build.targets.wheel]
-packages = ["raw_to_bronze", "bronze_to_silver", "silver_to_gold"]
+packages = ["raw_to_bronze", "bronze_to_silver", "silver_to_gold", "quarantine_process"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "../utility" = "utility"

@@ -1,6 +1,8 @@
 import streamlit as st
-from src.streamlits.page import *
-from src.utility.streamlit_utils import connection
+from monthly_performance import render_monthly_performance_dashboard
+from overview import render_overview
+from topic_analysis import render_topic_analysis_dashboard
+
 
 st.set_page_config(
     page_title="LeetCode Analytics App",
@@ -9,8 +11,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-
-def main():
+def render_dashboard():
     st.title("🚀 LeetCode Analytics Dashboard")
     tabs = st.tabs(["Overview", "Monthly performance", "Topic analysis"])
     with tabs[0]:
@@ -19,8 +20,6 @@ def main():
         render_monthly_performance_dashboard()
     with tabs[2]:
         render_topic_analysis_dashboard()
-    connection.close()
-
 
 if __name__ == "__main__":
-    main()
+    render_dashboard()

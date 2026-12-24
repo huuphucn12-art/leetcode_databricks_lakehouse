@@ -15,6 +15,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="date",
+        user_metadata={"rule_category":"Completeness"}
     ),
     DQRowRule(
         name="date_is_not_in_future",
@@ -22,13 +23,24 @@ checks = [
         check_func=check_funcs.is_not_greater_than,
         column="date",
         check_func_kwargs={"limit": today},
+        user_metadata={"rule_category":"Range/Validity"}
     ),
-    # question_id: not null, positive, unique
+    DQDatasetRule(
+        name="date_is_unique",
+        criticality="error",
+        check_func=check_funcs.is_unique,
+        columns=["date"],
+        user_metadata={"rule_category":"Uniqueness"}
+    ),
+
+    # question_id: not null, positive
     DQRowRule(
         name="question_id_is_not_null",
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="question_id",
+        user_metadata={"rule_category":"Completeness"}
+
     ),
 
     DQRowRule(
@@ -37,12 +49,8 @@ checks = [
         check_func=check_funcs.is_not_less_than,
         column="question_id",
         check_func_kwargs={"limit": 1},
-    ),
-    DQDatasetRule(
-        name="question_id_is_unique",
-        criticality="error",
-        check_func=check_funcs.is_unique,
-        columns=["question_id"],
+        user_metadata={"rule_category":"Range/Validity"}
+
     ),
 ]
 

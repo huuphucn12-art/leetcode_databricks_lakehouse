@@ -23,6 +23,7 @@ def main():
         spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.silver}`.`{args.storage}`""")
         spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.silver}`.`{args.quarantine}`""")
         spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.gold}`.`{args.storage}`""")
+        spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.gold}`.`{args.quarantine}`""")
 
         logger.info("Successfully create databricks object\n")
         dbutils.jobs.taskValues.set(key="status", value="RUN_NEXT")
