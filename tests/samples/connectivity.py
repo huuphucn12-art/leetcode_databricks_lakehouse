@@ -1,3 +1,4 @@
+import os
 import requests
 from databricks import sql
 from databricks.sdk import WorkspaceClient
@@ -6,10 +7,11 @@ from databricks.sql.exc import Error, InterfaceError, OperationalError
 
 def databricks_get_credential():
     w = WorkspaceClient()
-    warehouses = list(w.warehouses.list())
-
     db_host = w.config.host
-    db_http_path = warehouses[0].odbc_params.path
+    db_http_path = os.getenv("DATABRICKS_HTTP_PATH")
+    if not db_http_path:
+        warehouses = list(w.warehouses.list())
+        db_http_path = warehouses[0].odbc_params.path
     db_token = w.config.authenticate()["Authorization"].split(" ")[1]
     return db_host,db_http_path, db_token
 
@@ -68,6 +70,12 @@ def databricks_sql_connector(server_hostname, http_path, access_token, catalog, 
     return connected, message
 
 def leetcode_get_cookies_session(catalog, schema):
+    if "LEETCODE_SESSION" in os.environ or "LEETCODE_CSRF_TOKEN" in os.environ:
+        return (
+            os.getenv("LEETCODE_SESSION", ""),
+            os.getenv("LEETCODE_CSRF_TOKEN", ""),
+        )
+
     leetcode_session = dbutils.secrets.get(catalog = catalog, schema = schema, key = "leetcode_session")
     csrf_token = dbutils.secrets.get(catalog = catalog, schema = schema, key = "leetcode_csrf_token")
     return leetcode_session, csrf_token
