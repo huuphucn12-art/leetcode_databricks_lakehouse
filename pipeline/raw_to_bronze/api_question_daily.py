@@ -1,7 +1,7 @@
 import time
 from datetime import date
 from utility.times import YEARS
-from .utils import load_incremental_data_into_bronze
+from .utils import merge_data_into_bronze
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
@@ -138,6 +138,6 @@ def process_rtb_daily_question(path, logger, session, mode):
     print(f"  --- Fetch completed: {len(data)} daily question retrieved ---")
 
     print(f"  --- Loading daily question into bronze ---")
-    load_incremental_data_into_bronze(data,path)
+    merge_data_into_bronze(data,path,key = "date")
 
     logger.info(f"Loading process finished. Summary: numOutputRows={len(data)}\n")
