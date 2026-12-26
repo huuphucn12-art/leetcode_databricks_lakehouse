@@ -1,13 +1,12 @@
 import time
 from datetime import date
-
-from utility.times import *
-from utility.rtb_runner import RtbRunner
+from utility.times import YEARS
+from .utils import load_incremental_data_into_bronze
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
-def get_daily_question_yr_mo(session, logger, year, month):
+def get_daily_question_yr_mo(session, year, month):
     query = """
         query getDailyChallengePast($year: Int!, $month: Int!) {
             dailyCodingChallengeV2(year: $year, month: $month) {
@@ -36,29 +35,29 @@ def get_daily_question_yr_mo(session, logger, year, month):
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    logger.error(
-                        f"Rate limit while fetching daily questions; retries exhausted: month={month}, year={year}",
+                    print(
+                        f"      !!! Rate limit while fetching daily questions; retries exhausted: month={month}, year={year}",
                     )
                     return []
-                logger.warning(
-                    f"HTTP 429 while fetching daily questions; month={month}, year={year}, retry attempt={attempt + 1}/{max_retries}",
+                print(
+                    f"      !!! HTTP 429 while fetching daily questions; month={month}, year={year}, retry attempt={attempt + 1}/{max_retries}",
                 )
                 time.sleep(2)
 
             else:
-                logger.error(
-                    f"API connection error while fetching daily questions: month={month}, year={year}, http_status={response.status_code}",
+                print(
+                    f"      !!! API connection error while fetching daily questions: month={month}, year={year}, http_status={response.status_code}",
                 )
                 return []
 
         except Exception as e:
-            logger.exception(
-                f"Exception while fetching daily questions: month={month}, year={year}, exception_type={type(e).__name__}, error={e}",
+            print(
+                f"      !!! Exception while fetching daily questions: month={month}, year={year}, exception_type={type(e).__name__}, error={e}",
             )
             return []
 
         
-def fetch_all_daily_question(session,logger):
+def fetch_all_daily_question(session):
     quest_daily_data = []
     years = set(YEARS)
     today = date.today()
@@ -69,14 +68,14 @@ def fetch_all_daily_question(session,logger):
         for mo in range(1, 13):
             if yr == current_year and mo > current_month:
                 break
-            quest_daily = get_daily_question_yr_mo(session,logger, yr, mo)
+            quest_daily = get_daily_question_yr_mo(session, yr, mo)
             if quest_daily:
                 quest_daily_data.extend(quest_daily)
         print(f"      Successfully retrieved daily challenges for year {yr}")
     return quest_daily_data
 
 
-def fetch_update_daily_question(session, logger):
+def fetch_update_daily_question(session):
     query = """
         query questionOfToday {
             activeDailyCodingChallengeQuestion {
@@ -102,43 +101,43 @@ def fetch_update_daily_question(session, logger):
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    logger.error(
-                        "Rate limit while fetching today's daily question; retries exhausted",
+                    print(
+                        "      !!! Rate limit while fetching today's daily question; retries exhausted",
                     )
                     return []
-                logger.warning(
-                    f"HTTP 429 while fetching today's daily question; retry attempt={attempt + 1}/{max_retries}",
+                print(
+                    f"      !!! HTTP 429 while fetching today's daily question; retry attempt={attempt + 1}/{max_retries}",
                 )
                 time.sleep(2)
 
             else:
-                logger.error(
-                    f"API connection error while fetching today's daily question: http_status={response.status_code}",
+                print(
+                    f"      !!! API connection error while fetching today's daily question: http_status={response.status_code}",
                 )
                 return []
         except Exception as e:
-            logger.exception(
-                f"Exception while fetching today's daily question: exception_type={type(e).__name__}, error={e}",
+            print(
+                f"      !!! Exception while fetching today's daily question: exception_type={type(e).__name__}, error={e}",
             )
             return []
 
-def fetch_daily_question_data(session, logger, mode):
+def fetch_daily_question_data(session, mode):
     quest_daily_data = []
     if mode == "full":
-        quest_daily_data = fetch_all_daily_question(session,logger)
+        quest_daily_data = fetch_all_daily_question(session)
     elif mode == "update":
-        quest_daily_data = fetch_update_daily_question(session,logger)
+        quest_daily_data = fetch_update_daily_question(session)
     return quest_daily_data
 
 
-def process_rtb_daily_question(runner: RtbRunner):
-    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
+def process_rtb_daily_question(path, logger, session, mode):
+    logger.info(f"Starting question_daily dataset load")
 
-    print(f"  --- Fetching {runner.dataset_name} data ---")
-    data = fetch_daily_question_data(runner.session, runner.logger, runner.get_fetching_type())
-    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
+    print(f"  --- Fetching daily question data ---")
+    data = fetch_daily_question_data(session, mode)
+    print(f"  --- Fetch completed: {len(data)} daily question retrieved ---")
 
-    print(f"  --- Loading {runner.dataset_name} into bronze ---")
-    status = runner.load_data_into_bronze(data,key="date",mode="merge")
+    print(f"  --- Loading daily question into bronze ---")
+    load_incremental_data_into_bronze(data,path)
 
-    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
+    logger.info(f"Loading process finished. Summary: numOutputRows={len(data)}\n")

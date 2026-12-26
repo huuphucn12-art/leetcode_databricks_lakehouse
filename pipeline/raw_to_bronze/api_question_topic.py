@@ -1,12 +1,10 @@
 import time
-
-from utility.times import *
-from utility.rtb_runner import RtbRunner
+from .utils import load_full_data_into_bronze
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
-def fetch_question_topic(session, logger, mode):
+def fetch_question_topic(session, mode):
     if mode == "none":
         return []
     
@@ -56,35 +54,33 @@ def fetch_question_topic(session, logger, mode):
 
                 elif response.status_code == 429:
                     if attempt == max_retries:
-                        logger.error(
-                            f"Rate limit while fetching question topics; retries exhausted: skip={skip}",
-                        )
+                        print(f"      !!! Rate limit while fetching question topics; retries exhausted: skip={skip}")
                         return []
-                    logger.warning(
-                        f"HTTP 429 while fetching question topics; skip={skip}, retry attempt={attempt + 1}/{max_retries}",
+                    print(
+                        f"      !!! HTTP 429 while fetching question topics; skip={skip}, retry attempt={attempt + 1}/{max_retries}",
                     )
                     time.sleep(2)
                 else:
-                    logger.error(
-                        f"API connection error while fetching question topics: skip={skip}, http_status={response.status_code}",
+                    print(
+                        f"      !!! API connection error while fetching question topics: skip={skip}, http_status={response.status_code}",
                     )
                     return []
 
             except Exception as e:
-                logger.exception(
-                    f"Exception while fetching question topic data: skip={skip}, exception_type={type(e).__name__}, error={e}",
+                print(
+                    f"      !!! Exception while fetching question topic data: skip={skip}, exception_type={type(e).__name__}, error={e}",
                 )
                 return []
+            
 
+def process_rtb_question_topic(path, logger, session, mode):
+    logger.info(f"Starting question topic dataset load")
 
-def process_rtb_question_topic(runner: RtbRunner):
-    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
+    print(f"  --- Fetching question topic data ---")
+    data = fetch_question_topic(session, mode)
+    print(f"  --- Fetch completed: {len(data)} question topic retrieved ---")
 
-    print(f"  --- Fetching {runner.dataset_name} data ---")
-    data = fetch_question_topic(runner.session, runner.logger, runner.get_fetching_type())
-    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
+    print(f"  --- Loading question topic into bronze ---")
+    load_full_data_into_bronze(data,path)
 
-    print(f"  --- Loading {runner.dataset_name} into bronze ---")
-    status = runner.load_data_into_bronze(data,key="",mode="write")
-
-    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
+    logger.info(f"Loading process finished. Summary: numOutputRows={len(data)}\n")
