@@ -1,13 +1,16 @@
 from datetime import date
+from pyspark.sql import DataFrame
+from pyspark.sql import functions as F
+from databricks.sdk.runtime import spark
 from databricks.labs.dqx import check_funcs
-from databricks.labs.dqx.engine import DQEngine
 from databricks.labs.dqx.rule import DQRowRule, DQDatasetRule
-from pyspark.sql.functions import col,trim,from_unixtime,to_date,lag,unix_timestamp,when, split,cast
-
-from utility.bts_runner import BtsRunner
-
-
-today = date.today().isoformat()
+from utility.logs import get_path
+from .utils import (
+    extract_data_from_bronze,
+    data_quality_check,
+    load_incremental_data_into_silver,
+    load_quarantine_data_into_silver,
+)
 
 checks = [
     # sub_id: not null and unique
@@ -16,14 +19,14 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="sub_id",
-        user_metadata={"rule_category":"Completeness"}
+        user_metadata={"rule_category": "Completeness"},
     ),
     DQDatasetRule(
         name="sub_id_is_unique",
         criticality="error",
         check_func=check_funcs.is_unique,
         columns=["sub_id"],
-        user_metadata={"rule_category":"Uniqueness"}
+        user_metadata={"rule_category": "Uniqueness"},
     ),
     # question_title_slug: not null
     DQRowRule(
@@ -31,17 +34,19 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="question_title_slug",
-        user_metadata={"rule_category":"Completeness"}
+        user_metadata={"rule_category": "Completeness"},
     ),
-
     # sub_date: between 2016-08-21 and today
     DQRowRule(
         name="sub_date_in_range_2016_08_21_to_today",
         criticality="warn",
         check_func=check_funcs.is_in_range,
         column="sub_date",
-        check_func_kwargs={"min_limit": "2016-08-21", "max_limit": today},
-        user_metadata={"rule_category":"Range/Validity"}
+        check_func_kwargs={
+            "min_limit": "2016-08-21",
+            "max_limit": date.today().isoformat(),
+        },
+        user_metadata={"rule_category": "Range/Validity"},
     ),
     # language: not null and in allowed list
     DQRowRule(
@@ -49,7 +54,7 @@ checks = [
         criticality="warn",
         check_func=check_funcs.is_not_null,
         column="language",
-        user_metadata={"rule_category":"Completeness"}
+        user_metadata={"rule_category": "Completeness"},
     ),
     DQRowRule(
         name="language_in_allowed_list",
@@ -57,9 +62,9 @@ checks = [
         check_func=check_funcs.is_in_list,
         check_func_kwargs={
             "column": "language",
-            "allowed": ["'python3'", "'cpp'", "'mysql'", "'mssql'"]
+            "allowed": ["'python3'", "'cpp'", "'mysql'", "'mssql'"],
         },
-        user_metadata={"rule_category":"Range/Validity"}
+        user_metadata={"rule_category": "Range/Validity"},
     ),
     # status_display: not null and in allowed list
     DQRowRule(
@@ -67,7 +72,7 @@ checks = [
         criticality="error",
         check_func=check_funcs.is_not_null,
         column="status_display",
-        user_metadata={"rule_category":"Completeness"}
+        user_metadata={"rule_category": "Completeness"},
     ),
     DQRowRule(
         name="status_display_in_allowed_list",
@@ -81,9 +86,11 @@ checks = [
                 "'Runtime Error'",
                 "'Time Limit Exceeded'",
                 "'Memory Limit'",
-            ]
+                "'Memory Limit Exceeded'",
+                "'Output Limit Exceeded'"
+            ],
         },
-        user_metadata={"rule_category":"Range/Validity"}
+        user_metadata={"rule_category": "Range/Validity"},
     ),
     DQRowRule(
         name="runtime_ms_and_memory_mb_not_exactly_one_null",
@@ -95,7 +102,6 @@ checks = [
         },
         user_metadata={"rule_category": "Completeness"},
     ),
-
     # Accepted submission less than 1 minute after the previous Accepted submission
     # of the same question (question_title_slug is the question identifier;
     DQDatasetRule(
@@ -121,59 +127,95 @@ checks = [
             "condition_column": "condition",
             "msg": "same question accepted again less than 1 minute earlier",
         },
-        user_metadata={"rule_category":"Range/Validity"}
+        user_metadata={"rule_category": "Range/Validity"},
     ),
 ]
 
 
-DQEngine.validate_checks(checks)
+def clean_data(df_bronze: DataFrame) -> DataFrame:
+    return (
+        df_bronze.withColumn("id", F.trim(F.col("id")))
+        .withColumn("lang", F.trim(F.col("lang")))
+        .withColumn("memory", F.trim(F.col("memory")))
+        .withColumn("runtime", F.trim(F.col("runtime")))
+        .withColumn("statusDisplay", F.trim(F.col("statusDisplay")))
+        .withColumn("timestamp", F.trim(F.col("timestamp")))
+        .withColumn("titleSlug", F.trim(F.col("titleSlug")))
+        .withColumn("id", F.col("id").cast("long"))
+        .withColumn("timestamp", F.col("timestamp").cast("long"))
+        .withColumn(
+            "runtime",
+            F.when(F.col("runtime") == "N/A", None)
+            .otherwise(F.split(F.col("runtime"), " ")[0])
+            .cast("integer"),
+        )
+        .withColumn(
+            "memory",
+            F.when(F.col("memory") == "N/A", None)
+            .when(F.col("memory") == "0.0B", 0.0)
+            .otherwise(F.split(F.trim(F.col("memory")), " ")[0])
+            .cast("double"),
+        )
+        .withColumn("timestamp", F.from_unixtime(F.col("timestamp")))
+        .withColumn("sub_date", F.to_date(F.col("timestamp")))
+        .withColumnRenamed("id", "sub_id")
+        .withColumnRenamed("lang", "language")
+        .withColumnRenamed("runtime", "runtime_ms")
+        .withColumnRenamed("memory", "memory_mb")
+        .withColumnRenamed("titleSlug", "question_title_slug")
+        .withColumnRenamed("statusDisplay", "status_display")
+        .withColumnRenamed("lang", "language")
+        .select(
+            "sub_id",
+            "question_title_slug",
+            "sub_date",
+            "language",
+            "timestamp",
+            "status_display",
+            "runtime_ms",
+            "memory_mb",
+        )
+    )
 
 
-def transform_data(df_bronze_submission):
-    df_trim =df_bronze_submission.withColumn("id", trim(col("id")))\
-        .withColumn("lang", trim(col("lang")))\
-        .withColumn("memory", trim(col("memory")))\
-        .withColumn("runtime", trim(col("runtime")))\
-        .withColumn("statusDisplay", trim(col("statusDisplay")))\
-        .withColumn("timestamp", trim(col("timestamp")))\
-        .withColumn("titleSlug", trim(col("titleSlug")))
+def transform_data(df: DataFrame) -> DataFrame:
+    silver_storage_path = get_path("leetdev", "silver", "storage")
+    df_question_info = spark.read.load(
+        f"{silver_storage_path}/question_information"
+    ).select("question_id", "question_title_slug")
 
-    df_cast = df_trim.withColumn("id", col("id").cast("long"))\
-        .withColumn("timestamp", col("timestamp").cast("long"))\
-        .withColumn("runtime", when(col("runtime")=="N/A",None).otherwise(split(col("runtime")," ")[0]).cast("integer"))\
-        .withColumn("memory", when(col("memory")=="N/A",None).when(col("memory")=="0.0B",0.0).otherwise(split(trim(col("memory"))," ")[0]).cast("double"))
-
-    df_date = df_cast.withColumn("timestamp", from_unixtime(col("timestamp")))\
-        .withColumn("sub_date", to_date(col("timestamp")))
-
-    df_rename = df_date.withColumnRenamed("id", "sub_id")\
-        .withColumnRenamed("lang", "language")\
-        .withColumnRenamed("runtime","runtime_ms")\
-        .withColumnRenamed("memory","memory_mb")\
-        .withColumnRenamed("titleSlug","question_title_slug")\
-        .withColumnRenamed("statusDisplay","status_display")\
-        .withColumnRenamed("lang","language")
-    df_final = df_rename.select(
-                    "sub_id","question_title_slug",
-                    "sub_date","language",
-                    "timestamp","status_display",
-                    "runtime_ms","memory_mb",
-                )
-    return df_final
+    return (
+        df.alias("s")
+        .join(df_question_info.alias("q"), "question_title_slug", "left")
+        .select(
+            "s.sub_id",
+            "q.question_id",
+            "s.sub_date",
+            "s.timestamp",
+            "s.status_display",
+            "s.language",
+            "s.runtime_ms",
+            "s.memory_mb",
+            "s._ingested_date",
+        )
+    )
 
 
+def process_bts_submission_information(paths, logger) -> None:
+    logger.info(f"Starting process submission information dataset")
 
-def process_bts_submission_information(runner: BtsRunner):
-    runner.logger.info(f"Starting process {runner.dataset_name}")
+    print(f"   --- Extract submission information data ---")
+    df_bronze = extract_data_from_bronze(paths["bronze_storage_data_path"])
 
-    print(f"   --- Extract {runner.dataset_name} data ---")
-    df_bronze = runner.extract_data_from_bronze("submission")
+    print(f"   --- Transform submission information data ---")
+    df_clean = clean_data(df_bronze)
+    valid_df, invalid_df = data_quality_check(df_clean, checks)
+    valid_df = transform_data(valid_df)
 
-    print(f"   --- Transform {runner.dataset_name} data ---")
-    df_clean = transform_data(df_bronze)
-    valid_df, invalid_df = runner.data_quality_check(df_clean, checks)
+    print(f"   --- Incremental load submission information data ---")
+    load_incremental_data_into_silver(valid_df, paths["silver_storage_data_path"])
+    load_quarantine_data_into_silver(invalid_df, paths["silver_quarantine_data_path"])
 
-    print(f"   --- Incremental load {runner.dataset_name} data ---")
-    runner.load_data_into_silver(valid_df,invalid_df, key="sub_id", mode = "merge")
-    
-    runner.logger.info(f"Summary: valid_rows={valid_df.count()} | invalid_rows={invalid_df.count()}\n")
+    logger.info(
+        f"Summary: valid_rows={valid_df.count()} | invalid_rows={invalid_df.count()}\n"
+    )
