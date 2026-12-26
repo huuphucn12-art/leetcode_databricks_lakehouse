@@ -6,6 +6,8 @@ requires-python = "==3.12.*"
 dependencies = [
     "databricks-connect>=18.0.9",
     "databricks-sdk>=0.140.0",
+    "databricks-sql-connector>=4.6.0",
+    "streamlit>=1.65.0"
 ]
 
 [dependency-groups]
