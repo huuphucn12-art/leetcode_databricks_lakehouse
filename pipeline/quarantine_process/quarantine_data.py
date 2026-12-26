@@ -1,12 +1,8 @@
 from utility.args import parse_args
-from utility.logs import get_logger
+from utility.logs import get_logger, get_path
 
 from .quarantine_summary import process_stg_quarantine_summary
 from .quarantine_details import process_stg_quarantine_detail
-
-
-def get_path(catalog: str, schema: str, volume: str) -> str:
-    return f"/Volumes/{catalog}/{schema}/{volume}"
 
 
 def main():
@@ -19,11 +15,11 @@ def main():
     gold_quarantine_path = get_path(args.catalog, args.gold, args.quarantine)
 
     datasets = [
-        ("submission","daily"),
-        ("contest","weekly"),
-        ("question_information","weekly"),
-        ("question_topic","weekly"),
-        ("question_daily","daily"),
+        ("submission", "daily"),
+        ("contest", "weekly"),
+        ("question_information", "weekly"),
+        ("question_topic", "weekly"),
+        ("question_daily", "daily"),
     ]
     paths = [
         bronze_storage_path,
@@ -32,10 +28,11 @@ def main():
         gold_quarantine_path,
     ]
 
-
     logger.info("Starting process quarantine data\n")
 
     num_summary = process_stg_quarantine_summary(datasets, paths)
-    num_detail = process_stg_quarantine_detail(datasets,paths)
+    num_detail = process_stg_quarantine_detail(datasets, paths)
 
-    logger.info(f"Quarantine process finished: summary = {num_summary} | detail = {num_detail}")
+    logger.info(
+        f"Quarantine process finished: quarantine_summary = {num_summary} | quarantine_detail = {num_detail}"
+    )
