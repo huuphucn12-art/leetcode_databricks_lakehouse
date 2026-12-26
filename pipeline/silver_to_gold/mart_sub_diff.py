@@ -1,4 +1,3 @@
-import sys
 def process_stg_mart_sub_diff(connection,logger):
     try:
         with connection.cursor() as cursor:
@@ -18,5 +17,4 @@ def process_stg_mart_sub_diff(connection,logger):
             cursor.execute(query)
         logger.info("Successfully update Mart Submission Difficulty MV view\n")
     except Exception as e:
-        logger.error(f" !!! Error while update Mart Submission Difficulty MV view\n, {e}")
-        sys.exit()
+        raise Exception(f" !!! Error while update Mart Submission Difficulty MV view\n, {e}")

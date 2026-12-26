@@ -1,5 +1,3 @@
-import sys
-
 def process_stg_mart_sub_contest(connection, logger):
     try:
         with connection.cursor() as cursor:
@@ -18,6 +16,5 @@ def process_stg_mart_sub_contest(connection, logger):
             cursor.execute(query)
         logger.info("Successfully update Mart Submission Contest view\n")
     except Exception as e:
-        logger.error(f" !!! Error while update Mart Submission Contest view\n, {e}")
-        sys.exit()
+        raise Exception(f" !!! Error while update Mart Submission Contest view\n, {e}")
         
