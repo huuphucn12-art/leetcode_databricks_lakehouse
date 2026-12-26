@@ -13,18 +13,15 @@ FOLDER_LANDING_CASES = [
     ("silver", "question_topic"),
     ("silver", "question_information"),
     ("silver", "submission"),
-    ("gold", "dim_contest"),
-    ("gold", "dim_submission"),
-    ("gold", "dim_topic"),
-    ("gold", "dim_daily"),
-    ("gold", "dim_question"),
 ]
 FOLDER_QUARANTINE_CASES = [
     ("silver", "contest"),
     ("silver", "question_daily"),
     ("silver", "question_topic"),
     ("silver", "question_information"),
-    ("silver", "submission")
+    ("silver", "submission"),
+    ("gold", "quarantine_summary"),
+    ("gold", "quarantine_detail")
 ]
 
 

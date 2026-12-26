@@ -9,16 +9,6 @@ on:
 jobs:
   Leetcode-Pipeline:
     runs-on: ubuntu-latest
-    env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }} 
-      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }} 
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }} 
-
-      BUNDLE_VAR_databricks_host: ${{ secrets.DATABRICKS_HOST }} 
-      BUNDLE_VAR_databricks_http_path: ${{ secrets.DATABRICKS_HTTP_PATH }} 
-      BUNDLE_VAR_databricks_token: ${{ secrets.DATABRICKS_TOKEN }} 
-      BUNDLE_VAR_leetcode_csrf_token: ${{ secrets.LEETCODE_CSRF_TOKEN }} 
-      BUNDLE_VAR_leetcode_session: ${{ secrets.LEETCODE_SESSION }} 
     steps:
       - name: 1. Checkout Code
         uses: actions/checkout@v4
@@ -30,20 +20,45 @@ jobs:
       - name: 3. Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.15.2'
+          python-version: '3.12'
       - name: 4. Install Dependencies
-        run: uv sync
+        run: uv sync --project tests --locked
 
       - name: 5. Setup Databricks CLI
         uses: databricks/setup-cli@main
         with:
           version: 1.20.0
 
-      - name: 6. Validate connecting to Databricks
+      - name: 6. Run tests
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
+          LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+        run: >-
+          uv run --project tests run_test
+          --catalog leetprod
+          --bronze bronze
+          --silver silver
+          --gold gold
+          --storage storage
+          --quarantine quarantine
+
+      - name: 7. Validate connecting to Databricks
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: databricks bundle validate -t prod
         
-      - name: 7. Deploy databricks bundle 
+      - name: 8. Deploy databricks bundle
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: databricks bundle deploy -t prod
       
-      - name: 8. Run pipeline
-        run: databricks bundle run -t prod Leetcode_Pipeline
+      - name: 9. Run pipeline
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: databricks bundle run -t prod pipeline
