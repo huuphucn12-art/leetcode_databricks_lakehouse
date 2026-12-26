@@ -2,7 +2,6 @@ import logging
 import sys
 
 def get_logger(name: str) -> logging.Logger:
-    """Logger that writes to stdout, which is where serverless job output shows up."""
     logger = logging.getLogger(name)
     if not logger.handlers:
         handler = logging.StreamHandler(sys.stdout)
@@ -16,3 +15,6 @@ def get_logger(name: str) -> logging.Logger:
         logger.propagate = False
     logger.setLevel(logging.INFO)
     return logger
+
+def get_path(catalog: str, schema: str, volume: str) -> str:
+    return f"/Volumes/{catalog}/{schema}/{volume}"
