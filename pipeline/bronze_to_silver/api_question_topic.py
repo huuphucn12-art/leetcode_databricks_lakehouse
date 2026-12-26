@@ -1,9 +1,13 @@
 from databricks.labs.dqx import check_funcs
 from databricks.labs.dqx.rule import DQRowRule, DQDatasetRule
 from databricks.labs.dqx.engine import DQEngine
-from pyspark.sql.functions import col, trim, transform
-
-from utility.bts_runner import BtsRunner
+from pyspark.sql.functions import col, trim, transform, explode
+from .utils import (
+    extract_data_from_bronze,
+    data_quality_check,
+    load_full_data_into_silver,
+    load_quarantine_data_into_silver,
+)
 checks = [
     # question_id: not null, positive, and unique
     DQRowRule(
@@ -50,7 +54,7 @@ checks = [
 DQEngine.validate_checks(checks)
 
 
-def transform_data(df_bronze_quest_topic):
+def clean_data(df_bronze_quest_topic):
     df_trim_cast = df_bronze_quest_topic.withColumn("questionId", col("questionId").cast("integer"))\
                     .withColumn("topicTags", transform(col("topicTags"),lambda x: trim(x["name"])))
     
@@ -61,18 +65,22 @@ def transform_data(df_bronze_quest_topic):
     
     return df_final
 
+def transform_data(df):
+    return df.withColumn("topic_tag",explode(col("topic_tag"))).select("question_id","topic_tag","_ingested_date")
 
-def process_bts_question_topic(runner: BtsRunner):
-    runner.logger.info(f"Starting process {runner.dataset_name}")
+def process_bts_question_topic(paths, logger):
+    logger.info(f"Starting process question topic")
 
-    print(f"   --- Extract {runner.dataset_name} data ---")
-    df_bronze = runner.extract_data_from_bronze("question_topic")
+    print(f"   --- Extract question topic data ---")
+    df_bronze = extract_data_from_bronze(paths["bronze_storage_data_path"])
 
-    print(f"   --- Transform {runner.dataset_name} data ---")
-    df_clean = transform_data(df_bronze)
-    valid_df, invalid_df = runner.data_quality_check(df_clean, checks)
+    print(f"   --- Transform question topic data ---")
+    df_clean = clean_data(df_bronze)
+    valid_df, invalid_df = data_quality_check(df_clean, checks)
+    valid_df = transform_data(valid_df)
 
-    print(f"   --- Full load {runner.dataset_name} data ---")
-    runner.load_data_into_silver(valid_df,invalid_df, key="question_id", mode = "write")
+    print(f"   --- Full load question topic data ---")
+    load_full_data_into_silver(valid_df,paths["silver_storage_data_path"])
+    load_quarantine_data_into_silver(invalid_df,paths["silver_quarantine_data_path"])
     
-    runner.logger.info(f"Summary: valid_rows={valid_df.count()} | invalid_rows={invalid_df.count()}\n")
+    logger.info(f"Summary: valid_rows={valid_df.count()} | invalid_rows={invalid_df.count()}\n")

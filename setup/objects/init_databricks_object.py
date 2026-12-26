@@ -1,4 +1,3 @@
-from databricks.connect import DatabricksSession
 from databricks.sdk.runtime import dbutils,spark
 from utility.logs import get_logger
 from utility.args import parse_args
@@ -22,7 +21,6 @@ def main():
         spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.bronze}`.`{args.storage}`""")
         spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.silver}`.`{args.storage}`""")
         spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.silver}`.`{args.quarantine}`""")
-        spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.gold}`.`{args.storage}`""")
         spark.sql(f"""CREATE VOLUME IF NOT EXISTS `{args.catalog}`.`{args.gold}`.`{args.quarantine}`""")
 
         logger.info("Successfully create databricks object\n")

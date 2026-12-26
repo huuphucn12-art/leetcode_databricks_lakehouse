@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-YEARS = [datetime.today().year,datetime.today().year-1]
+YEARS = [datetime.today().year, datetime.today().year - 1]
 DAY_SECOND = 86400
 WEEK_SECOND = 604800
 
@@ -18,5 +18,3 @@ def is_valid_second_timestamp(timestamp, mode):
         return gap <= DAY_SECOND
     elif mode == "WEEK":
         return gap <= WEEK_SECOND
-
-

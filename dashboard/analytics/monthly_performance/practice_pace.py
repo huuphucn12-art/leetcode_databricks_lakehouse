@@ -4,7 +4,7 @@ from datetime import date
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from utils import get_connection
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
@@ -15,7 +15,7 @@ def load_daily_pace(year, month):
     })
 
     try:
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         params = {"year": year, "month": month}
         with conn.cursor() as cursor:
             query="""
@@ -46,7 +46,7 @@ def load_daily_challenge_data(year, month):
     })
 
     try:
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         params = {"year": year, "month": month}
         with conn.cursor() as cursor:
             query="""

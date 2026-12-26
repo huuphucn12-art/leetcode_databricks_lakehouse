@@ -1,12 +1,11 @@
 import time
 import random
-
-from utility.times import *
-from utility.rtb_runner import RtbRunner
+from utility.times import is_valid_second_timestamp
+from .utils import merge_data_into_bronze
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
-def fetch_submissions(session,logger, mode="full"):
+def fetch_submissions(session, mode="full"):
     if mode == "none":
         return []
     query = """
@@ -39,7 +38,7 @@ def fetch_submissions(session,logger, mode="full"):
                     submissions = submissionList.get("submissions", [])
 
                     if not submissions:
-                        logger.error("Your leetcode_session is expired, please update in unity catalog secrets")
+                        print("      !!! Your leetcode_session is expired, please update in unity catalog secrets")
                         return []
                     if mode == "full":
                         submission_data.extend(submissions)
@@ -59,42 +58,41 @@ def fetch_submissions(session,logger, mode="full"):
                     )
                     break
                 elif response.status_code == 401:
-                    logger.error(
-                        f"LeetCode cookie is expired or unauthorized: http_status={response.status_code}",
+                    print(
+                        f"      !!! LeetCode cookie is expired or unauthorized: http_status={response.status_code}",
                     )
                     return []
 
                 elif response.status_code == 429:
                     if attempt == max_retries:
-                        logger.error(
-                            f"Rate limit while fetching submissions; retries exhausted: offset={offset}",
+                        print(
+                            f"      !!! Rate limit while fetching submissions; retries exhausted: offset={offset}",
                         )
                         return []
-                    logger.warning(
-                        f"HTTP 429 while fetching submissions; offset={offset}, retry attempt={attempt + 1}/{max_retries}",
+                    print(
+                        f"      !!! HTTP 429 while fetching submissions; offset={offset}, retry attempt={attempt + 1}/{max_retries}",
                     )
                     time.sleep(2)
 
                 else:
-                    logger.error(
-                        f"API connection error while fetching submissions: offset={offset}, http_status={response.status_code}",
+                    print(
+                        f"      !!! API connection error while fetching submissions: offset={offset}, http_status={response.status_code}",
                     )
                     return []
 
             except Exception as e:
-                logger.exception(
-                    f"Exception while fetching submissions: offset={offset}, mode={mode}, exception_type={type(e).__name__}, error={e}",
+                print(
+                    f"      !!! Exception while fetching submissions: offset={offset}, mode={mode}, exception_type={type(e).__name__}, error={e}",
                 )
                 return []
 
-def process_rtb_submission_information(runner: RtbRunner):
-    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
+def process_rtb_submission_information(path, logger, session, mode):
+    logger.info(f"Starting submission dataset load")
 
-    print(f"  --- Fetching {runner.dataset_name} data ---")
-    data = fetch_submissions(runner.session, runner.logger, runner.get_fetching_type())
-    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
+    print(f"  --- Fetching submission data ---")
+    data = fetch_submissions(session, mode)
+    print(f"  --- Fetch completed: {len(data)} submission retrieved ---")
 
-    print(f"  --- Loading {runner.dataset_name} into bronze ---")
-    status = runner.load_data_into_bronze(data,key="id",mode="merge")
-
-    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
+    print(f"  --- Loading submission into bronze ---")
+    merge_data_into_bronze(data,path,key = "id")
+    logger.info(f"Loading process finished. Summary: numOutputRows={len(data)}\n")

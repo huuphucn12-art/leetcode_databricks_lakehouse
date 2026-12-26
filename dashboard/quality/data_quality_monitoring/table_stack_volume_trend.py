@@ -3,7 +3,8 @@ import streamlit as st
 from datetime import date
 import plotly.express as px
 import plotly.graph_objects as go
-from utils import _build_common_filters, get_connection
+from utils import _build_common_filters
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
@@ -24,7 +25,7 @@ def load_dq_summary_trend_data(
         base_params, table_filter, _ = _build_common_filters(
             start_date, end_date, selected_table
         )
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         with conn.cursor() as cursor:
             query = f"""
                 SELECT

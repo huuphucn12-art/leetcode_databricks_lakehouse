@@ -1,12 +1,11 @@
 import time
-
-from utility.rtb_runner import RtbRunner
-from utility.times import *
+from utility.times import is_valid_second_timestamp
+from.utils import load_incremental_data_into_bronze
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
 
-def get_full_contest_list(session,logger):
+def get_full_contest_list(session):
     query = """
         query allContests {
             allContests {
@@ -30,29 +29,29 @@ def get_full_contest_list(session,logger):
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    logger.error(
-                        f"Rate limit while fetching all contest data; retries exhausted"
+                    print(
+                        f"      !!! Rate limit while fetching all contest data; retries exhausted"
                     )
                     return []
-                logger.warning(
-                    f"HTTP 429 while fetching all contest data; retry attempt={attempt + 1}/{max_retries}",
+                print(
+                    f"      !!! HTTP 429 while fetching all contest data; retry attempt={attempt + 1}/{max_retries}",
                 )
                 time.sleep(2)
 
             else:
-                logger.error(
-                    f"API connection error while fetching all contest data: http_status={response.status_code}",
+                print(
+                    f"      !!! API connection error while fetching all contest data: http_status={response.status_code}",
                 )
                 return []
         except Exception as e:
-            logger.exception(
-                f"Exception while fetching all contest data: exception_type={type(e).__name__}, error={e}",
+            print(
+                f"      !!! Exception while fetching all contest data: exception_type={type(e).__name__}, error={e}",
             )
             return []
 
 
 
-def get_update_contest_list(session,logger):
+def get_update_contest_list(session):
     numPage = 1
     contest_list = []
     max_retries = 3
@@ -85,29 +84,29 @@ def get_update_contest_list(session,logger):
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    logger.error(
-                        f"Rate limit while fetching updated contest data; retries exhausted"
+                    print(
+                        f"      !!! Rate limit while fetching updated contest data; retries exhausted"
                     )
                     return []
-                logger.warning(
-                    f"HTTP 429 while fetching updated contest data; retry attempt={attempt + 1}/{max_retries}",
+                print(
+                    f"      !!! HTTP 429 while fetching updated contest data; retry attempt={attempt + 1}/{max_retries}",
                 )
                 time.sleep(2)
 
             else:
-                logger.error(
-                    f"API connection error while fetching updated contest data: http_status={response.status_code}",
+                print(
+                    f"      !!! API connection error while fetching updated contest data: http_status={response.status_code}",
                 )
                 return []
         except Exception as e:
-            logger.exception(
-                f"Exception while fetching updated contest data: exception_type={type(e).__name__}, error={e}",
+            print(
+                f"      !!! Exception while fetching updated contest data: exception_type={type(e).__name__}, error={e}",
             )
             return []
 
 
 
-def get_detail_contest_data(session, contest_slug, logger):
+def get_detail_contest_data(session, contest_slug):
     query = """
         query getContestInfo($contestSlug: String!) {
             contest(titleSlug: $contestSlug) {
@@ -134,40 +133,40 @@ def get_detail_contest_data(session, contest_slug, logger):
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    logger.error(
-                        f"Rate limit while fetching contest detail; retries exhausted: contest_slug={contest_slug}",
+                    print(
+                        f"      !!! Rate limit while fetching contest detail; retries exhausted: contest_slug={contest_slug}",
                     )
                     return []
-                logger.warning(
-                    f"HTTP 429 while fetching contest detail; contest_slug={contest_slug}, retry attempt={attempt + 1}/{max_retries}",
+                print(
+                    f"      !!! HTTP 429 while fetching contest detail; contest_slug={contest_slug}, retry attempt={attempt + 1}/{max_retries}",
                 )
                 time.sleep(2)
 
             else:
-                logger.error(
-                    f"API connection error while fetching contest detail: contest_slug={contest_slug}, http_status={response.status_code}",
+                print(
+                    f"      !!! API connection error while fetching contest detail: contest_slug={contest_slug}, http_status={response.status_code}",
                 )
                 return []
 
         except Exception as e:
-            logger.exception(
-                f"Exception while getting contest detail: contest_slug={contest_slug}, exception_type={type(e).__name__}, error={e}",
+            print(
+                f"      !!! Exception while getting contest detail: contest_slug={contest_slug}, exception_type={type(e).__name__}, error={e}",
             )
             return []
 
 
-def fetch_contest(session,logger,mode):
+def fetch_contest(session,mode):
     if mode == "full":
-        contest_list = get_full_contest_list(session,logger)
+        contest_list = get_full_contest_list(session)
     elif mode == "update":
-        contest_list = get_update_contest_list(session,logger)
+        contest_list = get_update_contest_list(session)
     else:
         contest_list = []
 
     contest_data = []
     for idx, contest in enumerate(contest_list, start=1):
         titleSlug = contest.get("titleSlug")
-        questions = get_detail_contest_data(session, titleSlug, logger)
+        questions = get_detail_contest_data(session, titleSlug)
 
         contest_data.append(
             {
@@ -182,14 +181,14 @@ def fetch_contest(session,logger,mode):
     return contest_data
 
 
-def process_rtb_contest_information(runner: RtbRunner):
-    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
+def process_rtb_contest_information(path, logger, session, mode):
+    logger.info(f"Starting contest dataset load")
 
-    print(f"  --- Fetching {runner.dataset_name} data ---")
-    data = fetch_contest(runner.session, runner.logger, runner.get_fetching_type())
-    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
+    print(f"  --- Fetching contest data ---")
+    data = fetch_contest(session, mode)
+    print(f"  --- Fetch completed: {len(data)} contest retrieved ---")
 
-    print(f"  --- Loading {runner.dataset_name} into bronze ---")
-    status = runner.load_data_into_bronze(data,key="titleSlug",mode="merge")
+    print(f"  --- Loading contest into bronze ---")
+    load_incremental_data_into_bronze(data,path)
 
-    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
+    logger.info(f"Loading process finished. Summary: numOutputRows={len(data)}\n")

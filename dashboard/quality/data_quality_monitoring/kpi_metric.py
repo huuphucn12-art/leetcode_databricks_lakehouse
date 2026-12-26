@@ -1,7 +1,8 @@
 import pandas as pd
 import streamlit as st  
 from datetime import date, timedelta
-from utils import _build_common_filters, get_connection
+from utils import _build_common_filters
+from utility.connection import get_connection_for_analysis
 
 def _get_period_metrics(df: pd.DataFrame, period_name: str) -> dict:
     row = df[df["period"] == period_name]
@@ -41,7 +42,7 @@ def load_dq_kpi_data(
         )
         kpi_params = {**base_params, "prev_start": str(prev_start)}
 
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         with conn.cursor() as cursor:
             query = f"""
                 SELECT

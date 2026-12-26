@@ -1,4 +1,4 @@
-from pyspark.sql.types import StructType,StructField,StringType,ArrayType,MapType
+from pyspark.sql.types import StructType,StructField,StringType,ArrayType,MapType, DateType
 
 
 contest_schema = StructType(
@@ -11,5 +11,6 @@ contest_schema = StructType(
             ArrayType(MapType(StringType(), StringType(), True)),
             True,
         ),
+        StructField("_ingested_date", DateType(), True)
     ]
 )

@@ -1,11 +1,10 @@
 import time
-
-from utility.times import *
-from utility.rtb_runner import RtbRunner
+from .utils import load_incremental_data_into_bronze
 
 GRAPHQL_URL = "https://leetcode.com/graphql"
 
-def get_total_num_question(session,logger):
+
+def get_total_num_question(session):
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -34,37 +33,40 @@ def get_total_num_question(session,logger):
 
             if response.status_code == 200:
                 data = response.json()
-                problemsetQuestionList = data.get("data", {}).get("problemsetQuestionList", {})
+                problemsetQuestionList = data.get("data", {}).get(
+                    "problemsetQuestionList", {}
+                )
                 total_num = problemsetQuestionList.get("total", -1)
                 return total_num
 
             elif response.status_code == 429:
                 if attempt == max_retries:
-                    logger.error(
-                        "Rate limit while getting the number of questions; retries exhausted",
+                    print(
+                        "      !!! Rate limit while getting the number of questions; retries exhausted",
                     )
                     return -1
-                logger.warning(
-                    f"HTTP 429 while getting the number of questions; retry attempt={attempt + 1}/{max_retries}",
+                print(
+                    f"      !!! HTTP 429 while getting the number of questions; retry attempt={attempt + 1}/{max_retries}",
                 )
                 time.sleep(2)
 
             else:
-                logger.error(
-                    f"API connection error while getting the number of questions: http_status={response.status_code}",
+                print(
+                    f"      !!! API connection error while getting the number of questions: http_status={response.status_code}",
                 )
                 return -1
-            
+
         except Exception as e:
-            logger.exception(
-                f"Exception while getting the number of questions: exception_type={type(e).__name__}, error={e}",
+            print(
+                f"      !!! Exception while getting the number of questions: exception_type={type(e).__name__}, error={e}",
             )
             return -1
 
-def fetch_question_information(session,logger, mode="full"):
+
+def fetch_question_information(session, mode="full"):
     if mode == "none":
         return []
-    
+
     query = """
         query getProblems($categorySlug: String, $limit: Int, $skip: Int, $filters: QuestionListFilterInput) {
             problemsetQuestionList: questionList(
@@ -88,7 +90,7 @@ def fetch_question_information(session,logger, mode="full"):
     quest_infor = []
     limit = 100
     max_retries = 3
-    total_question = 0 if mode == "full" else get_total_num_question(session,logger)
+    total_question = 0 if mode == "full" else get_total_num_question(session)
     skip = 0 if mode == "full" else total_question - 100
 
     if total_question == -1:
@@ -111,42 +113,45 @@ def fetch_question_information(session,logger, mode="full"):
                     if questions:
                         quest_infor.extend(questions)
                         skip += limit
-                        print(f"      Successfully retrieved {len(quest_infor)} questions...")
+                        print(
+                            f"      Successfully retrieved {len(quest_infor)} questions..."
+                        )
                         break
                     else:
                         return quest_infor
 
                 elif response.status_code == 429:
                     if attempt == max_retries:
-                        logger.error(
-                            f"Rate limit while fetching question information; retries exhausted: skip={skip}",
+                        print(
+                            f"      !!! Rate limit while fetching question information; retries exhausted: skip={skip}",
                         )
                         return []
-                    logger.warning(
-                        f"HTTP 429 while fetching question information; skip={skip}, retry attempt={attempt + 1}/{max_retries}",
+                    print(
+                        f"      !!! HTTP 429 while fetching question information; skip={skip}, retry attempt={attempt + 1}/{max_retries}",
                     )
                     time.sleep(2)
 
                 else:
-                    logger.error(
-                        f"API connection error while fetching question information: skip={skip}, http_status={response.status_code}",
+                    print(
+                        f"      !!! API connection error while fetching question information: skip={skip}, http_status={response.status_code}",
                     )
                     return []
 
             except Exception as e:
-                logger.exception(
-                    f"Exception while fetching question information: skip={skip}, exception_type={type(e).__name__}, error={e}",
+                print(
+                    f"      !!! Exception while fetching question information: skip={skip}, exception_type={type(e).__name__}, error={e}",
                 )
                 return []
 
-def process_rtb_question_information(runner: RtbRunner):
-    runner.logger.info(f"Starting dataset load: dataset={runner.dataset_name}, path={runner.bronze_storage_path}")
 
-    print(f"  --- Fetching {runner.dataset_name} data ---")
-    data = fetch_question_information(runner.session, runner.logger, runner.get_fetching_type())
-    print(f"  --- Fetch completed: {len(data)} {runner.dataset_name} retrieved ---")
+def process_rtb_question_information(path, logger, session, mode):
+    logger.info(f"Starting question_information dataset load")
 
-    print(f"  --- Loading {runner.dataset_name} into bronze ---")
-    status = runner.load_data_into_bronze(data,key="questionId",mode="merge")
+    print(f"  --- Fetching question information data ---")
+    data = fetch_question_information(session, mode)
+    print(f"  --- Fetch completed: {len(data)} question retrieved ---")
 
-    runner.logger.info(f"Summary: numOutputRows={runner.get_num_ouput_rows(status)}\n")
+    print(f"  --- Incrementally load question information into bronze ---")
+    load_incremental_data_into_bronze(data, path)
+
+    logger.info(f"Loading process finished. Summary: numOutputRows={len(data)}\n")

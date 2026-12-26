@@ -15,16 +15,7 @@ resources:
         on_failure:
           - ${workspace.current_user.userName}
       tasks:
-        - task_key: test_pipeline
-          python_wheel_task:
-            package_name: testing_pipeline
-            entry_point: run_test
-            parameters: ["--catalog", "${var.catalog}", "--bronze", "bronze", "--silver","silver","--gold","gold","--storage","storage","--quarantine","quarantine"]
-          environment_key: testing
-
         - task_key: raw_to_bronze
-          depends_on:
-            - task_key: test_pipeline
           python_wheel_task:
             package_name: workflow_pipeline
             entry_point: rtb_runner

@@ -1,6 +1,6 @@
 import pandas as pd
 import streamlit as st
-from utils import get_connection
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
@@ -8,7 +8,7 @@ def load_overall_data():
     df = pd.DataFrame({'activity_year': pd.Series(dtype='int16'),})
 
     try:
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         with conn.cursor() as cursor:
             query="""
                 WITH cte_submission_information AS

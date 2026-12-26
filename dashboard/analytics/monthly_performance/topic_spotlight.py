@@ -1,7 +1,7 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from utils import get_connection
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
@@ -12,7 +12,7 @@ def load_topic_spotlight(year, month):
     })
 
     try:
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         params = {"year": year, "month": month}
         with conn.cursor() as cursor:
             query="""

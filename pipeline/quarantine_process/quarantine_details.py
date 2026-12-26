@@ -1,8 +1,8 @@
 from datetime import date
 from functools import reduce
-from pyspark.sql import DataFrame, functions as F
 from databricks.sdk.runtime import spark
 from utility.times import is_valid_weekend
+from pyspark.sql import DataFrame, functions as F
 
 def create_issue_df(issue: str, table_name: str, path) -> DataFrame:
     severity = "WARN" if issue == "_warnings" else "ERROR"
@@ -44,7 +44,7 @@ def create_issue_df(issue: str, table_name: str, path) -> DataFrame:
     return df_exploded
 
 
-def process_stg_quarantine_detail(datasets, paths) -> DataFrame:
+def process_stg_quarantine_detail(datasets, paths) -> int:
     summaries = []
     source_path, dest_path = paths[2], paths[3]
 
