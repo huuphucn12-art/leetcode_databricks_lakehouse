@@ -1,16 +1,14 @@
-from pyspark.sql.types import StructField,StructType,StringType,DateType,ArrayType,MapType,IntegerType
+from pyspark.sql.types import StructField,StructType,StringType,DateType,LongType,IntegerType
 
 
 contest_schema = StructType(
     [
-        StructField("contest_title_slug", StringType(), False),
-        StructField("contest_title", StringType(), False),
-        StructField("date", DateType(), False),
-        StructField("start_time", StringType(), False),
-        StructField(
-            "questions",
-            ArrayType(MapType(StringType(), IntegerType(), True)),
-            True,
-        ),
+        StructField("contest_id", LongType(), True),      
+        StructField("contest_title_slug", StringType(), True),
+        StructField("contest_title", StringType(), True),
+        StructField("start_time", StringType(), True),
+        StructField("question_id", IntegerType(), True),
+        StructField("credit", IntegerType(), True),
+        StructField("_ingested_date", DateType(), True)
     ]
 )
