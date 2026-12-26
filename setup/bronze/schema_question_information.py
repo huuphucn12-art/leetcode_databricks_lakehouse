@@ -1,4 +1,4 @@
-from pyspark.sql.types import StructType, StructField, StringType
+from pyspark.sql.types import StructType, StructField, StringType, DateType
 
 question_information_schema = StructType(
     [
@@ -8,5 +8,6 @@ question_information_schema = StructType(
         StructField("questionId", StringType(), True),
         StructField("title", StringType(), True),
         StructField("titleSlug", StringType(), True),
+        StructField("_ingested_date", DateType(), True)
     ]
 )

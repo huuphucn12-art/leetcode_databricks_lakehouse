@@ -1,4 +1,4 @@
-from pyspark.sql.types import StructType, StructField, StringType
+from pyspark.sql.types import StructType, StructField, StringType, DateType
 
 submission_schema = StructType(
     [
@@ -9,5 +9,6 @@ submission_schema = StructType(
         StructField("lang", StringType(), True),
         StructField("runtime", StringType(), True),
         StructField("memory", StringType(), True),
+        StructField("_ingested_date", DateType(), True)
     ]
 )
