@@ -5,10 +5,11 @@ from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
-def load_runtime_memory_topic_data():
+def load_runtime_memory_topic_data(year):
     df = pd.DataFrame({"topic_name": pd.Series(dtype="string")})
     try:
         conn = get_connection_for_analysis()
+        params = {"year": year}
         with conn.cursor() as cursor:
             query = """
                 SELECT 
@@ -18,10 +19,10 @@ def load_runtime_memory_topic_data():
                     runtime_ms,
                     memory_mb
                 FROM mart_submission_topic
-                WHERE topic_tag is not NULL AND status_display = "Accepted"        
+                WHERE topic_tag is not NULL AND status_display = "Accepted" AND YEAR(sub_date) = :year     
             """
 
-            cursor.execute(query)
+            cursor.execute(query, parameters= params)
             df = pd.DataFrame(
                 cursor.fetchall(), columns=[desc[0] for desc in cursor.description]
             )
@@ -46,7 +47,6 @@ def render_runtime_memory_topic_scatter(df_topic):
                 x="memory_mb",
                 y="runtime_ms",
                 color="topic_name",
-                title="question_title",
                 hover_data=["question_title"],
                 opacity=0.7,
                 labels={

@@ -6,7 +6,7 @@ from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
-def load_topic_mastery_data():
+def load_topic_mastery_data(year):
     df = pd.DataFrame(
         {
             "activity_year": pd.Series(dtype="int16"),
@@ -15,6 +15,7 @@ def load_topic_mastery_data():
     )
     try:
         conn = get_connection_for_analysis()
+        params = {"year": year}
         with conn.cursor() as cursor:
             query = f"""
                 WITH cte_topic_analysis AS
@@ -35,7 +36,7 @@ def load_topic_mastery_data():
                         ROUND(total_solved*100.0 / total_submissions,2) AS acceptance_rate,
                         coalesce(ROUND(try_divide((easy_solved+2*medium_solved+3*hard_solved)*1.0, total_solved),2),0.0) AS avg_difficulty_score
                     FROM mart_submission_topic
-                    WHERE topic_tag IS NOT NULL
+                    WHERE topic_tag IS NOT NULL AND year(sub_date) = :year
                     GROUP BY activity_year,topic_name
                 )
                 SELECT 
@@ -47,7 +48,7 @@ def load_topic_mastery_data():
                 FROM cte_topic_analysis
                 ORDER BY total_submissions DESC
             """
-            cursor.execute(query)
+            cursor.execute(query, parameters= params)
             df = pd.DataFrame(
                 cursor.fetchall(), columns=[desc[0] for desc in cursor.description]
             )
