@@ -1,14 +1,14 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from utils import get_connection
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
 def load_runtime_memory_topic_data():
     df = pd.DataFrame({"topic_name": pd.Series(dtype="string")})
     try:
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         with conn.cursor() as cursor:
             query = """
                 SELECT 

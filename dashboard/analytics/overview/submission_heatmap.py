@@ -4,7 +4,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from utils import get_connection
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
@@ -13,7 +13,7 @@ def load_submission_data(year):
 
     try:
         params = {"year":year}
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         with conn.cursor() as cursor:
             query = f"""
                 SELECT 

@@ -1,14 +1,14 @@
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from utils import get_connection
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
 def load_contest_status_data():
     df = pd.DataFrame()
     try:
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         with conn.cursor() as cursor:
 
             query = """

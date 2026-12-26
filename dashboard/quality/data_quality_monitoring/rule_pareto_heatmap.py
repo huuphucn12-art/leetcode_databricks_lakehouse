@@ -2,7 +2,8 @@ import pandas as pd
 import streamlit as st  
 from datetime import date
 import plotly.express as px
-from utils import _build_common_filters, get_connection
+from utils import _build_common_filters
+from utility.connection import get_connection_for_analysis
 
 
 @st.cache_data(ttl=300)
@@ -25,7 +26,7 @@ def load_dq_rule_metrics_data(
         rule_params, table_filter, rule_extra_filters = _build_common_filters(
             start_date, end_date, selected_table, selected_severity, selected_category
         )
-        conn = get_connection()
+        conn = get_connection_for_analysis()
         with conn.cursor() as cursor:
             query = f"""
                 SELECT
