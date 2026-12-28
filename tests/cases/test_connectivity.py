@@ -14,7 +14,7 @@ def test_databricks_sql_connector(catalog, gold):
 
 
 def test_leetcode_cookies_session(catalog, bronze):
-    leetcode_session, csrf_token = leetcode_get_cookies_session(catalog, bronze)
+    leetcode_session, csrf_token = get_leetcode_cookies_session(catalog, bronze)
     assert leetcode_session, "LEETCODE_SESSION must be set in .env"
     assert csrf_token, "LEETCODE_CSRF_TOKEN must be set in .env"
 
