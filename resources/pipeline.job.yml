@@ -55,11 +55,6 @@ resources:
             environment_version: "6"
             dependencies:
               - ../dist/workflow_pipeline-0.0.2-py3-none-any.whl
-        - environment_key: testing
-          spec:
-            environment_version: "6"
-            dependencies:
-              - ../dist/testing_pipeline-0.0.1-py3-none-any.whl
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED
