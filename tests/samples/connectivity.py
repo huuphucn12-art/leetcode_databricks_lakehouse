@@ -2,11 +2,10 @@ import os
 import requests
 from databricks import sql
 from databricks.sdk import WorkspaceClient
-from databricks.sdk.runtime import dbutils
 from databricks.sql.exc import Error, InterfaceError, OperationalError
+w = WorkspaceClient()
 
 def databricks_get_credential():
-    w = WorkspaceClient()
     db_host = w.config.host
     db_http_path = os.getenv("DATABRICKS_HTTP_PATH")
     if not db_http_path:
@@ -69,16 +68,18 @@ def databricks_sql_connector(server_hostname, http_path, access_token, catalog, 
 
     return connected, message
 
-def leetcode_get_cookies_session(catalog, schema):
-    if "LEETCODE_SESSION" in os.environ or "LEETCODE_CSRF_TOKEN" in os.environ:
-        return (
-            os.getenv("LEETCODE_SESSION", ""),
-            os.getenv("LEETCODE_CSRF_TOKEN", ""),
+def get_leetcode_cookies_session(catalog, schema):
+    res = []
+    secrets = ["leetcode_session", "leetcode_csrf_token"]
+    secret_name = f"{catalog}.{schema}"
+    for s in secrets: 
+        response = w.api_client.do(
+            "GET",
+            f"/api/2.1/unity-catalog/secrets/{secret_name}.{s}",
+            query={"include_value": "true"},
         )
-
-    leetcode_session = dbutils.secrets.get(catalog = catalog, schema = schema, key = "leetcode_session")
-    csrf_token = dbutils.secrets.get(catalog = catalog, schema = schema, key = "leetcode_csrf_token")
-    return leetcode_session, csrf_token
+        res.append(response.get("effective_value"))
+    return res
 
 def leetcode_check_expired_cookies(leetcode_session,csrf_token):
     url = "https://leetcode.com/graphql"
