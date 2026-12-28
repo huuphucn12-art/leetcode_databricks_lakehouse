@@ -32,3 +32,6 @@ environment_version = "6"
 
 [tool.hatch.build.targets.wheel]
 packages = ["cases", "samples", "graphql", "secret_manager"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../utility" = "utility"
