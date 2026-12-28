@@ -9,12 +9,12 @@ def create_leetcode_session(catalog_name: str, bronze_schema: str) -> requests.S
     leetcode_session = dbutils.secrets.get(
         catalog=catalog_name,
         schema=bronze_schema,
-        key="leetcode_session",
+        key="LEETCODE_SESSION",
     )
     csrf_token = dbutils.secrets.get(
         catalog=catalog_name,
         schema=bronze_schema,
-        key="leetcode_csrf_token",
+        key="LEETCODE_CSRF_TOKEN",
     )
 
     header = {

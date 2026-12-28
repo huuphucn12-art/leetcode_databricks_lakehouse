@@ -70,7 +70,7 @@ def databricks_sql_connector(server_hostname, http_path, access_token, catalog, 
 
 def get_leetcode_cookies_session(catalog, schema):
     res = []
-    secrets = ["leetcode_session", "leetcode_csrf_token"]
+    secrets = ["LEETCODE_SESSION", "LEETCODE_CSRF_TOKEN"]
     secret_name = f"{catalog}.{schema}"
     for s in secrets: 
         response = w.api_client.do(

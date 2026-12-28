@@ -21,8 +21,8 @@ def _check_response(resp: requests.Response) -> dict[str, Any]:
 
 def get_leetcode_cookies_session():
     return {
-        "leetcode_csrf_token": os.getenv("leetcode_csrf_token", ""),
-        "leetcode_session": os.getenv("leetcode_session", ""),
+        "LEETCODE_CSRF_TOKEN": os.getenv("LEETCODE_CSRF_TOKEN"),
+        "LEETCODE_SESSION": os.getenv("LEETCODE_SESSION"),
     }
 
 def upsert_uc_secret(
