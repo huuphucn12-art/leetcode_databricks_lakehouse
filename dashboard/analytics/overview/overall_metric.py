@@ -20,6 +20,20 @@ def load_overall_data():
                         difficulty
                     FROM mart_submission_difficulty
                 )
+                ,cte_stats 
+                (
+                    SELECT 
+                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" THEN question_id END) as total_solved,
+                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" AND difficulty = "Easy" THEN question_id END) as easy_solved,
+                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" AND difficulty = "Medium" THEN question_id END) as medium_solved,
+                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" AND difficulty = "Hard" THEN question_id END) as hard_solved,
+                        COUNT(question_id) as total_submissions,
+                        COUNT(CASE WHEN status_display = "Accepted" THEN question_id END) as accepted_submissions,
+                        COUNT(CASE WHEN difficulty = "Easy" THEN question_id END) as total_easy_question,
+                        COUNT(CASE WHEN difficulty = "Medium" THEN question_id END) as total_medium_question,
+                        COUNT(CASE WHEN difficulty = "Hard" THEN question_id END) as total_hard_question
+                    FROM cte_submission_information
+                )
                 ,cte_streak_information 
                 (
                     SELECT 
@@ -31,59 +45,28 @@ def load_overall_data():
                         FROM (SELECT DISTINCT sub_date FROM cte_submission_information WHERE status_display = "Accepted")
                     ) as t
                 )
-                ,cte_accept_difficulty 
+                ,cte_streaks
                 (
                     SELECT 
-                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" THEN question_id END) as total_solved,
-                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" AND difficulty = "Easy" THEN question_id END) as easy_solved,
-                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" AND difficulty = "Medium" THEN question_id END) as medium_solved,
-                        COUNT(DISTINCT CASE WHEN status_display = "Accepted" AND difficulty = "Hard" THEN question_id END) as hard_solved
-                    FROM cte_submission_information
-
-                )
-                ,cte_submit_overall 
-                (
-                    SELECT 
-
-                        COUNT(question_id) as total_submissions,
-                        COUNT(CASE WHEN status_display = "Accepted" THEN question_id END) as accepted_submissions,
-                        COUNT(CASE WHEN difficulty = "Easy" THEN question_id END) as total_easy_question,
-                        COUNT(CASE WHEN difficulty = "Medium" THEN question_id END) as total_medium_question,
-                        COUNT(CASE WHEN difficulty = "Hard" THEN question_id END) as total_hard_question
-                    FROM cte_submission_information
-                )
-                ,cte_current_streak
-                (
-                    SELECT 
-                        coalesce(SUM(DISTINCT streak),0) as current_streak
-                    FROM cte_streak_information 
-                    WHERE sub_date IN (date_sub(GETDATE(),1), GETDATE()) 
-                )
-                ,cte_longest_streak
-                (
-                    SELECT MAX(streak) as longest_streak FROM cte_streak_information
+                        coalesce(SUM(DISTINCT CASE WHEN sub_date IN (date_sub(GETDATE(),1), GETDATE()) THEN streak END),0) as current_streak,
+                        MAX(streak) as longest_streak
+                    FROM cte_streak_information
                 )
                 ,cte_contest_participate
                 (
-                    SELECT COUNT(DISTINCT CASE WHEN status_display = "Accepted" THEN contest_title END) as contests_participated
-                    FROM mart_submission_contest
-                )
-                ,cte_main_language 
-                (
-                    SELECT  
-                        language
-                    FROM dim_submission
-                    GROUP BY language
-                    ORDER BY COUNT(*) DESC
-                    LIMIT 1
+                    SELECT COUNT(*) as contests_participated
+                    FROM (
+                        SELECT 
+                            contest_title
+                        FROM mart_submission_contest
+                        GROUP BY contest_title
+                        HAVING COUNT(DISTINCT question_id) = COUNT(DISTINCT CASE WHEN status_display = "Accepted" THEN question_id END)
+                    ) AS T
                 )
                 SELECT *
-                FROM cte_accept_difficulty
-                CROSS JOIN cte_submit_overall
-                CROSS JOIN cte_current_streak
-                CROSS JOIN cte_longest_streak
+                FROM cte_stats
+                CROSS JOIN cte_streaks
                 CROSS JOIN cte_contest_participate
-                CROSS JOIN cte_main_language
             """
 
             cursor.execute(query)

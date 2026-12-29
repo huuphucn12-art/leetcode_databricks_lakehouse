@@ -1,22 +1,23 @@
+# Note: The purpose of this file is to update Leetcode cookies.
+# When leetcode_session testcase failed, the scripts automatically triggers a callback to update
+# the new values in the .env file or repository secrets
+#
+# If you want to update them by manualy, uncomment the last code line then run: 
+# python tests\secret_manager\create_update_leetcode_cookies.py--catalog leetprod --bronze bronze --silver silver --gold gold --storage storage --quarantine quarantine
+
 import os
 from typing import Any
 import requests
-from dotenv import load_dotenv, find_dotenv
 from databricks.sdk import WorkspaceClient
+from utility.args import parse_args
 
-CATALOG = "leetprod"
-SCHEMA = "bronze"
+agrs = parse_args()
+CATALOG = agrs.catalog
+SCHEMA = agrs.bronze
 
-load_dotenv(find_dotenv(), override=True)
 w = WorkspaceClient()
 HOST = w.config.host
 AUTHORIZATION = w.config.authenticate().get("Authorization")
-
-secrets = {
-    "leetcode_csrf_token": os.getenv("leetcode_csrf_token", ""),
-    "leetcode_session": os.getenv("leetcode_session", ""),
-}
-
 
 def _check_response(resp: requests.Response) -> dict[str, Any]:
     if not resp.ok:
@@ -25,12 +26,13 @@ def _check_response(resp: requests.Response) -> dict[str, Any]:
         )
     return resp.json()
 
+def get_leetcode_cookies_session():
+    return {
+        "LEETCODE_CSRF_TOKEN": os.getenv("LEETCODE_CSRF_TOKEN"),
+        "LEETCODE_SESSION": os.getenv("LEETCODE_SESSION"),
+    }
 
 def upsert_uc_secret(
-    host: str,
-    authorization: str,
-    catalog_name: str,
-    schema_name: str,
     secret_name: str,
     value: str,
     timeout: int = 30,
@@ -39,10 +41,10 @@ def upsert_uc_secret(
     if not value:
         raise ValueError(f"Please type your '{secret_name}' in .env file")
 
-    base_url = f"{host}/api/2.1/unity-catalog/secrets"
-    full_name = f"{catalog_name}.{schema_name}.{secret_name}"
+    base_url = f"{HOST}/api/2.1/unity-catalog/secrets"
+    full_name = f"{CATALOG}.{SCHEMA}.{secret_name}"
     headers = {
-        "Authorization": authorization,
+        "Authorization": AUTHORIZATION,
         "Content-Type": "application/json",
     }
 
@@ -62,8 +64,8 @@ def upsert_uc_secret(
 
     if patch_resp.status_code == 404:
         post_payload = {
-            "catalog_name": catalog_name,
-            "schema_name": schema_name,
+            "catalog_name": CATALOG,
+            "schema_name": SCHEMA,
             "name": secret_name,
             "value": value,
         }
@@ -81,7 +83,8 @@ def upsert_uc_secret(
     return _check_response(patch_resp)
 
 
-if __name__ == "__main__":
-
+def process_secrets_in_catalog():
+    secrets = get_leetcode_cookies_session()
     for key, value in secrets.items():
-        upsert_uc_secret(HOST, AUTHORIZATION, CATALOG, SCHEMA, key, value)
+        upsert_uc_secret(key, value)
+# process_secrets_in_catalog()

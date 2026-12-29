@@ -2,6 +2,7 @@ import argparse
 import sys
 import pytest
 from pathlib import Path
+from secret_manager.create_update_leetcode_cookies import process_secrets_in_catalog
 
 sys.dont_write_bytecode = True
 
@@ -39,6 +40,7 @@ def main():
         ]
     )
     if exit_code != 0:
+        process_secrets_in_catalog() # Update secrets 
         sys.exit(exit_code)
 
 

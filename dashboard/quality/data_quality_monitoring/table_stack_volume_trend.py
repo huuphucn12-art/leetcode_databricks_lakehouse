@@ -58,7 +58,7 @@ def render_dq_table_stacked_and_volume_trend(df_summary: pd.DataFrame):
 
     with col_stack:
         with st.container(border=True):
-            st.markdown("#### 📊 Data Quality by Table)")
+            st.markdown("#### 📊 Data Quality by Table")
             st.caption("Proportional breakdown of Valid, Warning, and Error records")
             if not df_summary.empty:
                 df_tbl = df_summary.groupby("table_name", as_index=False)[

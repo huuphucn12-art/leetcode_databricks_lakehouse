@@ -36,14 +36,29 @@ jobs:
           DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
           LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
           LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
-        run: >-
-          uv run --project tests run_test
-          --catalog leetprod
-          --bronze bronze
-          --silver silver
-          --gold gold
-          --storage storage
-          --quarantine quarantine
+        run: |
+          for attempt in 1 2; do
+            echo "Attempt $attempt/2"
+            if uv run --project tests run_test \
+              --catalog leetprod \
+              --bronze bronze \
+              --silver silver \
+              --gold gold \
+              --storage storage \
+              --quarantine quarantine; then
+              exit 0
+            else
+              status=$?
+            fi
+
+            if [ "$attempt" -eq 2 ]; then
+              echo "Failed after 2 attempts."
+              exit "$status"
+            fi
+
+            echo "Attempt failed; retrying in 5 seconds..."
+            sleep 5
+          done
 
       - name: 7. Validate connecting to Databricks
         env:

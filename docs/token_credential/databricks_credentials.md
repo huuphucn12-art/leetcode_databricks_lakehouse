@@ -46,17 +46,16 @@ You need access to the workspace and permission to use a SQL warehouse. If you c
 
 An access token is secret. Do not share it or put it in source code or documentation.
 
-## Save the values in `.env`
+## Save the values in `.streamlit/secrets.toml`
 
-In the project root, add the three values to `.env` and `.streamlit/secrets.toml`:
+In the project root, add the three values to `.streamlit/secrets.toml`:
 
-```dotenv
-DATABRICKS_HOST="https://<workspace-host>"
-DATABRICKS_HTTP_PATH="/sql/1.0/warehouses/<warehouse-id>"
-DATABRICKS_TOKEN="<personal-access-token>"
+```toml
+DATABRICKS_HOST = "your-workspace-host"
+DATABRICKS_HTTP_PATH = "your-sql-warehouse-http-path"
+DATABRICKS_TOKEN = "your-databricks-access-token"
 ```
 
-Replace the parts in `<...>` with your actual values. Do not include the angle brackets. Keep the quotation marks to match `.env.example`.
 
 ## Security and troubleshooting
 

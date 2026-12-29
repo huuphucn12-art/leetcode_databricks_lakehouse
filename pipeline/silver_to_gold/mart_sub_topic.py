@@ -2,7 +2,7 @@ def process_stg_mart_sub_topic(connection, logger):
     try:
         with connection.cursor() as cursor:
             query = f"""
-                CREATE OR REFRESH MATERIALIZED VIEW mart_submission_topic AS 
+                CREATE OR REFRESH MATERIALIZED VIEW mart_submission_topic CLUSTER BY AUTO AS 
                 SELECT 
                     s.sub_id,
                     s.question_id,

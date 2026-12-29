@@ -58,8 +58,8 @@ def load_daily_challenge_data(year, month):
                     COUNT(DISTINCT CASE WHEN daily_date = sub_date and status_display = "Accepted" THEN 1 END) as is_completed,
                     concat(question_frontend_id,". ",question_title) as problem_name
                 FROM mart_submission_daily
-                WHERE year(sub_date) = :year AND month(sub_date) = :month
                 GROUP BY activity_year,activity_month,day_of_month,activity_date,question_frontend_id,question_title
+                HAVING activity_year = :year and activity_month =:month
                 ORDER BY activity_year,activity_month,day_of_month,activity_date
             """
             cursor.execute(query, parameters=params)
