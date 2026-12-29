@@ -6,7 +6,7 @@ LeetCode Analytics Lakehouse is a data engineering and analytics project that co
 >
 > - **🚀 Leetcode Analytics Dashboard: [https://leetcode-analytics-dashboard.streamlit.app/](https://leetcode-analytics-dashboard.streamlit.app/)**
 >
-> - **🛡️ Data Quality Monitoring Dashboard: [https://leetcode-analytics-dashboard.streamlit.app/](https://leetcode-analytics-dashboard.streamlit.app/)**
+> - **🛡️ Data Quality Monitoring Dashboard: [https://leetcode-data-quality-monitoring-dashboard.streamlit.app/](https://leetcode-data-quality-monitoring-dashboard.streamlit.app/)**
 >
 > 📖 **Local Setup & Execution Guide**: Follow the step-by-step instructions to run locally: **[QUICKSTART.md](QUICKSTART.md)**
 
