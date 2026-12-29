@@ -94,13 +94,7 @@ Deploy and run the project on Databricks with Asset Bundles.
 4. Run the test suite:
 
    ```bash
-   run_test \
-     --catalog leetprod \
-     --bronze bronze \
-     --silver silver \
-     --gold gold \
-     --storage storage \
-     --quarantine quarantine
+   run_test --catalog leetprod --bronze bronze --silver silver --gold gold --storage storage --quarantine quarantine
    ```
 
    Make sure the Databricks CLI is authenticated and the catalog assets have been set up. For the development target, change `--catalog leetprod` to `--catalog leetdev`.
