@@ -9,10 +9,29 @@
 
 ## ⚙️ Local Setup
 
-1. Install the project dependencies:
+1. Create and activate a virtual environment, then install the project dependencies:
 
    ```bash
-   uv sync --dev
+   python -m venv .venv
+   ```
+
+   On Windows:
+
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
+
+   On macOS/Linux:
+
+   ```bash
+   source .venv/bin/activate
+   ```
+
+   Install the requirements and test package:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   python -m pip install -e ./tests
    ```
 
 2. Create a `.env` file from the example:
@@ -75,13 +94,7 @@ Deploy and run the project on Databricks with Asset Bundles.
 4. Run the test suite:
 
    ```bash
-   uv run --project tests run_test \
-     --catalog leetprod \
-     --bronze bronze \
-     --silver silver \
-     --gold gold \
-     --storage storage \
-     --quarantine quarantine
+   run_test --catalog leetprod --bronze bronze --silver silver --gold gold --storage storage --quarantine quarantine
    ```
 
    Make sure the Databricks CLI is authenticated and the catalog assets have been set up. For the development target, change `--catalog leetprod` to `--catalog leetdev`.
@@ -101,7 +114,7 @@ After the Gold data has been created and is accessible through the **[Databricks
 ### LeetCode Analytics Dashboard
 
 ```bash
-uv run streamlit run dashboard/analytics/app.py
+streamlit run dashboard/analytics/app.py
 ```
 
 Streamlit opens the dashboard in your browser. The app connects to the Gold schema and displays the Overview, Monthly performance, and Topic analysis tabs.
@@ -109,7 +122,7 @@ Streamlit opens the dashboard in your browser. The app connects to the Gold sche
 ### Data Quality Monitoring Dashboard
 
 ```bash
-uv run streamlit run dashboard/quality/app.py
+streamlit run dashboard/quality/app.py
 ```
 
 Streamlit opens the dashboard in your browser. The data-quality dashboard connects to the Gold schema and displays quality KPIs, quality trends, rule violations, and quarantine records.
