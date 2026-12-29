@@ -2,7 +2,7 @@ def process_stg_mart_sub_diff(connection,logger):
     try:
         with connection.cursor() as cursor:
             query = f"""
-                CREATE OR REFRESH MATERIALIZED VIEW mart_submission_difficulty AS 
+                CREATE OR REFRESH MATERIALIZED VIEW mart_submission_difficulty CLUSTER BY AUTO AS 
                 SELECT 
                     s.question_id,
                     s.sub_date,

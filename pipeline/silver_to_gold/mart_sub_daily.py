@@ -2,7 +2,7 @@ def process_stg_mart_sub_daily(connection, logger):
     try:
         with connection.cursor() as cursor:
             query = f"""
-                CREATE OR REFRESH MATERIALIZED VIEW mart_submission_daily AS 
+                CREATE OR REFRESH MATERIALIZED VIEW mart_submission_daily CLUSTER BY AUTO AS
                 SELECT 
                     d.question_id,
                     d.date AS daily_date,
