@@ -1,3 +1,10 @@
+# Note: The purpose of this file is to update Leetcode cookies.
+# When leetcode_session testcase failed, the scripts automatically triggers a callback to update
+# the new values in the .env file or repository secrets
+#
+# If you want to update them by manualy, uncomment the last code line then run: 
+# python tests\secret_manager\create_update_leetcode_cookies.py--catalog leetprod --bronze bronze --silver silver --gold gold --storage storage --quarantine quarantine
+
 import os
 from typing import Any
 import requests
@@ -80,3 +87,4 @@ def process_secrets_in_catalog():
     secrets = get_leetcode_cookies_session()
     for key, value in secrets.items():
         upsert_uc_secret(key, value)
+# process_secrets_in_catalog()

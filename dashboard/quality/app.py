@@ -2,7 +2,8 @@ import streamlit as st
 from data_quality_monitoring import render_data_quality_monitoring_dashboard
 
 st.set_page_config(
-    page_title="DQX Monitoring Dashboard",
+    page_title="Data Quality Monitoring App",
+    page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
 )

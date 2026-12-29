@@ -108,6 +108,7 @@ checks = [
         name="same_question_accepted_gap_under_1_minute",
         criticality="error",
         filter="status_display = 'Accepted'",
+        column="timestamp",
         check_func=check_funcs.sql_query,
         check_func_kwargs={
             "query": """

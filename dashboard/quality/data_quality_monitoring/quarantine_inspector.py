@@ -67,7 +67,7 @@ def render_dq_quarantine_inspector(df_details: pd.DataFrame):
         st.caption("Select any row below to inspect its raw JSON payload")
 
         if df_details.empty:
-            st.success("Không có bản ghi lỗi nào khớp với bộ lọc hiện tại.")
+            st.success("No data")
             return
 
         event = st.dataframe(
