@@ -1,11 +1,11 @@
 ## 📌 Prerequisites
 
-- Python 3.13.x
+- Python 3.12.x
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - A Databricks workspace with permissions to use Databricks Connect/serverless compute, Unity Catalog, and a SQL warehouse
-- Databricks CLI, if deploying or running the bundle from your local machine
-- LeetCode session credentials for data ingestion
-- For more help: **[databricks_credentials](docs\token_credential\databricks_credentials.md)** | **[leetcode_cookies](docs\token_credential\leetcode_session_csrf_token.md)**
+- **[Databricks CLI](docs/token_credential/databricks_cli.md)** using when deploying or running the bundle from your local machine
+- **[LeetCode Session](docs/token_credential/leetcode_session_csrf_token.md)** credentials for data ingestion in pipeline
+- **[Databricks Credentials](docs/token_credential/databricks_credentials.md)** for using SQL Warehouse in dashboard
 
 ## ⚙️ Local Setup
 
@@ -21,26 +21,20 @@
    cp .env.example .env
    ```
 
-   Add your **[Databricks](docs\token_credential\databricks_credentials.md)** and **[LeetCode](docs\token_credential\leetcode_session_csrf_token.md)** credentials:
+   Add your  **[LeetCode](docs/token_credential/leetcode_session_csrf_token.md)** tokens in .env file:
 
    ```dotenv
-   DATABRICKS_HOST="your-workspace-host"
-   DATABRICKS_HTTP_PATH="your-sql-warehouse-http-path"
-   DATABRICKS_TOKEN="your-databricks-access-token"
-
    LEETCODE_CSRF_TOKEN="your-leetcode-csrf-token"
    LEETCODE_SESSION="your-leetcode-session"
    ```
 
-   Keep these values private. `.env` is excluded from version control.
-
 3. Create a `secrets.toml` file in `.streamlit/`
 
    ```bash
-   ni .streamlit/secretss.toml
+   ni .streamlit/secrets.toml
    ```
    
-   Configure the dashboard's Databricks SQL connection in `.streamlit/secrets.toml`:
+   Add your **[Databricks SQL connection](docs/token_credential/databricks_credentials.md)** credentials in `.streamlit/secrets.toml`:
 
    ```toml
    DATABRICKS_HOST = "your-workspace-host"
@@ -48,63 +42,74 @@
    DATABRICKS_TOKEN = "your-databricks-access-token"
    ```
 
-   This secrets file is also excluded from version control.
-
 
 ## 🚀 Run the Data Pipeline
 
-There are two ways to run the data pipeline:
+Deploy and run the project on Databricks with Asset Bundles.
 
-### **Option 1**: Deploy and run on Databricks with Asset Bundles (recommend)
-1. In PowerShell, from the project root, load the keys from `.env` into the current process:
-
-   ```powershell
-   Get-Content .env | Foreach-Object {
-       if ($_ -match "^\s*([^#=\s]+)\s*=\s*(.*)\s*$") {
-           $name = $Matches[1]
-           $value = $Matches[2].Trim('"').Trim("'")
-           [System.Environment]::SetEnvironmentVariable($name, $value, "Process")
-       }
-   }
-   ```
-
-   Keep this PowerShell window open for the following commands; the environment variables are scoped to that process.
-
-2. Validate your Databricks workspace:
+1. Validate your Databricks workspace:
    ```bash
    databricks bundle validate -t prod
    ```
-3. Deploy the project in your databricks workspace:
+2. Deploy the project in your databricks workspace:
    ```bash
    databricks bundle deploy -t prod
    ```
 
-3. Run the pipeline job:
+3. Check whether the `leetprod` catalog already exists:
 
    ```bash
-   databricks bundle run -t prod Leetcode_Pipeline
+   databricks catalogs get leetprod
    ```
 
-The bundle defines `leetdev` as the development catalog and `leetprod` as the production catalog. Use `-t dev` instead of `-t prod` for the development target. 
-
-The bundle defines a setup job and a data workflow job; the main pipeline job runs setup before the workflow.
-### **Option 2**: Run locally with Python
-- To run the Python pipeline locally, first configure the `.env` variables above and authenticate with Databricks. Then run in terminal:
+   If the catalog is missing, run the setup job first:
 
    ```bash
-   uv run python src/scripts/main.py
+   databricks bundle run -t prod setup
    ```
 
-The script initializes the Databricks connections and Unity Catalog objects, then executes the raw-to-Bronze, Bronze-to-Silver, and Silver-to-Gold processing steps.
+   Wait for the setup job to finish successfully. It creates the `leetprod` catalog and the required Bronze, Silver, Gold, and quarantine assets.
 
-Python application currently sets **CATALOG_NAME** to **leetprod** in src/utility/config.py. Before running a development deployment, make sure the Python configuration, bundle target, and catalog permissions refer to the intended catalog **leetdev**.
+   If `leetprod` already exists, skip the setup job.
+
+4. Run the test suite:
+
+   ```bash
+   uv run --project tests run_test \
+     --catalog leetprod \
+     --bronze bronze \
+     --silver silver \
+     --gold gold \
+     --storage storage \
+     --quarantine quarantine
+   ```
+
+   Make sure the Databricks CLI is authenticated and the catalog assets have been set up. For the development target, change `--catalog leetprod` to `--catalog leetdev`.
+
+5. Run the pipeline job:
+
+   ```bash
+   databricks bundle run -t prod pipeline
+   ```
+
+The bundle defines `leetdev` as the development catalog and `leetprod` as the production catalog. Use `-t dev` instead of `-t prod` for the development target.
 
 ## 📊 Run the Dashboard
 
-After the Gold data has been created and is accessible through the **[Databricks Workflow Jobs](docs\evidence\jobs_success.png)** or **[Python scripts](docs\evidence\scripts_success.png)**, start the app:
+After the Gold data has been created and is accessible through the **[Databricks Workflow Jobs](docs/lakeflow_jobs/workflow.md)**, start the app:
+
+### LeetCode Analytics Dashboard
 
 ```bash
-uv run streamlit run app.py
+uv run streamlit run dashboard/analytics/app.py
 ```
 
 Streamlit opens the dashboard in your browser. The app connects to the Gold schema and displays the Overview, Monthly performance, and Topic analysis tabs.
+
+### Data Quality Monitoring Dashboard
+
+```bash
+uv run streamlit run dashboard/quality/app.py
+```
+
+Streamlit opens the dashboard in your browser. The data-quality dashboard connects to the Gold schema and displays quality KPIs, quality trends, rule violations, and quarantine records.
