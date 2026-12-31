@@ -1,10 +1,6 @@
-import time
 from datetime import date
 from utility.times import YEARS
-from .utils import merge_data_into_bronze
-
-GRAPHQL_URL = "https://leetcode.com/graphql"
-
+from .utils import load_incremental_data_into_bronze, post_with_retry
 
 def get_daily_question_yr_mo(session, year, month):
     query = """
@@ -20,43 +16,10 @@ def get_daily_question_yr_mo(session, year, month):
         }
     """
     payload = {"query": query, "variables": {"year": year, "month": month}}
-    quest_daily = []
-    max_retries = 3
-    for attempt in range(4):
-        try:
-            response = session.post(url=GRAPHQL_URL, json=payload)
-            response.raise_for_status()
+    data = post_with_retry(session, payload)
+    return (data.get("dailyCodingChallengeV2") or {}).get("challenges") or []
 
-            if response.status_code == 200:
-                data = response.json()
-                dailyCodingChallengeV2 = data.get("data", {}).get("dailyCodingChallengeV2",{})
-                quest_daily = dailyCodingChallengeV2.get("challenges", [])
-                return quest_daily
 
-            elif response.status_code == 429:
-                if attempt == max_retries:
-                    print(
-                        f"      !!! Rate limit while fetching daily questions; retries exhausted: month={month}, year={year}",
-                    )
-                    return []
-                print(
-                    f"      !!! HTTP 429 while fetching daily questions; month={month}, year={year}, retry attempt={attempt + 1}/{max_retries}",
-                )
-                time.sleep(2)
-
-            else:
-                print(
-                    f"      !!! API connection error while fetching daily questions: month={month}, year={year}, http_status={response.status_code}",
-                )
-                return []
-
-        except Exception as e:
-            print(
-                f"      !!! Exception while fetching daily questions: month={month}, year={year}, exception_type={type(e).__name__}, error={e}",
-            )
-            return []
-
-        
 def fetch_all_daily_question(session):
     quest_daily_data = []
     years = set(YEARS)
@@ -86,40 +49,12 @@ def fetch_update_daily_question(session):
             }
         }
     """
-    payload = {"query": query, "variables": {}}
-    max_retries = 3
-    for attempt in range(4):
-        try:
-            response = session.post(GRAPHQL_URL, json=payload)
-            response.raise_for_status()
+    data = post_with_retry(session, {"query": query, "variables": {}})
+    daily = data.get("activeDailyCodingChallengeQuestion")
+    if not daily:
+        raise RuntimeError("Today's daily question returned no data")
+    return [daily]
 
-            if response.status_code == 200:
-                data = response.json()
-                daily_info = data.get("data", {}).get("activeDailyCodingChallengeQuestion",{})
-                quest_daily = [daily_info]
-                return quest_daily
-
-            elif response.status_code == 429:
-                if attempt == max_retries:
-                    print(
-                        "      !!! Rate limit while fetching today's daily question; retries exhausted",
-                    )
-                    return []
-                print(
-                    f"      !!! HTTP 429 while fetching today's daily question; retry attempt={attempt + 1}/{max_retries}",
-                )
-                time.sleep(2)
-
-            else:
-                print(
-                    f"      !!! API connection error while fetching today's daily question: http_status={response.status_code}",
-                )
-                return []
-        except Exception as e:
-            print(
-                f"      !!! Exception while fetching today's daily question: exception_type={type(e).__name__}, error={e}",
-            )
-            return []
 
 def fetch_daily_question_data(session, mode):
     quest_daily_data = []
@@ -130,6 +65,7 @@ def fetch_daily_question_data(session, mode):
     return quest_daily_data
 
 
+
 def process_rtb_daily_question(path, logger, session, mode):
     logger.info(f"Starting question_daily dataset load")
 
@@ -138,6 +74,6 @@ def process_rtb_daily_question(path, logger, session, mode):
     print(f"  --- Fetch completed: {len(data)} daily question retrieved ---")
 
     print(f"  --- Loading daily question into bronze ---")
-    merge_data_into_bronze(data,path,key = "date")
+    load_incremental_data_into_bronze(data,path,key = "date")
 
     logger.info(f"Loading process finished. Summary: numOutputRows={len(data)}\n")

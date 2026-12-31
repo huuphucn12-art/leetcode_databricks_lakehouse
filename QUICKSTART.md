@@ -68,6 +68,8 @@ Deploy and run the project on Databricks with Asset Bundles.
    databricks bundle run -t prod setup
    ```
 
+   If running the code on Sunday, no changes are needed. For the first setup run on a day other than Sunday, open `utility/times.py`, find `is_valid_weekend`, and change `now.isoweekday() == 7` to `now.isoweekday() != 7`.
+
    Wait for the setup job to finish successfully. It creates the `leetprod` catalog and the required Bronze, Silver, Gold, and quarantine assets.
 
    If `leetprod` already exists, skip the setup job.
