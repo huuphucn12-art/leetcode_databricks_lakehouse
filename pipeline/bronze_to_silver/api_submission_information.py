@@ -5,12 +5,15 @@ from databricks.sdk.runtime import spark
 from databricks.labs.dqx import check_funcs
 from databricks.labs.dqx.rule import DQRowRule, DQDatasetRule
 from utility.logs import get_path
+from utility.args import parse_args
 from .utils import (
     extract_data_from_bronze,
     data_quality_check,
     load_incremental_data_into_silver,
     load_quarantine_data_into_silver,
 )
+
+args = parse_args()
 
 checks = [
     # sub_id: not null and unique
@@ -180,7 +183,7 @@ def clean_data(df_bronze: DataFrame) -> DataFrame:
 
 
 def transform_data(df: DataFrame) -> DataFrame:
-    silver_storage_path = get_path("leetdev", "silver", "storage")
+    silver_storage_path = get_path(args.catalog, args.silver, args.storage)
     df_question_info = spark.read.load(
         f"{silver_storage_path}/question_information"
     ).select("question_id", "question_title_slug")
