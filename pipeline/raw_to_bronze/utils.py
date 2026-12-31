@@ -1,9 +1,12 @@
+import time
 import requests
 from datetime import date
 from delta.tables import DeltaTable
 from pyspark.sql import functions as F
 from databricks.sdk.runtime import spark, dbutils
 from utility.times import is_valid_weekend
+
+GRAPHQL_URL = "https://leetcode.com/graphql"
 
 def create_leetcode_session(catalog_name: str, bronze_schema: str) -> requests.Session:
     leetcode_session = dbutils.secrets.get(
@@ -52,6 +55,25 @@ def get_fetching_type(frequency,path) -> str:
             return "update"
     return "none"
 
+def post_with_retry(session, payload, max_retries=3):
+    """Return the GraphQL "data" object, or raise. Never returns an empty fallback."""
+    for attempt in range(max_retries + 1):
+        response = session.post(GRAPHQL_URL, json=payload, timeout=30)
+        retryable = response.status_code == 429 or response.status_code >= 500
+        if retryable and attempt < max_retries:
+            wait = 2 ** attempt
+            print(f"      !!! HTTP {response.status_code}; retry {attempt + 1}/{max_retries} in {wait}s")
+            time.sleep(wait)
+            continue
+
+        response.raise_for_status()
+        body = response.json()
+        if body.get("errors"):
+            raise RuntimeError(f"GraphQL error: {body['errors']}")
+        if body.get("data") is None:
+            raise RuntimeError("GraphQL response has no data")
+        return body["data"]
+
 
 def load_full_data_into_bronze(data, path) -> None:
     if not data:
@@ -64,21 +86,8 @@ def load_full_data_into_bronze(data, path) -> None:
     except Exception as e:
         raise Exception(f"Exception while loading data: exception_type={type(e).__name__}, error={e}")
 
-            
-def load_incremental_data_into_bronze(data, path) -> None:
-    if not data:
-        return
-    try:
-        df = spark.createDataFrame(data=data)\
-            .withColumn("_ingested_date",F.lit(date.today()))
-        df.write.format("delta").mode("overwrite").option(
-            "replaceWhere", f"_ingested_date = '{date.today()}'"
-        ).save(path)
-        return
-    except Exception as e:
-        raise Exception(f"Exception while loading data: exception_type={type(e).__name__}, error={e}")
 
-def merge_data_into_bronze(data,path, key) -> None:
+def load_incremental_data_into_bronze(data,path, key) -> None:
     if not data:
         return
     try:
