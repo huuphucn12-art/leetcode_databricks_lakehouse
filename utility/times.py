@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-YEARS = [datetime.today().year, datetime.today().year - 1]
+YEARS = [2027,2026,2025]
 DAY_SECOND = 86400
 WEEK_SECOND = 604800
 

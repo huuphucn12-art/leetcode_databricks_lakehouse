@@ -16,7 +16,7 @@ def render_overview():
     with col_filter:
         selected_year = st.selectbox(
             "Year",
-            options=[2026,2025],
+            options=[2027,2026,2025],
             index=0,
             key="selectbox_year_overview",
         )

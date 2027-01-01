@@ -15,7 +15,7 @@ def render_topic_analysis_dashboard():
     with col_yr:
         selected_year = st.selectbox(
             "📅 Year:",
-            options=[2026, 2025],
+            options=[2027, 2026, 2025],
             key="selectbox_year_topic_analysis",
         )
 
