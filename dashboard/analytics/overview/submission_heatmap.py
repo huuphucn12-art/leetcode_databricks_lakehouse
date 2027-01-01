@@ -29,15 +29,13 @@ def load_submission_data(year):
             df_submission=pd.DataFrame(cursor.fetchall(), columns=[desc[0] for desc in cursor.description])
             
         df_submission['activity_date'] = pd.to_datetime(df_submission['activity_date'])  
-        available_years = sorted(df_submission["activity_year"].unique().tolist(),reverse=True)
-        date_range = pd.date_range(start=f"{available_years[-1]}-01-01", end = f"{available_years[0]}-12-31")
+        date_range = pd.date_range(start=f"{year}-01-01", end = f"{year}-12-31")
         df_date = pd.DataFrame({
             "activity_date": date_range,
             "activity_year": date_range.year
         })
 
         df = pd.merge(df_date,df_submission, on = ["activity_date","activity_year"], how = "left")
-
     except Exception as e:
         st.error(title="Get error while execute load_submission_data", icon="🚨", body="")
     return df
@@ -62,7 +60,7 @@ def render_submission_heatmap(df_submission):
                 if i not in pivot.index:
                     pivot.loc[i] = 0
             pivot = pivot.sort_index(ascending=False)
-
+            st.dataframe(pivot  )
             github_colors = [
                 [0.0, '#161b22'],     # 0 bài
                 [0.01, '#0e4429'],    # 1 - 3 bài
@@ -99,6 +97,8 @@ def render_submission_heatmap(df_submission):
                 z=pivot.values,
                 x=pivot.columns,
                 y=pivot.index,
+                zmin=0,
+                zmax=10,
                 colorscale=github_colors,
                 showscale=False,      
                 xgap=3, ygap=3,      
