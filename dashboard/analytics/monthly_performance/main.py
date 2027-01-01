@@ -19,14 +19,14 @@ def render_monthly_performance_dashboard():
     with col_yr:
         selected_year = st.selectbox(
             "Year:",
-            options=[2026,2025],
+            options=[2027,2026,2025],
             index=0,
             key="selectbox_year_monthly_performance",
         )
     with col_mo:
         selected_month = st.selectbox(
             "Month:",
-            options=list(range(current_month ,-1,-1)) if selected_year == current_year else list(range(12, -1,-1)),
+            options=list(range(current_month ,0,-1)) if selected_year == current_year else list(range(12, -1,-1)),
             index=0,
             key="selectbox_month_monthly_performance",
         )
