@@ -60,7 +60,6 @@ def render_submission_heatmap(df_submission):
                 if i not in pivot.index:
                     pivot.loc[i] = 0
             pivot = pivot.sort_index(ascending=False)
-            st.dataframe(pivot  )
             github_colors = [
                 [0.0, '#161b22'],     # 0 bài
                 [0.01, '#0e4429'],    # 1 - 3 bài
